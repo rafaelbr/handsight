@@ -56,6 +56,7 @@ import {
   pontoNaMascara,
 } from "./deeplab.js";
 import { isQuadrantMode, setQuadrantMode } from "./grid.js";
+import { getOpenSheet } from "./shell.js";
 import { clearNoteUI } from "./sonifier.js";
 import { suspendScanForLive, resumeScanForLive } from "./scan.js";
 import { contar, medir } from "../core/perf.js";
@@ -394,10 +395,9 @@ function marcaBotao(ligada, simulada = false) {
     botao.setAttribute("aria-pressed", String(ligada));
     // O rótulo muda com a ação do próximo toque: abrir ou capturar. Sem isso
     // o botão só diz "Câmera" e não diz o que vai acontecer.
-    botao.setAttribute(
-      "aria-label",
-      ligada ? text("Capture image") : text("Open camera"),
-    );
+    const rotulo = ligada ? text("Capture image") : text("Open camera");
+    botao.setAttribute("aria-label", rotulo);
+    botao.title = rotulo;
     botao.classList.toggle("is-on", ligada);
   }
 
@@ -1492,12 +1492,13 @@ export function initCamera() {
   // a imagem, e a imagem e processada do principio. Quem abriu a camera quer
   // o que a camera viu - e o fecho e o momento de ficar com isso.
   //
-  // A captura vem antes dos outros donos do botao (a ajuda e as configuracoes
-  // tambem o ouvem), e sem o stopImmediatePropagation os dois responderiam ao
-  // mesmo toque. Com um painel aberto o painel fica com o botao: ele sobe um
-  // nivel, que e o que o Voltar faz la dentro.
+  // A captura vem antes do ouvinte do shell, que também ouve o Voltar; sem o
+  // stopImmediatePropagation os dois responderiam ao mesmo toque. Os painéis
+  // já não usam o Voltar para navegar: só a folha "Mais" pode ter o botão
+  // enquanto está aberta, e aí ele continua a ser da câmera.
   document.getElementById("voltar")?.addEventListener("click", (event) => {
-    if (document.querySelector(".sheet.show")) return;
+    const painel = getOpenSheet();
+    if (painel && painel.id !== "p-more") return;
     if (!isCameraLive()) return;
     event.stopImmediatePropagation();
     fechaComCaptura();

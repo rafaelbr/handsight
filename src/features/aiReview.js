@@ -14,12 +14,11 @@
 // then drawn with the same turn/crop path as the DeepLab mask, so both masks
 // line up with the picture and with each other.
 
-import { frame, displaySize } from "../core/frame.js";
+import { frame, display } from "../core/frame.js";
 import {
   getLastImage,
   getCrop,
   drawFrameInto,
-  isOriginalShown,
   showStatus,
 } from "../core/pipeline.js";
 import { t, text, translateClass, refreshLocale } from "../core/i18n.js";
@@ -790,11 +789,16 @@ function normaliseResult(parsed) {
 function drawAiMask() {
   if (!aiCtx || !aiCanvas || !lastResult) return;
 
-  // The mask canvas takes the shape of the picture AS IT IS SHOWN, which is
-  // the frame's two sides swapped when the display is turned (a phone in
-  // portrait). Sizing it to the frame instead would stretch the mask against
-  // the photo in exactly the portrait case.
-  const shown = displaySize();
+  // The mask canvas takes the shape of the visible region AS IT IS SHOWN:
+  // the crop of the picture drawn on the stage, with its sides swapped when
+  // the display is turned (a phone in portrait), and already the part that
+  // covers the canvas in fill mode. Sizing it to the frame instead would
+  // stretch the mask against the photo.
+  const region = getCrop();
+  const shown = {
+    width: Math.max(1, Math.round(display.turn ? region.sh : region.sw)),
+    height: Math.max(1, Math.round(display.turn ? region.sw : region.sh)),
+  };
   if (aiCanvas.width !== shown.width || aiCanvas.height !== shown.height) {
     aiCanvas.width = shown.width;
     aiCanvas.height = shown.height;
@@ -843,7 +847,6 @@ function drawAiMask() {
     scratchCtx.stroke();
   });
 
-  const { sx, sy, sw, sh } = getCrop();
   // A UNICA transparencia: a mascara inteira entra na fotografia a 55%,
   // exactamente o que uma regiao isolada dava antes - nem as sobreposicoes
   // nem o traco escurecem o conjunto.
@@ -853,7 +856,7 @@ function drawAiMask() {
     drawFrameInto(
       aiCtx,
       scratch,
-      { sx, sy, sw, sh },
+      region,
       { x: 0, y: 0, width: aiCanvas.width, height: aiCanvas.height },
     );
   } finally {
@@ -943,11 +946,7 @@ export function initAiReview() {
   descriptionBox = document.getElementById("aiDescription");
 
   // The AI mask is redrawn whenever the picture moves, so it keeps lining up
-  // with the photo: a new image, a turned window, a picked block, or the
-  // Original view.
+  // with the photo: a new image, a turned window or a picked block.
   document.addEventListener("handsight:layout", () => drawAiMask());
-  document.addEventListener("handsight:original", () => {
-    if (aiCanvas) aiCanvas.hidden = !getAiMaskOn() || isOriginalShown() || !lastResult;
-  });
   document.addEventListener("handsight:mask", () => drawAiMask());
 }

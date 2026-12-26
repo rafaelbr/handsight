@@ -30,6 +30,33 @@ export default {
   numberLocale: "pt-BR",
 
   text: {
+    "Theme": "Tema",
+    "Press External AI on the remote, or open Settings, then External AI.": "Toque em IA Externa no controle remoto, ou abra Configurações e depois IA Externa.",
+    "Press Training on the remote, or in More.": "Toque em Treino no controle remoto, ou em Mais.",
+    "Press Voice on the remote, or in More.": "Toque em Voz no controle remoto, ou em Mais.",
+    "Press Quantization on the remote, or in More.": "Toque em Quantização no controle remoto, ou em Mais.",
+    "Press Segmentation on the remote, or in More.": "Toque em Segmentação no controle remoto, ou em Mais.",
+    "Press Reading on the remote, or in More.": "Toque em Leitura no controle remoto, ou em Mais.",
+    "The arrow pad, the middle button and Back no longer navigate panels: use touch, Tab and Enter, and the X or Escape to go back.": "O d-pad, o botão do meio e o Voltar já não navegam os painéis: use o toque, Tab e Enter, e o X ou o Esc para voltar.",
+    "The External AI button on the remote, or in More, opens the External AI panel straight away.": "O botão IA Externa no controle remoto, ou em Mais, abre logo o painel da IA Externa.",
+    "Use External AI directly.": "Use a IA Externa diretamente.",
+    "Touching a button opens its full-screen panel and puts the focus inside it. The X or Escape closes it and returns the focus to the opener; in Settings and Help, the X on a section returns to the list.": "Tocar num botão abre o seu painel de ecrã inteiro e põe o foco lá dentro. O X ou o Esc fecha-o e devolve o foco ao botão que o abriu; nas Configurações e na Ajuda, o X numa secção volta à lista.",
+    "Open and close panels.": "Abra e feche os painéis.",
+    "More lists only the functions that did not fit, plus the language and theme when they do not fit. Each button there does the same as on the remote; on a wide screen everything fits and More disappears.": "Mais lista só as funções que não couberam, e também o idioma e o tema quando não cabem. Cada botão faz o mesmo que no controle remoto; num ecrã largo tudo cabe e Mais desaparece.",
+    "Open More for the missing functions.": "Abra Mais para as funções em falta.",
+    "The arrows move blocks in Quadrants mode or the probe otherwise; the middle button turns Quadrants on and off. With the camera open, the left arrow starts and stops live processing.": "As setas movem blocos no modo Quadrantes ou a sonda caso contrário; o botão do meio liga e desliga Quadrantes. Com a câmara aberta, a seta esquerda liga e desliga o processamento ao vivo.",
+    "Use the arrow pad.": "Use o d-pad.",
+    "All controls live on one remote: the arrow pad on the left and a two-row grid of icon-only buttons on the right. Functions that do not fit move to More.": "Todos os controlos vivem num só controle remoto: o d-pad à esquerda e uma grelha de duas linhas de botões só com ícone à direita. As funções que não couberem passam para Mais.",
+    "The remote and More": "O controle remoto e Mais",
+    "The Help button opens a quick guide with a list of all the functions.": "O botão de Ajuda abre um guia rápido com uma lista de todas as funções.",
+    "Press Camera: the live camera opens and processes what it sees. Press Back, or Camera again, to close it and keep the picture. The camera is optional — with no camera or permission, HandSight tells you and the photo options keep working.": "Toque em Câmera: a câmera ao vivo abre e processa o que vê. Toque em Voltar, ou em Câmera outra vez, para a fechar e ficar com a imagem. A câmera é opcional — sem câmera ou permissão, o HandSight avisa e as opções de foto continuam funcionando.",
+    "The simulated sensor output: the reference image reduced to the chosen brightness levels and smoothed by the median filter, updated whenever the settings or the image change. With Quantization off, this panel shows the untouched photograph instead. With Colourise on, every level carries the real colour of that part of the photograph; with Colourise off, the panel is gray levels only. Press and hold on the image to hear the brightness level under the pointer as a musical note: level 1, the darkest, plays C (do), then D (re), E (mi) and so on up the scale. Drag to glide between notes; release to stop. With this panel focused, the arrow keys move the probe and play the same notes. With Spatial audio on, the note also moves to the side that matches the position of the probe on this panel. The Automatic reading switch plays the same notes by itself, on the selected block or on the whole picture: in line mode the probe sweeps the area row by row, one kernel high per line with a short pause between lines, at the speed set in the settings; in column mode a centred strip is split into equally spaced columns and all the probes descend together.": "A saída simulada do sensor: a imagem de referência reduzida aos níveis de brilho escolhidos e suavizada pelo filtro da mediana, atualizada sempre que as configurações ou a imagem mudam. Com a Quantização desligada, este painel mostra a fotografia sem alterações. Com a Coloração ligada, cada nível leva a cor real dessa parte da fotografia; com a Coloração desligada, o painel mostra só os níveis de cinza. Prima e segure na imagem para ouvir o nível de brilho por baixo do ponteiro como uma nota musical: o nível 1, o mais escuro, toca dó, depois ré, mi, e assim pela escala. Arraste para passar de nota em nota; largue para parar. Com este painel com o foco, as setas movem a sonda e tocam as mesmas notas. Com o Áudio espacial ligado, a nota também vai para o lado que corresponde à posição da sonda neste painel. O interruptor da Leitura automática toca as mesmas notas sozinho, no bloco selecionado ou na imagem inteira: no modo por linhas a sonda varre a área linha a linha, com uma linha de kernel de altura e uma pausa curta entre linhas, à velocidade marcada nas configurações; no modo por colunas uma faixa vertical centrada é dividida em colunas igualmente espaçadas e todas as sondas descem juntas.",
+    "Choose a subject by touch. The X on a subject returns to this list; the X on this list, or Escape, closes Help.": "Escolha um assunto por toque. O X num assunto volta a esta lista; o X nesta lista, ou o Esc, fecha a Ajuda.",
+    "Choose a section by touch. The X on a section returns to this list; the X on this list, or Escape, closes Settings.": "Escolha uma seção por toque. O X numa seção volta a esta lista; o X nesta lista, ou o Esc, fecha as Configurações.",
+    "Choose a language by touch: the choice is applied at once and this panel closes. The X or Escape closes it without changing anything.": "Escolha um idioma por toque: a escolha é aplicada na hora e este painel fecha. O X ou o Esc fecha-o sem mudar nada.",
+    "Functions that did not fit on the remote. The X or Escape closes this panel.": "Funções que não couberam no controle remoto. O X ou o Esc fecha este painel.",
+    "More controls": "Mais controlos",
+    "More": "Mais",
     // Frases da grade e da dica do tom
     "Select a block to enlarge": "Selecione um bloco para ampliar",
     "Hold to hear the tone": "Segure para ouvir o tom",
@@ -79,8 +106,6 @@ export default {
     "Open the live camera and hear what it sees as you move; when you close it, the picture stays on the screen.":
       "Abra a câmera ao vivo e ouça o que ela vê enquanto se move; quando fechar, a imagem fica na tela.",
     "Help when you need it": "Ajuda quando precisar",
-    "The help button is at the top right: it opens a quick guide with a list of all the functions.":
-      "O botão de ajuda está no canto superior direito: ele abre um guia rápido com uma lista de todas as funções.",
 
     // ===== Termos de uso =====
     "Terms of use": "Termos de uso",
@@ -114,8 +139,6 @@ export default {
       "Escolha o backbone que corre as 150 classes do ADE20K. O MSCAN-S é o predefinido, e o mais leve que continua tão preciso como o SegFormer-B3; o MSCAN-L é o mais preciso; o MSCAN-T é o mais rápido e o mais pequeno. Cada opção tem 17, 53, 106 ou 187 MB e vem com a app, e mudar de backbone analisa a fotografia outra vez.",
     "When on, the probe reads by itself: the selected block if there is one, the whole picture otherwise. In the line sweep it crosses the area line by line, playing the gray level under it; the Vertical step slider sets the distance between scan lines as a percentage of the block height, and the first line is always read at the top. In column mode — the default — a centred vertical strip is split into equally spaced columns, and every column has a probe that descends at the same time as the others: each one plays its own note, comes from its own side, and sounds as loud as the brightness of the point; only the central column says the class it recognizes. The Probes slider sets how many columns the strip has, and it is always an odd number, so one probe sits exactly on the centre; the Strip width slider sets how wide the strip is, in quadrants of the picture — one quadrant is one block of the grid, so with a block selected it fills that whole block, and without a selection it goes from the middle third of the grid to the whole area. It reads the area once; if Auto-advance blocks is on, it then moves to the next block, and if Loop is on the cycle starts again: with a block selected and Auto-advance on, the whole picture is one cycle, so the loop waits for the last block and then starts again from the first. In column mode, Class notes replaces the continuous brightness reading: each probe plays its own note only when the class under it changes, and the Note length slider sets how long that note lasts; it needs the segmentation mask on. Pressing Esc stops it. The panel below shows the estimated reading time. With the live camera open, the reading works in column mode: the probes descend the live frame, and only the strip of the probes is quantized, so the camera keeps its rate; in line mode the reading waits for the picture, because the line sweep needs the whole image.":
       "Quando está ligado, a sonda lê sozinha: o bloco selecionado, se houver um, e a imagem inteira caso contrário. Na varredura por linhas ela percorre a área linha a linha, tocando o nível de cinza que está por baixo; o cursor Passo vertical define a distância entre as linhas de varredura como percentagem da altura do bloco, e a primeira linha é sempre lida no topo. No modo por colunas — o predefinido — uma faixa vertical centrada é dividida em colunas igualmente espaçadas, e cada coluna tem uma sonda que desce ao mesmo tempo que as outras: cada uma toca a sua nota, vem do seu lado, e soa com o volume do brilho daquele ponto; só a coluna central diz a classe que reconhece. O cursor Sondas define quantas colunas tem a faixa, e é sempre um número ímpar, para que uma sonda fique exatamente no centro; o cursor Largura da faixa define quão larga é a faixa, em quadrantes da imagem — um quadrante é um bloco da grelha, por isso, com um bloco selecionado, ela preenche esse bloco inteiro, e sem seleção vai do terço central da grelha até à área toda. Lê a área uma vez; se Avanço automático de blocos estiver ligado, passa depois ao bloco seguinte, e se Repetir estiver ligado o ciclo recomeça: com um bloco selecionado e o avanço automático ligado, a imagem inteira é um ciclo, por isso o ciclo espera pelo último bloco e recomeça do primeiro. No modo por colunas, as Notas de classe substituem a leitura contínua do brilho: cada sonda toca a sua nota só quando a classe por baixo muda, e o cursor Duração da nota define quanto tempo essa nota dura; precisa da máscara de segmentação ligada. Premir Esc pára-a. O painel abaixo mostra o tempo estimado de leitura. Com a câmera ao vivo aberta, a leitura funciona no modo Coluna: as sondas descem a frame viva, e só a faixa das sondas é quantizada, para a câmera manter a cadência; no modo linha a leitura espera pela imagem, porque a varredura de linhas precisa da imagem inteira.",
-    "The simulated sensor output: the reference image reduced to the chosen brightness levels and smoothed by the median filter, updated whenever the settings or the image change. With Quantization off, this panel shows the untouched photograph instead. With Colourise on, every level carries the real colour of that part of the photograph; with Colourise off, the panel is gray levels only. With the Original button on, this panel shows the untouched photograph for comparison, while everything else — tone, sweep, mask and voice — keeps measuring the processed picture. Press and hold on the image to hear the brightness level under the pointer as a musical note: level 1, the darkest, plays C (do), then D (re), E (mi) and so on up the scale. Drag to glide between notes; release to stop. With this panel focused, the arrow keys move the probe and play the same notes. With Spatial audio on, the note also moves to the side that matches the position of the probe on this panel. The Automatic reading switch plays the same notes by itself, on the selected block or on the whole picture: in line mode the probe sweeps the area row by row, one kernel high per line with a short pause between lines, at the speed set in the settings; in column mode a centred strip is split into equally spaced columns and all the probes descend together.":
-      "A saída simulada do sensor: a imagem de referência reduzida aos níveis de brilho escolhidos e suavizada pelo filtro da mediana, atualizada sempre que as configurações ou a imagem mudam. Com a Quantização desligada, este painel mostra a fotografia sem alterações. Com a Coloração ligada, cada nível leva a cor real dessa parte da fotografia; com a Coloração desligada, o painel mostra só os níveis de cinza. Com o botão Original ligado, este painel mostra a fotografia sem alterações, para comparação, enquanto tudo o resto — tom, varredura, máscara e voz — continua a medir a imagem processada. Prima e segure na imagem para ouvir o nível de brilho por baixo do ponteiro como uma nota musical: o nível 1, o mais escuro, toca dó, depois ré, mi, e assim pela escala. Arraste para passar de nota em nota; largue para parar. Com este painel com o foco, as setas movem a sonda e tocam as mesmas notas. Com o Áudio espacial ligado, a nota também vai para o lado que corresponde à posição da sonda neste painel. O interruptor da Leitura automática toca as mesmas notas sozinho, no bloco selecionado ou na imagem inteira: no modo por linhas a sonda varre a área linha a linha, com uma linha de kernel de altura e uma pausa curta entre linhas, à velocidade marcada nas configurações; no modo por colunas uma faixa vertical centrada é dividida em colunas igualmente espaçadas e todas as sondas descem juntas.",
     "The manual is here. Tap the ? in the top corner to open Help and read the tutorial.":
       "O manual está aqui. Toque no ? do canto superior para abrir a Ajuda e ler o tutorial.",
     "First steps": "Primeiros passos",
@@ -126,8 +149,6 @@ export default {
     "Close": "Fechar",
     // O card do idioma: o titulo e a nota do painel.
     "Language": "Idioma",
-    "Choose a language with the arrows or by touch. OK confirms the choice and closes the card; Back closes it without changing anything.":
-      "Escolha um idioma com as setas ou por toque. OK confirma a escolha e fecha o card; Voltar fecha sem mudar nada.",
     // ===== 06 AI review =====
     "AI review": "Revisão IA",
     "Help: External AI": "Ajuda: IA externa",
@@ -159,6 +180,18 @@ export default {
     "sends a reduced copy of the photo to the OpenAI-compatible service you set — the endpoint, the optional key and the model are yours — and gets back a spoken description plus the outlines of the regions of the image. The answer is drawn as its own mask, kept apart from the local SegNeXt one, so the two can be compared and each can be turned on or off. The endpoint and the key stay in this browser and no key ships with the app. The app has no backend: if the service does not allow calls from the browser (CORS), the panel says so and nothing is sent anywhere else. The local segmentation keeps working with no key and no network. The outline quality varies with the model and with the picture: this section is where that is judged.":
       "envia uma cópia reduzida da foto ao serviço compatível com OpenAI que você configurar — o endpoint, a chave opcional e o modelo são seus — e recebe de volta uma descrição falada e os contornos das regiões da imagem. A resposta é desenhada como sua própria máscara, separada da máscara local com SegNeXt, para as duas poderem ser comparadas e ligadas ou desligadas cada uma. O endpoint e a chave ficam neste navegador e nenhuma chave vem com o app. O app não tem backend: se o serviço não permitir chamadas do navegador (CORS), o painel avisa e nada é enviado para outro lugar. A segmentação local continua funcionando sem chave e sem rede. A qualidade do contorno varia com o modelo e com a foto: esta seção é onde isso é julgado.",
 
+    // ===== Ecrã: preencher o palco =====
+    "Display": "Tela",
+    "Help: display": "Ajuda: tela",
+    "Display.": "Tela.",
+    "Screen fill makes the picture and the live camera cover the whole canvas, cropping the excess at the edges instead of leaving bands around them. The grid, the probe and the automatic reading keep working on exactly the same parts of the picture. Off shows the whole picture fitted inside the canvas. The choice is saved for the next visit.":
+      "O preenchimento da tela faz a imagem e a câmera ao vivo cobrirem todo o canvas, cortando o que sobra nas bordas em vez de deixar faixas em volta. A grade, a sonda e a leitura automática continuam trabalhando exatamente nas mesmas partes da imagem. Desligado mostra a imagem inteira encaixada no canvas. A escolha fica guardada para a próxima visita.",
+    "Screen fill": "Preenchimento da tela",
+    "When on, the picture and the live camera cover the whole canvas: they are enlarged until both sides fill the stage, and the excess is cropped at the edges. When off, the whole picture is fitted inside the canvas with bands around it. It applies to the still image and to the camera, and the choice is saved for the next visit.":
+      "Quando ligado, a imagem e a câmera ao vivo cobrem todo o canvas: são ampliadas até os dois lados preencherem o palco, e o que sobra é cortado nas bordas. Quando desligado, a imagem inteira é encaixada no canvas com faixas em volta. Vale para a imagem parada e para a câmera, e a escolha fica guardada para a próxima visita.",
+    "Applies to the picture and to the live camera. The choice stays saved for the next visit.":
+      "Vale para a imagem e para a câmera ao vivo. A escolha fica guardada para a próxima visita.",
+
     // ===== 01 Source image =====
     "Source image": "Imagem de origem",
     "Source image.": "Imagem de origem.",
@@ -166,8 +199,8 @@ export default {
     "Choose the photo to analyse: drag a file here, click to browse, or paste a direct image URL. Dropping the file anywhere on the window works too, and so does":
       "Escolha a foto para analisar: arraste um arquivo até aqui, clique para procurar ou cole um URL de imagem direto. Soltar o arquivo em qualquer lugar da janela também funciona, assim como",
     "Ctrl + V": "Ctrl + V",
-    "with an image copied to the clipboard — handy for screenshots, and neither opens the system file dialog. It keeps its own resolution and is fitted into the canvas without being stretched or cropped: a photo lying down is shown a quarter turn when that fills the stage better.":
-      "com uma imagem copiada para a área de transferência — útil para capturas de tela, e nenhum dos dois abre o diálogo de arquivos do sistema. Ela mantém a própria resolução e é encaixada no canvas sem ser esticada nem cortada: uma foto deitada é mostrada de um quarto de volta quando isso preenche melhor o palco.",
+    "with an image copied to the clipboard — handy for screenshots, and neither opens the system file dialog. It keeps its own resolution and is fitted into the canvas without being stretched or cropped: a photo lying down is shown a quarter turn when that fills the stage better. In Settings, Display, turn on Screen fill to make the picture and the live camera cover the whole canvas instead, cropping the excess at the edges.":
+      "com uma imagem copiada para a área de transferência — útil para capturas de tela, e nenhum dos dois abre o diálogo de arquivos do sistema. Ela mantém a própria resolução e é encaixada no canvas sem ser esticada nem cortada: uma foto deitada é mostrada de um quarto de volta quando isso preenche melhor o palco. Em Configurações, Tela, ligue Preenchimento da tela para a imagem e a câmera ao vivo cobrirem todo o canvas, cortando o que sobra nas bordas.",
     "Drag your image here, or click to browse. You can also drop a file anywhere on the window or paste with Control V.":
       "Arraste sua imagem até aqui, ou clique para procurar. Você também pode soltar um arquivo em qualquer lugar da janela ou colar com Control V.",
     "Drag your image here": "Arraste sua imagem até aqui",
@@ -353,10 +386,6 @@ export default {
       "Ouça.",
     "Press and hold anywhere on the picture to hear the brightness level at that point as a note: level 1, the darkest, plays C (do), then D (re), E (mi) and up the scale. Keep holding to sustain the note, drag to glide between levels, release to stop. With the picture focused, the arrow keys move the probe and play the same notes.":
       "Pressione e segure em qualquer ponto da imagem para ouvir o nível de brilho daquele ponto como uma nota: o nível 1, o mais escuro, toca C (dó), depois D (ré), E (mi) e assim por diante na escala. Segure para sustentar a nota, arraste para deslizar entre os níveis, solte para parar. Com a imagem em foco, as setas movem a sonda e tocam as mesmas notas.",
-    "Original.":
-      "Original.",
-    "Shows the untouched photograph for comparison. The tone, the reading, the mask and the voice keep measuring the processed picture.":
-      "Mostra a foto sem processamento, para comparar. O tom, a leitura, a máscara e a voz continuam medindo a imagem processada.",
     "Quadrants and reading.":
       "Quadrantes e leitura.",
     "With Quadrants above 1, turn the mode on and pick a block to see that area enlarged; turn it off to bring the full picture back. Automatic reading, in the Reading panel, sweeps the notes for you line by line, while a block is selected.":
@@ -373,10 +402,6 @@ export default {
     "How to add an image": "Como colocar uma imagem",
     "Settings": "Configurações",
     "Help": "Ajuda",
-    "Choose a subject with the arrows or by touch. OK opens the selected one; Back returns one level, and closes the help from here.":
-      "Escolha um assunto com as setas ou por toque. OK abre o escolhido; Voltar volta um nível, e fecha a ajuda a partir daqui.",
-    "Choose a section with the arrows or by touch. OK opens the selected one; Back returns one level, and closes the settings from here.":
-      "Escolha uma seção com as setas ou por toque. OK abre a escolhida; Voltar volta um nível, e fecha as configurações a partir daqui.",
     "Four steps, and the picture is on the screen.":
       "Quatro passos, e a imagem está na tela.",
     "Press Image.":
@@ -389,8 +414,6 @@ export default {
       "Escolha o arquivo no diálogo. Soltar um arquivo na janela e o Ctrl + V também funcionam.",
     "Or use the camera.":
       "Ou use a câmera.",
-    "Press Camera: the live camera opens and processes what it sees. Press Back to close it and keep the picture. The camera is optional — with no camera or permission, HandSight tells you and the photo options keep working.":
-      "Toque em Câmera: a câmera ao vivo abre e processa o que vê. Toque em Voltar para a fechar e ficar com a imagem. A câmera é opcional — sem câmera ou permissão, o HandSight avisa e as opções de foto continuam funcionando.",
     "The picture appears.":
       "A imagem aparece.",
     "Quadrants divides it into blocks, and the arrows walk through them.":
@@ -407,8 +430,7 @@ export default {
     "Move selection left": "Mover a seleção para a esquerda",
     "Open camera": "Abrir a câmera",
     "Capture image": "Capturar imagem",
-    // As outras três setas: com elas a navegar as listas (a da Ajuda, a das
-    // Configurações e a do idioma) é preciso que o nome diga para onde vão.
+    // As outras três setas andam entre blocos no modo quadrantes ou movem a sonda.
     "Move selection up": "Mover a seleção para cima",
     "Move selection down": "Mover a seleção para baixo",
     "Move selection right": "Mover a seleção para a direita",
@@ -418,12 +440,8 @@ export default {
     "Move probe down": "Mover a sonda para baixo",
     "Move probe left": "Mover a sonda para a esquerda",
     "Move probe right": "Mover a sonda para a direita",
-    // Dentro de um painel as setas de cima e de baixo levam o foco.
-    "Move focus up": "Mover o foco para cima",
-    "Move focus down": "Mover o foco para baixo",
     // E as setas que não têm trabalho: o nome diz porquê.
     "Not available with the camera on": "Indisponível com a câmera ligada",
-    "Not available in this panel": "Indisponível neste painel",
     "Start live processing": "Ligar o processamento ao vivo",
     "Stop live processing": "Parar o processamento ao vivo",
     "Close the camera": "Tirar a imagem e fechar a câmera",
@@ -543,7 +561,6 @@ export default {
     // A leitura automática
     "The automatic reading sweeps the picture for you, line by line or column by column, and plays the tones as it goes. It lets you hear a whole picture without touching the screen.":
       "A leitura automática percorre a imagem por você, linha a linha ou coluna a coluna, e toca os tons enquanto avança. Deixa você ouvir uma imagem inteira sem tocar na tela.",
-    "Press Reading in the menu.": "Aperte Leitura no menu.",
     "The automatic reading starts. It reads the selected block, or the whole picture when no block is selected.":
       "A leitura automática começa. Ela lê o bloco selecionado, ou a imagem inteira quando não há bloco selecionado.",
     "Press Reading again to stop it.": "Aperte Leitura outra vez para parar.",
@@ -570,7 +587,6 @@ export default {
     // A segmentação
     "The segmentation names what is in the picture - the 150 classes of ADE20K - and draws the mask over it. It is what lets the app say car, person or sky, instead of only a tone.":
       "A segmentação dá o nome do que está na imagem - as 150 classes do ADE20K - e desenha a máscara por cima. É ela que permite ao programa dizer carro, pessoa ou céu, em vez de só um tom.",
-    "Press Segmentation in the menu.": "Aperte Segmentação no menu.",
     "The mask is computed on this device, by the SegNeXt model. Nothing is downloaded at this moment and nothing leaves the phone.":
       "A máscara é calculada neste aparelho, pelo modelo SegNeXt. Nada é baixado neste momento e nada sai do telefone.",
     "Wait for the status to say the mask is ready.":
@@ -593,7 +609,6 @@ export default {
     // A quantização
     "The quantization turns the photo into what a simple sensor would see: the image is reduced to a few brightness levels and smoothed. Fewer levels make it simpler to read, but less detailed.":
       "A quantização transforma a foto no que um sensor simples veria: a imagem é reduzida a poucos níveis de brilho e suavizada. Menos níveis tornam mais fácil de ler, mas com menos detalhe.",
-    "Press Quantization in the menu.": "Aperte Quantização no menu.",
     "Turns the whole processing on or off. With it off, the stage shows the untouched photo.":
       "Liga ou desliga todo o processamento. Desligada, o palco mostra a foto sem tocar nela.",
     "Open Settings, then Quantization.": "Abra Configurações e depois Quantização.",
@@ -615,7 +630,6 @@ export default {
     // A voz
     "The voice says what the tones only suggest: the block, the brightness level, the class and the colour. The spatial audio moves the tone to the left or the right ear, following the probe.":
       "A voz diz o que os tons só sugerem: o bloco, o nível de brilho, a classe e a cor. O áudio espacial leva o tom para a orelha da esquerda ou da direita, conforme a sonda.",
-    "Press Voice in the menu.": "Aperte Voz no menu.",
     "Turns all the spoken guidance on or off. The tones keep working.":
       "Liga ou desliga toda a orientação falada. Os tons continuam a funcionar.",
     "Open Settings, then Voice.": "Abra Configurações e depois Voz.",
@@ -632,7 +646,6 @@ export default {
     // O treino
     "The training mode replaces the photo with flat geometric shapes, so you can practise hearing tones, blocks and classes without needing a picture. The mask is simulated: the app knows what is under the probe.":
       "O modo de treino troca a foto por formas geométricas planas, para você poder praticar a ouvir tons, blocos e classes sem precisar de uma imagem. A máscara é simulada: o programa sabe o que está debaixo da sonda.",
-    "Press Training in the menu.": "Aperte Treino no menu.",
     "The stage shows a picture made of shapes, and the mask is simulated.":
       "O palco mostra uma imagem feita de formas, e a máscara é simulada.",
     "Press the right arrow.": "Aperte a seta da direita.",
@@ -654,7 +667,6 @@ export default {
     // A revisão por IA
     "The AI review sends a reduced copy of the picture to an AI service that you configure, and gets a description and a list of regions back. Everything else in HandSight works without it, and without any network.":
       "A revisão por IA envia uma cópia reduzida da imagem para um serviço de IA que você configura, e recebe de volta uma descrição e uma lista de regiões. Todo o resto do HandSight funciona sem ela, e sem nenhuma rede.",
-    "Open Settings, then AI review.": "Abra Configurações e depois Revisão IA.",
     "The panel with the endpoint, the key, the model and the button.":
       "O painel com o endereço, a chave, o modelo e o botão.",
     "Fill in the endpoint and the key.": "Preencha o endereço e a chave.",
@@ -739,11 +751,7 @@ export default {
       "O modelo não está disponível. Ligue a rede e recarregue a página; depois da primeira análise ele fica guardado.",
     "segnext.backbone.note":
       "{name}: {mb} MB, cerca de {miou} mIoU no ADE20K. Todos os backbones vêm com o app; trocar analisa a foto de novo.",
-        "settings.ok": "OK",
-    "settings.quadrants": "Quadrantes",
     // O card do idioma: a linha escolhida e a confirmação.
-    "lang.pick": "{name}, {index} de {total}",
-    "list.position": "{index} de {total}",
     "lang.set": "O idioma agora é {name}.",
 "segnext.backbone.help": "Backbone do SegNeXt (atual: {name}). Trocar recarrega o modelo e analisa a foto outra vez.",
 
@@ -839,7 +847,6 @@ export default {
     "grid.canvasB": "Simulação de percepção HandSight",
     "grid.canvasBCrop":
       "Simulação de percepção HandSight, bloco ampliado {i} de {total}, coluna {col}, linha {row}",
-    "Original": "Original",
     // Os nomes das setas ficam na secao text, acima: sao aria-label.
     // Automatic reading
     "scan.badge": "AUTO · {speed} px/s",

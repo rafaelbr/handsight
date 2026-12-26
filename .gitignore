@@ -10,3 +10,17 @@ public/models/**/onnx/model.onnx
 
 # Chave local de desenvolvimento (nunca commitar): usada só pelo servidor de dev.
 public/local-key.js
+
+# Material local desta cópia de trabalho: fica no disco, fora do repositório.
+# Backups, scripts auxiliares, testes, mockups, capturas de tela e os pesos
+# ONNX locais não entram no controlo de versão.
+backups/
+scripts/
+testes/
+public/mockup/
+docs/mockups/
+docs/screenshots/
+docs/desempenho.md
+docs/teste-*.html
+/*.png
+vite-*.err

@@ -30,6 +30,7 @@ import {
   getLastImage,
   showStatus,
   setFiltroIgnorado,
+  setFillSuspended,
 } from "../core/pipeline.js";
 import { frame } from "../core/frame.js";
 import { t, text, speechLang, formatNumber } from "../core/i18n.js";
@@ -349,6 +350,9 @@ function entraNoTreino() {
   // The sensor simulation goes away before the picture comes in: the picture
   // is painted, and then it is shown as it is.
   setFiltroIgnorado(true);
+  // Training pictures are drawn to be seen whole: the fill stays out of the
+  // way until the training ends.
+  setFillSuspended(true);
 
   imagemGuardada = getLastImage();
   quadranteGuardado = isQuadrantMode();
@@ -384,6 +388,8 @@ function saiDoTreino({ restaurarImagem = true } = {}) {
   // The photograph that comes back is a photograph again: the sensor
   // simulation returns with it, and the picture is filtered once more.
   setFiltroIgnorado(false);
+  // The stage is a picture again: the fill setting returns too.
+  setFillSuspended(false);
 
   // The photograph only goes back if it is still the one that was there: a new
   // picture loaded during the training owns the stage now. With no photograph

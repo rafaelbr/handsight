@@ -35,6 +35,37 @@ export function traduz(frase) {
 
 export const ASSUNTOS = [
   {
+    id: "remoto",
+    nome: "The remote and More",
+    para:
+      "All controls live on one remote: the arrow pad on the left and a two-row grid of icon-only buttons on the right. Functions that do not fit move to More.",
+    passos: [
+      {
+        acao: "Use the arrow pad.",
+        detalhe:
+          "The arrows move blocks in Quadrants mode or the probe otherwise; the middle button turns Quadrants on and off. With the camera open, the left arrow starts and stops live processing.",
+      },
+      {
+        acao: "Open More for the missing functions.",
+        detalhe:
+          "More lists only the functions that did not fit, plus the language and theme when they do not fit. Each button there does the same as on the remote; on a wide screen everything fits and More disappears.",
+      },
+      {
+        acao: "Open and close panels.",
+        detalhe:
+          "Touching a button opens its full-screen panel and puts the focus inside it. The X or Escape closes it and returns the focus to the opener; in Settings and Help, the X on a section returns to the list.",
+      },
+      {
+        acao: "Use External AI directly.",
+        detalhe:
+          "The External AI button on the remote, or in More, opens the External AI panel straight away.",
+      },
+    ],
+    nota:
+      "The arrow pad, the middle button and Back no longer navigate panels: use touch, Tab and Enter, and the X or Escape to go back.",
+  },
+
+  {
     id: "camara",
     nome: "The camera",
     para:
@@ -141,7 +172,7 @@ export const ASSUNTOS = [
       "The automatic reading sweeps the picture for you, line by line or column by column, and plays the tones as it goes. It lets you hear a whole picture without touching the screen.",
     passos: [
       {
-        acao: "Press Reading in the menu.",
+        acao: "Press Reading on the remote, or in More.",
         detalhe:
           "The automatic reading starts. It reads the selected block, or the whole picture when no block is selected.",
       },
@@ -186,7 +217,7 @@ export const ASSUNTOS = [
       "The segmentation names what is in the picture - the 150 classes of ADE20K - and draws the mask over it. It is what lets the app say car, person or sky, instead of only a tone.",
     passos: [
       {
-        acao: "Press Segmentation in the menu.",
+        acao: "Press Segmentation on the remote, or in More.",
         detalhe:
           "The mask is computed on this device, by the SegNeXt model. Nothing is downloaded at this moment and nothing leaves the phone.",
       },
@@ -225,7 +256,7 @@ export const ASSUNTOS = [
       "The quantization turns the photo into what a simple sensor would see: the image is reduced to a few brightness levels and smoothed. Fewer levels make it simpler to read, but less detailed.",
     passos: [
       {
-        acao: "Press Quantization in the menu.",
+        acao: "Press Quantization on the remote, or in More.",
         detalhe:
           "Turns the whole processing on or off. With it off, the stage shows the untouched photo.",
       },
@@ -263,7 +294,7 @@ export const ASSUNTOS = [
       "The voice says what the tones only suggest: the block, the brightness level, the class and the colour. The spatial audio moves the tone to the left or the right ear, following the probe.",
     passos: [
       {
-        acao: "Press Voice in the menu.",
+        acao: "Press Voice on the remote, or in More.",
         detalhe:
           "Turns all the spoken guidance on or off. The tones keep working.",
       },
@@ -293,7 +324,7 @@ export const ASSUNTOS = [
       "The training mode replaces the photo with flat geometric shapes, so you can practise hearing tones, blocks and classes without needing a picture. The mask is simulated: the app knows what is under the probe.",
     passos: [
       {
-        acao: "Press Training in the menu.",
+        acao: "Press Training on the remote, or in More.",
         detalhe:
           "The stage shows a picture made of shapes, and the mask is simulated.",
       },
@@ -332,7 +363,7 @@ export const ASSUNTOS = [
       "The AI review sends a reduced copy of the picture to an AI service that you configure, and gets a description and a list of regions back. Everything else in HandSight works without it, and without any network.",
     passos: [
       {
-        acao: "Open Settings, then AI review.",
+        acao: "Press External AI on the remote, or open Settings, then External AI.",
         detalhe:
           "The panel with the endpoint, the key, the model and the button.",
       },

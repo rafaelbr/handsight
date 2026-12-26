@@ -325,8 +325,10 @@ function abreFechaAjuda() {
     return;
   }
   if (cardIdiomaAberto()) fechaCardIdioma();
-  openHelpList();
+  // As folhas entram no diálogo antes de abrir, para o foco entrar já dentro
+  // do <dialog> e não se perder com a mudança de pai.
   moveAjuda(true);
+  openHelpList(ajudaBtn);
   ajudaBtn?.setAttribute("aria-expanded", "true");
 }
 
@@ -438,7 +440,10 @@ export function initWelcome() {
   // A folha da Ajuda pode fechar-se sozinha: o X, o Esc, o Voltar. O shell
   // avisa, e a marca de cima sai com ela.
   document.addEventListener("handsight:sheetclosed", () => {
-    if (!isHelpActive()) moveAjuda(false);
+    if (!isHelpActive()) {
+      moveAjuda(false);
+      ajudaBtn?.setAttribute("aria-expanded", "false");
+    }
   });
 
   // A caixa só muda o estado do botão. Nunca avança sozinha.

@@ -21,6 +21,33 @@ export default {
   // o text() nao encontraria a chave e o nome ficaria sem traduzir nos outros
   // idiomas.
   text: {
+    "Theme": "Theme",
+    "Press External AI on the remote, or open Settings, then External AI.": "Press External AI on the remote, or open Settings, then External AI.",
+    "Press Training on the remote, or in More.": "Press Training on the remote, or in More.",
+    "Press Voice on the remote, or in More.": "Press Voice on the remote, or in More.",
+    "Press Quantization on the remote, or in More.": "Press Quantization on the remote, or in More.",
+    "Press Segmentation on the remote, or in More.": "Press Segmentation on the remote, or in More.",
+    "Press Reading on the remote, or in More.": "Press Reading on the remote, or in More.",
+    "The arrow pad, the middle button and Back no longer navigate panels: use touch, Tab and Enter, and the X or Escape to go back.": "The arrow pad, the middle button and Back no longer navigate panels: use touch, Tab and Enter, and the X or Escape to go back.",
+    "The External AI button on the remote, or in More, opens the External AI panel straight away.": "The External AI button on the remote, or in More, opens the External AI panel straight away.",
+    "Use External AI directly.": "Use External AI directly.",
+    "Touching a button opens its full-screen panel and puts the focus inside it. The X or Escape closes it and returns the focus to the opener; in Settings and Help, the X on a section returns to the list.": "Touching a button opens its full-screen panel and puts the focus inside it. The X or Escape closes it and returns the focus to the opener; in Settings and Help, the X on a section returns to the list.",
+    "Open and close panels.": "Open and close panels.",
+    "More lists only the functions that did not fit, plus the language and theme when they do not fit. Each button there does the same as on the remote; on a wide screen everything fits and More disappears.": "More lists only the functions that did not fit, plus the language and theme when they do not fit. Each button there does the same as on the remote; on a wide screen everything fits and More disappears.",
+    "Open More for the missing functions.": "Open More for the missing functions.",
+    "The arrows move blocks in Quadrants mode or the probe otherwise; the middle button turns Quadrants on and off. With the camera open, the left arrow starts and stops live processing.": "The arrows move blocks in Quadrants mode or the probe otherwise; the middle button turns Quadrants on and off. With the camera open, the left arrow starts and stops live processing.",
+    "Use the arrow pad.": "Use the arrow pad.",
+    "All controls live on one remote: the arrow pad on the left and a two-row grid of icon-only buttons on the right. Functions that do not fit move to More.": "All controls live on one remote: the arrow pad on the left and a two-row grid of icon-only buttons on the right. Functions that do not fit move to More.",
+    "The remote and More": "The remote and More",
+    "The Help button opens a quick guide with a list of all the functions.": "The Help button opens a quick guide with a list of all the functions.",
+    "Press Camera: the live camera opens and processes what it sees. Press Back, or Camera again, to close it and keep the picture. The camera is optional — with no camera or permission, HandSight tells you and the photo options keep working.": "Press Camera: the live camera opens and processes what it sees. Press Back, or Camera again, to close it and keep the picture. The camera is optional — with no camera or permission, HandSight tells you and the photo options keep working.",
+    "The simulated sensor output: the reference image reduced to the chosen brightness levels and smoothed by the median filter, updated whenever the settings or the image change. With Quantization off, this panel shows the untouched photograph instead. With Colourise on, every level carries the real colour of that part of the photograph; with Colourise off, the panel is gray levels only. Press and hold on the image to hear the brightness level under the pointer as a musical note: level 1, the darkest, plays C (do), then D (re), E (mi) and so on up the scale. Drag to glide between notes; release to stop. With this panel focused, the arrow keys move the probe and play the same notes. With Spatial audio on, the note also moves to the side that matches the position of the probe on this panel. The Automatic reading switch plays the same notes by itself, on the selected block or on the whole picture: in line mode the probe sweeps the area row by row, one kernel high per line with a short pause between lines, at the speed set in the settings; in column mode a centred strip is split into equally spaced columns and all the probes descend together.": "The simulated sensor output: the reference image reduced to the chosen brightness levels and smoothed by the median filter, updated whenever the settings or the image change. With Quantization off, this panel shows the untouched photograph instead. With Colourise on, every level carries the real colour of that part of the photograph; with Colourise off, the panel is gray levels only. Press and hold on the image to hear the brightness level under the pointer as a musical note: level 1, the darkest, plays C (do), then D (re), E (mi) and so on up the scale. Drag to glide between notes; release to stop. With this panel focused, the arrow keys move the probe and play the same notes. With Spatial audio on, the note also moves to the side that matches the position of the probe on this panel. The Automatic reading switch plays the same notes by itself, on the selected block or on the whole picture: in line mode the probe sweeps the area row by row, one kernel high per line with a short pause between lines, at the speed set in the settings; in column mode a centred strip is split into equally spaced columns and all the probes descend together.",
+    "Choose a subject by touch. The X on a subject returns to this list; the X on this list, or Escape, closes Help.": "Choose a subject by touch. The X on a subject returns to this list; the X on this list, or Escape, closes Help.",
+    "Choose a section by touch. The X on a section returns to this list; the X on this list, or Escape, closes Settings.": "Choose a section by touch. The X on a section returns to this list; the X on this list, or Escape, closes Settings.",
+    "Choose a language by touch: the choice is applied at once and this panel closes. The X or Escape closes it without changing anything.": "Choose a language by touch: the choice is applied at once and this panel closes. The X or Escape closes it without changing anything.",
+    "Functions that did not fit on the remote. The X or Escape closes this panel.": "Functions that did not fit on the remote. The X or Escape closes this panel.",
+    "More controls": "More controls",
+    "More": "More",
     "Move selection left": "Move selection left",
     "Start live processing": "Start live processing",
     "Stop live processing": "Stop live processing",
@@ -32,12 +59,8 @@ export default {
     "Move probe down": "Move probe down",
     "Move probe left": "Move probe left",
     "Move probe right": "Move probe right",
-    // Inside a panel the up and down arrows carry the focus.
-    "Move focus up": "Move focus up",
-    "Move focus down": "Move focus down",
     // And the arrows that have no job: the name says why.
     "Not available with the camera on": "Not available with the camera on",
-    "Not available in this panel": "Not available in this panel",
     // The camera button changes the name of its next action, so the screen
     // reader says what the tap will do.
     "Open camera": "Open camera",
@@ -69,6 +92,13 @@ export default {
     // The names of the Settings sections: they are interface text written by
     // the JS (the list of sections is built at run time), so they need an
     // entry here too - otherwise English reports them as missing.
+    "Display": "Display",
+    "Help: display": "Help: display",
+    "Display.": "Display.",
+    "Screen fill makes the picture and the live camera cover the whole canvas, cropping the excess at the edges instead of leaving bands around them. The grid, the probe and the automatic reading keep working on exactly the same parts of the picture. Off shows the whole picture fitted inside the canvas. The choice is saved for the next visit.": "Screen fill makes the picture and the live camera cover the whole canvas, cropping the excess at the edges instead of leaving bands around them. The grid, the probe and the automatic reading keep working on exactly the same parts of the picture. Off shows the whole picture fitted inside the canvas. The choice is saved for the next visit.",
+    "Screen fill": "Screen fill",
+    "When on, the picture and the live camera cover the whole canvas: they are enlarged until both sides fill the stage, and the excess is cropped at the edges. When off, the whole picture is fitted inside the canvas with bands around it. It applies to the still image and to the camera, and the choice is saved for the next visit.": "When on, the picture and the live camera cover the whole canvas: they are enlarged until both sides fill the stage, and the excess is cropped at the edges. When off, the whole picture is fitted inside the canvas with bands around it. It applies to the still image and to the camera, and the choice is saved for the next visit.",
+    "Applies to the picture and to the live camera. The choice stays saved for the next visit.": "Applies to the picture and to the live camera. The choice stays saved for the next visit.",
     "Quantization": "Quantization",
     "Segmentation": "Segmentation",
     "Reading": "Reading",
@@ -187,11 +217,7 @@ export default {
       "The model is not available. Connect to the network and reload the page; after the first analysis it stays cached.",
     "segnext.backbone.note":
       "{name}: {mb} MB, about {miou} mIoU on ADE20K. Every backbone ships with the app; changing it analyses the photograph again.",
-        "settings.ok": "OK",
-    "settings.quadrants": "Quadrants",
     // The language card: the row picked and the confirmation.
-    "lang.pick": "{name}, {index} of {total}",
-    "list.position": "{index} of {total}",
     "lang.set": "The language is now {name}.",
 "segnext.backbone.help": "The SegNeXt backbone (now: {name}). Changing it reloads the model and analyses the photograph again.",
 

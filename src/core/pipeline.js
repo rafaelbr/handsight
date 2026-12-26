@@ -21,8 +21,7 @@ import { medir, medido, acumular } from "./perf.js";
 import { gpuViva, aoVoltarGPU } from "./gpuSonda.js";
 
 // One canvas now: the stage shows a single picture, the simulated sensor
-// output. The reference canvas is gone — the toolbar in the card head chooses
-// the quadrant mode and can put the untouched photograph on screen.
+// output. The reference canvas is gone; the remote chooses the quadrant mode.
 export const fCanvas = document.getElementById("filtered");
 // The grid used to sit over the reference canvas; it now sits over this one.
 export const oCanvas = fCanvas;
@@ -70,6 +69,15 @@ let layoutTimer = null;
 
 // The enlarged block, in frame pixels. Null means the whole picture.
 let crop = null;
+
+// Fill mode: the picture and the live camera cover the whole canvas, cropping
+// the excess at the edges, instead of fitting inside it with empty bands.
+// Off by default, so the whole picture stays visible until the user asks.
+let fillMode = false;
+// Training pictures are drawn to be seen whole: while their synthetic shapes
+// are on the stage the fill stays out of the way.
+let fillSuspenso = false;
+const FILL_STORAGE_KEY = "handsight-fill";
 
 // O estado do processamento ao vivo, declarado com o RESTO do estado do
 // modulo: mais abaixo, `drawImageToCanvas` le-o - e uma declaracao `const`
@@ -251,20 +259,24 @@ export function setLiveVideo(video) {
   }
 }
 
-// Whether the untouched photo is on screen instead of the processed frame. It
-// is appearance only: the tone, the sweep, the mask and the voice keep reading
-// the frame.
-let showOriginal = false;
-
 // The processed frame lives in an offscreen canvas: it is what the reading
 // canvas draws and what the tone reading measures.
 const frameCanvas = document.createElement("canvas");
 const frameCtx = frameCanvas.getContext("2d", { willReadFrequently: true });
 
 
-// Where the picture sits inside the canvas, in CSS pixels, and the device
-// pixel ratio the canvas was sized for.
+// Where the visible picture sits inside the canvas, in CSS pixels, and the
+// device pixel ratio the canvas was sized for. In fill mode the visible
+// picture is the whole canvas; in contain mode it is the fitted rectangle.
 const rect = { x: 0, y: 0, width: 0, height: 0 };
+// The full picture as drawn, in the same CSS pixels relative to the canvas.
+// In contain mode it equals rect. In fill mode it is the whole active region
+// (the picture or the selected block) drawn at cover scale, centred on the
+// canvas: it can extend past the canvas edges, and the plate clips it. The
+// grid reads it so its blocks stay over the picture's own pixels.
+const pictureRect = { x: 0, y: 0, width: 0, height: 0 };
+// The canvas box the geometry was last measured for, in CSS pixels.
+const viewBox = { width: 0, height: 0 };
 let ratio = 1;
 
 // Per-channel gains for the illuminant of the loaded image. Recomputed once per
@@ -293,39 +305,85 @@ export function getLastImage() {
   return lastImage;
 }
 
-// Where the picture sits inside the canvas, in CSS pixels. There is one
-// canvas now: the argument is only kept so the modules that still name the
-// old two keep reading it.
+// Where the visible picture sits inside the canvas, in CSS pixels. There is
+// one canvas now: the argument is only kept so the modules that still name
+// the old two keep reading it.
 export function getImageRect() {
   return rect;
 }
 
-// The enlarged block, in frame pixels, or the whole picture when nothing is
+// The full picture as drawn, in CSS pixels relative to the canvas. It may
+// extend past the canvas in fill mode; the grid uses it to place its blocks.
+export function getPictureRect() {
+  return pictureRect;
+}
+
+// The active region: the enlarged block, or the whole picture when nothing is
 // selected.
-export function getCrop() {
+function baseRegion() {
   if (crop) return crop;
   return { sx: 0, sy: 0, sw: frame.width, sh: frame.height };
+}
+
+// Fill mode: the biggest centred part of the active region whose
+// display-oriented shape matches the canvas. Drawing this region into the
+// whole canvas is the same as object-fit: cover, and it keeps every consumer
+// (probe, masks, reading, sweep) in the same frame coordinates.
+function coverRegion(base) {
+  if (!viewBox.width || !viewBox.height) return base;
+  const canvasAspect = viewBox.width / viewBox.height;
+  const dispW = display.turn ? base.sh : base.sw;
+  const dispH = display.turn ? base.sw : base.sh;
+  if (!dispW || !dispH) return base;
+  const aspect = dispW / dispH;
+  if (Math.abs(aspect - canvasAspect) < 1e-6) return base;
+
+  // Fractions of the base region that stay visible. When the display is
+  // turned, the display width runs along the frame height and the display
+  // height along the frame width.
+  const fx = aspect > canvasAspect ? (dispH * canvasAspect) / dispW : 1;
+  const fy = aspect > canvasAspect ? 1 : (dispW / canvasAspect) / dispH;
+  const keepW = display.turn ? fy : fx;
+  const keepH = display.turn ? fx : fy;
+  const sw = base.sw * keepW;
+  const sh = base.sh * keepH;
+  return {
+    sx: base.sx + (base.sw - sw) / 2,
+    sy: base.sy + (base.sh - sh) / 2,
+    sw,
+    sh,
+  };
+}
+
+export function isFillMode() {
+  return fillMode && !fillSuspenso;
+}
+
+// The enlarged block, in frame pixels, or the whole picture when nothing is
+// selected. In fill mode it is the part of that region that covers the canvas.
+export function getCrop() {
+  const base = baseRegion();
+  if (!isFillMode()) return base;
+  return coverRegion(base);
 }
 
 // Shows one block enlarged. The crop is in frame pixels, so the mask and the
 // tone reading keep pointing at the same part of the picture.
 export function setCrop(next) {
-  crop = next ? { ...next } : null;
-  drawFiltered();
-}
-
-// The Original button: the untouched photograph on screen, for comparison.
-// Only the drawing changes — the picture keeps being measured as processed.
-export function setShowOriginal(on) {
-  const next = !!on;
-  if (next === showOriginal) return;
-  showOriginal = next;
-  drawFiltered();
-  document.dispatchEvent(new CustomEvent("handsight:original", { detail: { on: showOriginal } }));
-}
-
-export function isOriginalShown() {
-  return showOriginal;
+  const value = next ? { ...next } : null;
+  const same =
+    (value === null && crop === null) ||
+    (value !== null &&
+      crop !== null &&
+      value.sx === crop.sx &&
+      value.sy === crop.sy &&
+      value.sw === crop.sw &&
+      value.sh === crop.sh);
+  if (same) return;
+  crop = value;
+  // The visible region and the picture box both depend on the active region,
+  // so the layout is measured again instead of only repainted.
+  layoutCanvases();
 }
 
 export function showStatus(message, duration = 2000) {
@@ -394,6 +452,9 @@ export function palcoDebug() {
   return {
     // Onde a foto está encaixada, em pixéis CSS.
     rect: { ...rect },
+    // Se o modo preencher está ligado, e a caixa da imagem inteira desenhada.
+    preenchimento: isFillMode(),
+    imagemInteira: { ...pictureRect },
     // O tamanho do canvas (o que a foto é desenhada).
     canvas: { w: fCanvas.width, h: fCanvas.height },
     caixa: { w: Math.round(box.width), h: Math.round(box.height), top: Math.round(box.top) },
@@ -429,7 +490,7 @@ export function palcoDebug() {
       : null,
     // As camadas de imagem: sem estas, não há nada para pintar.
     temFiltrada: Boolean(filteredImageData),
-    temOriginal: Boolean(lastImage),
+    temFotografia: Boolean(lastImage),
     // A última tentativa de pintura: com isto sabe-se se o palco ficou em
     // branco porque não houve caminho, porque a origem veio vazia ou porque o
     // desenho falhou.
@@ -756,7 +817,7 @@ function drawFiltered() {
   // isso. Antes de o primeiro filtro acabar, o frameCanvas esta vazio (foi
   // esvaziado quando o ao vivo ligou), e isso que se ve: a fotografia anterior
   // NAO volta ao palco, porque o palco passou a ser a camera.
-  if (!liveFx.ligado && (showOriginal || !filteredImageData)) {
+  if (!liveFx.ligado && !filteredImageData) {
     reg.caminho = lastImage ? "fotografia original" : "sem imagem nenhuma";
     try {
       if (lastImage) {
@@ -794,6 +855,57 @@ function setPlateVars(canvas, rect, box) {
   plate.style.setProperty("--img-height", `${(rect.height / box.height) * 100}%`);
 }
 
+// Measures the visible picture rectangle and the full picture box for the
+// current canvas box, display orientation and fill setting.
+function updateGeometry(box) {
+  viewBox.width = box.width;
+  viewBox.height = box.height;
+  const fill = isFillMode();
+
+  if (fill) {
+    rect.x = 0;
+    rect.y = 0;
+    rect.width = box.width;
+    rect.height = box.height;
+  } else {
+    const size = displaySize();
+    const fit = fitBox(box.width, box.height, size.width / size.height);
+    rect.x = fit.x;
+    rect.y = fit.y;
+    rect.width = fit.width;
+    rect.height = fit.height;
+  }
+
+  if (fill && box.width > 0 && box.height > 0) {
+    const base = baseRegion();
+    const dispW = display.turn ? base.sh : base.sw;
+    const dispH = display.turn ? base.sw : base.sh;
+    if (dispW > 0 && dispH > 0) {
+      // Cover scale: the whole active region drawn so the visible part fills
+      // the canvas, centred - the excess sticks out past the edges.
+      const scale = Math.max(box.width / dispW, box.height / dispH);
+      const width = dispW * scale;
+      const height = dispH * scale;
+      pictureRect.x = (box.width - width) / 2;
+      pictureRect.y = (box.height - height) / 2;
+      pictureRect.width = width;
+      pictureRect.height = height;
+    } else {
+      pictureRect.x = 0;
+      pictureRect.y = 0;
+      pictureRect.width = 0;
+      pictureRect.height = 0;
+    }
+  } else {
+    pictureRect.x = rect.x;
+    pictureRect.y = rect.y;
+    pictureRect.width = rect.width;
+    pictureRect.height = rect.height;
+  }
+
+  setPlateVars(fCanvas, rect, box);
+}
+
 // Sizes the canvas to the space it has, places the picture inside it and
 // repaints. The picture is never turned to fit: it keeps its proportions, and
 // what turns is the way it is shown, so a photo lying down can fill a stage
@@ -815,21 +927,54 @@ export function layoutCanvases() {
 
   ratio = sizeCanvas(fCanvas, box);
   display.turn = shouldTurn(box.width, box.height);
-
-  const size = displaySize();
-  const aspect = size.width / size.height;
-  const fit = fitBox(box.width, box.height, aspect);
-  rect.x = fit.x;
-  rect.y = fit.y;
-  rect.width = fit.width;
-  rect.height = fit.height;
-
-  setPlateVars(fCanvas, rect, box);
+  updateGeometry(box);
   medirCantoDoPalco(box);
 
   drawFiltered();
 
   document.dispatchEvent(new CustomEvent("handsight:layout"));
+}
+
+// ---- Fill mode ----
+
+// Whether the fill is stored as on. Any failure (private mode, blocked
+// storage) simply means off: the default, whole picture shown.
+function fillGuardado() {
+  try {
+    return localStorage.getItem(FILL_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Turns the fill on or off: the stage picture and the live camera cover the
+ * whole canvas, cropping the excess, instead of fitting inside it. The choice
+ * is kept in localStorage unless `persist` is false.
+ */
+export function setFillMode(on, { persist = true } = {}) {
+  const next = !!on;
+  const changed = next !== fillMode;
+  fillMode = next;
+  if (persist) {
+    try {
+      localStorage.setItem(FILL_STORAGE_KEY, fillMode ? "1" : "0");
+    } catch {
+      // No storage: the choice stays for this session only.
+    }
+  }
+  const input = document.getElementById("fillOn");
+  if (input && input.checked !== fillMode) input.checked = fillMode;
+  if (changed) layoutCanvases();
+  return isFillMode();
+}
+
+/** Keeps the fill out of the way while synthetic training pictures are shown. */
+export function setFillSuspended(on) {
+  const next = !!on;
+  if (next === fillSuspenso) return;
+  fillSuspenso = next;
+  layoutCanvases();
 }
 
 // The canvas changes size when the window changes, when the phone turns and
@@ -1237,6 +1382,15 @@ export function initPipeline() {
   if (colourSwitch) colourSwitch.addEventListener("change", applyFilter);
   if (filterSwitch) filterSwitch.addEventListener("change", applyFilter);
   if (whiteBalanceSwitch) whiteBalanceSwitch.addEventListener("change", applyFilter);
+
+  // The fill setting: restored before the first picture arrives, and saved
+  // again by every flip of its switch in Settings, Display.
+  fillMode = fillGuardado();
+  const fillSwitch = document.getElementById("fillOn");
+  if (fillSwitch) {
+    fillSwitch.checked = fillMode;
+    fillSwitch.addEventListener("change", () => setFillMode(fillSwitch.checked));
+  }
 
   watchLayout();
   loadDefaultImage();

@@ -6,10 +6,10 @@
 //
 // A app fala o que o leitor não sabe:
 //
-//   - o CONTEXTO: em que painel (card) se está, e quando se volta à tela
-//     principal. Os painéis são `role="dialog"`, mas o foco NÃO entra neles
-//     (as setas é que navegam, e o OK é que confirma), e por isso o leitor de
-//     tela nunca anuncia o título do painel. Quem fala dele é a app.
+//   - o CONTEXTO: em que painel se está, e quando se volta à tela principal.
+//     Os painéis são `role="dialog"` modais e o foco entra neles; a app diz
+//     também qual é o painel, para quem usa a orientação por voz não ficar
+//     só com o nome do primeiro controlo focado.
 //
 //   - o ESTADO REAL da app: a câmara está a ver ao vivo, o processamento ao
 //     vivo está ligado. O rótulo do botão não diz isso.
@@ -24,6 +24,7 @@
 
 import { t, text, speechLang } from "../core/i18n.js";
 import { isCameraLive, isLiveFxOn } from "../core/pipeline.js";
+import { isAnySheetOpen } from "./shell.js";
 import { anunciaControlo } from "./sonifier.js";
 
 // A espera antes de falar. O leitor de tela fala logo quando o foco muda;
@@ -262,8 +263,8 @@ export function initControlSpeech() {
     falaEstado(alvo);
   });
 
-  // O painel que se abre. O foco não entra nele (as setas navegam), e por
-  // isso o leitor de tela não diz o título - a app diz.
+  // O painel que se abre. O foco entra no painel; a app diz o título do
+  // painel para quem usa a orientação por voz.
   document.addEventListener("handsight:sheetopen", (event) => {
     const painel = event.detail?.sheet;
     if (!painel) return;
@@ -281,7 +282,7 @@ export function initControlSpeech() {
   // principal" e logo a seguir o nome do painel novo.
   document.addEventListener("handsight:sheetclosed", () => {
     setTimeout(() => {
-      if (document.querySelector(".sheet.show")) return;
+      if (isAnySheetOpen()) return;
       agendaFala(t("control.main"));
     }, 0);
   });

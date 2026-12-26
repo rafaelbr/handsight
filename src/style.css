@@ -3241,17 +3241,7 @@ body {
 
 
 
-/* ---- O cartao dos controles ----
-   O controle remoto: o direcional em cruz em cima e as duas pilulas
-   (Quadrantes e Original) embaixo. O rotulo some quando o cartao fica
-   estreito, mas o aria-label continua sendo o texto para todos.
-
-   O cartao e o MESMO nas duas versoes do site (deitado e de pe): a cruz
-   fica sempre em cima, as pilulas sempre embaixo, na mesma ordem. O que
-   muda e apenas se os dois cartoes ficam lado a lado (retrato) ou em
-   coluna (paisagem) — quem usa o app encontra os botoes no mesmo lugar
-   nos dois casos. */
-
+/* ---- O cartao dos controles (legado; o controle remoto atual vive em .rail .remote) ---- */
 .ctl-card {
 
     display: flex;
@@ -3318,8 +3308,7 @@ body {
 
 
 
-/* As pilulas: Quadrantes e Original. O rotulo some quando o cartao fica
-   estreito (coluna lateral, no deitado), mas o aria-label continua. */
+/* Botoes de acao do controle remoto (legado). */
 
 .ctl-btn {
 
@@ -3623,8 +3612,6 @@ body {
 
     .dir-pad .tool-btn .ic { width: 17px; height: 17px; }
 
-    /* No celular o botao Original fica ACIMA das setas, nao abaixo: com a tela de pe o polegar chega primeiro nele, e ele e o que se compara com a imagem processada o tempo todo. No desktop (a consulta de paisagem) a ordem continua setas em cima, Original embaixo. */
-    .ctl-actions { order: -1; }
 
 }
 
@@ -4209,39 +4196,6 @@ body {
    NOVO DESENHO DE NAVEGAÇÃO (2026-12-01)
    ============================================================ */
 
-/* ---- O botão Original saiu da tela ----
-   Ele encostava na imagem e roubava espaço dela. A FUNÇÃO continua inteira no
-   código (setShowOriginal, o etado aria-pressed, o ouvinte em shell.js): só o
-   botão não aparece. Quando acharmos onde ele cabe - uma tecla, um gesto, um
-   lugar no painel - é tirar este display:none. */
-.original-float { display: none !important; }
-
-.original-float .ic { width: 17px; height: 17px; }
-
-.original-float:hover { color: var(--ink-2); border-color: var(--accent); }
-
-.original-float[aria-pressed="true"] {
-    color: var(--accent);
-    border-color: #5a3a2e;
-    background: var(--accent-soft);
-}
-
-/* Desktop (a consulta de paisagem): ao LADO da imagem. */
-@media (min-aspect-ratio: 1/1) {
-    .original-float {
-        left: max(0px, calc(var(--img-left, 0%) - 128px));
-        top: var(--img-top, 0%);
-    }
-}
-
-/* Celular (a consulta de retrato): ACIMA da imagem. */
-@media (max-aspect-ratio: 1/1) {
-    .original-float {
-        left: var(--img-left, 0%);
-        top: max(0px, calc(var(--img-top, 0%) - 40px));
-    }
-}
-
 /* ---- O painel cobre a PÁGINA TODA ----
    A tela é do painel, como sempre foi. O que se desloca é o CONTEÚDO: o corpo
    do painel reserva a faixa da direita (deitado) ou a de baixo (de pé), para
@@ -4480,13 +4434,6 @@ body {
     content: "▸";
     margin-left: auto;
     color: var(--accent-strong);
-}
-
-/* ---- O botão do meio vira OK quando as configurações estão abertas ---- */
-#quadMode.is-ok {
-    color: var(--accent);
-    border-color: #5a3a2e;
-    background: var(--accent-soft);
 }
 
 /* =====================================================================
@@ -6142,4 +6089,524 @@ input[type="range"]::-moz-range-thumb {
     }
     .welcome-page--intro .welcome-features { margin-top: 9px; }
     .welcome-page--intro .welcome-feature { padding: 3px 0; }
+}
+/* =====================================================================
+   LAYOUT SEM CABEÇALHO — CONTROLE REMOTO ÚNICO E PAINÉIS MODAIS
+   =====================================================================
+   A imagem ocupa o ecrã (sem barra do topo). Todos os controlos vivem num só
+   controle remoto: o d-pad à esquerda e a grelha de teclas de 44 px à
+   direita, com duas linhas preenchidas coluna a coluna pelo remote.js.
+   O que não couber passa para a folha "Mais" (#p-more). Os painéis são
+   folhas de ecrã inteiro, com aria-modal="true", sem desvios de rail. */
+
+html,
+body {
+    overflow: hidden;
+}
+
+.app {
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.app .stage {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    padding: 8px;
+    gap: 0;
+}
+
+.app .pane {
+    border-radius: 12px;
+}
+
+.app .pane-body {
+    padding: 4px;
+}
+
+/* ---- O rail: em retrato fica em baixo, centrado, com no máximo 496 px ---- */
+.app > .rail {
+    grid-column: 1;
+    grid-row: 2;
+    display: block;
+    width: 100%;
+    max-width: 496px;
+    margin: 0 auto;
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+    gap: 0;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--surface);
+    border: 0;
+    box-sizing: border-box;
+}
+
+.rail .remote {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+}
+
+.rail .remote .dir-hub {
+    display: none !important;
+}
+
+/* ---- O d-pad: cruz de 3 x 44 px com intervalos de 4 px (140 px) ---- */
+.rail .remote .dir-pad {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(3, 44px);
+    gap: 4px;
+    width: 140px;
+    height: 140px;
+    padding: 0;
+    margin: 0;
+}
+
+.rail .remote .dir-pad .tool-btn,
+.rail .remote .dir-pad #quadMode {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    margin: 0;
+    border-radius: 12px;
+}
+
+.rail .remote .dir-pad .tool-btn .ic {
+    width: 19px;
+    height: 19px;
+}
+
+/* ---- A grelha: 2 linhas de 44 px, colunas de 44 px, intervalo de 4 px ---- */
+.rail .remote .ctl-grid {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(var(--grid-cols, 3), 44px);
+    grid-template-rows: repeat(2, 44px);
+    grid-auto-flow: column;
+    gap: 4px;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+    position: static;
+    z-index: auto;
+}
+
+/* Botões quadrados de 44 x 44 px, só com ícone. O nome acessível fica no
+   aria-label/title; o .lb continua no DOM (tradução) mas visualmente oculto. */
+.rail .remote .ctl-grid > button,
+.more-list > button {
+    box-sizing: border-box;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    margin: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink-3);
+    font: 600 12px/1 var(--sans);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition: transform 0.1s var(--ease), box-shadow 0.1s var(--ease),
+        color 0.16s var(--ease), border-color 0.16s var(--ease),
+        background-color 0.16s var(--ease);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.rail .remote .ctl-grid > button:hover,
+.more-list > button:hover {
+    color: var(--ink);
+    border-color: var(--accent);
+}
+
+.rail .remote .ctl-grid > button:active,
+.more-list > button:active {
+    transform: translateY(2px);
+    box-shadow: none;
+}
+
+.rail .remote .ctl-grid > button:focus-visible,
+.more-list > button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.rail .remote .ctl-grid > button:disabled,
+.more-list > button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.rail .remote .ctl-grid > button[hidden],
+.rail .remote .ctl-grid > button[hidden]:not([hidden="false"]) {
+    display: none !important;
+}
+
+.rail .remote .ctl-grid > button .ic,
+.more-list > button .ic {
+    width: 19px;
+    height: 19px;
+    flex: none;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.rail .remote .ctl-grid .theme-toggle svg,
+.more-list .theme-toggle svg {
+    width: 19px;
+    height: 19px;
+}
+
+.rail .remote .ctl-grid .stage-help,
+.more-list .stage-help {
+    font: 600 16px/1 var(--sans);
+}
+
+.rail .remote .ctl-grid .lang-toggle,
+.more-list .lang-toggle {
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.rail .remote .ctl-grid .lang-toggle .code,
+.more-list .lang-toggle .code {
+    font: 700 11.5px/1 var(--mono);
+    letter-spacing: 0.04em;
+}
+
+/* Estados ligados/abertos: acendem como as setas e os interruptores. */
+.rail .remote .ctl-grid > button[aria-pressed="true"],
+.rail .remote .ctl-grid > button[aria-expanded="true"],
+.more-list > button[aria-pressed="true"],
+.more-list > button[aria-expanded="true"] {
+    color: var(--accent-strong);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.rail .remote .ctl-grid .dock-btn[role="switch"].is-on,
+.more-list .dock-btn[role="switch"].is-on {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.rail .remote .ctl-grid .dock-btn[role="switch"].is-on .ic,
+.more-list .dock-btn[role="switch"].is-on .ic {
+    stroke-width: 2;
+}
+
+/* Sem rótulos visíveis em nenhum controlo do controle remoto ou de "Mais". */
+.rail .remote .ctl-grid .lb,
+.rail .remote .dir-pad .lb,
+.more-list .lb {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+}
+
+/* ---- A folha "Mais": só os botões que não couberam ---- */
+.more-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    margin-top: 14px;
+    min-height: 44px;
+}
+
+/* ---- Em paisagem/desktop: o rail é a coluna da direita ---- */
+@media (min-aspect-ratio: 1/1) {
+    .app {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    .app .stage {
+        grid-column: 1;
+        grid-row: 1;
+        padding: 8px;
+    }
+
+    .app > .rail {
+        grid-column: 2;
+        grid-row: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: min(100vw, clamp(320px, calc(100vw - 160px), 448px));
+        max-width: none;
+        margin: 0;
+        padding: 4px;
+        border: 0;
+    }
+}
+
+@media (min-aspect-ratio: 1/1) and (min-width: 1280px) {
+    .app > .rail {
+        width: 496px;
+    }
+}
+
+/* ---- Painéis: folhas modais de ecrã inteiro, sem desvios de rail ---- */
+.sheet {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    background: var(--surface);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    z-index: 60;
+    overflow: hidden;
+}
+
+.sheet[hidden] {
+    display: none !important;
+}
+
+.sheet-head {
+    padding: calc(12px + env(safe-area-inset-top, 0px))
+        calc(14px + env(safe-area-inset-right, 0px)) 12px
+        calc(14px + env(safe-area-inset-left, 0px));
+    min-height: 56px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+}
+
+.sheet-title {
+    font-size: 16px;
+}
+
+.sheet-body {
+    min-height: 0;
+    margin: 0;
+    padding: 14px calc(14px + env(safe-area-inset-right, 0px))
+        calc(18px + env(safe-area-inset-bottom, 0px))
+        calc(14px + env(safe-area-inset-left, 0px));
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+/* Os painéis não são tapados por nenhum cartão: o rail fica inerte atrás. */
+.scrim {
+    display: none;
+}
+
+/* Ecrãs baixos: os alvos continuam a 44 px; o rail só respira menos. */
+@media (min-aspect-ratio: 1/1) and (max-height: 460px) {
+    .app .stage {
+        padding: 6px;
+    }
+
+    .app > .rail {
+        padding: 4px;
+    }
+}
+
+/* =====================================================================
+   AJUSTE 2026-12-24: nomes por baixo dos botoes (menos nas setas) e
+   grelha vertical em paisagem/desktop.
+   ===================================================================== */
+
+.rail {
+    --btn-w: 64px;
+    --btn-h: 54px;
+}
+
+.more-list {
+    --btn-w: 76px;
+    --btn-h: 54px;
+}
+
+.rail .remote .ctl-grid {
+    grid-template-columns: repeat(var(--grid-cols, 3), var(--btn-w, 64px));
+    grid-template-rows: repeat(2, var(--btn-h, 54px));
+}
+
+.rail .remote .ctl-grid > button,
+.more-list > button {
+    flex-direction: column;
+    gap: 2px;
+    width: var(--btn-w, 64px);
+    height: var(--btn-h, 54px);
+    min-width: var(--btn-w, 64px);
+    min-height: var(--btn-h, 54px);
+    padding: 5px 1px 4px;
+    line-height: 1.05;
+    white-space: normal;
+}
+
+/* Nome visivel por baixo do icone, nos botoes do controle e de "Mais". As
+   setas do d-pad (e o centro) continuam so com o icone. */
+.rail .remote .ctl-grid .lb,
+.more-list .lb {
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    clip: auto !important;
+    clip-path: none !important;
+    white-space: nowrap !important;
+    max-width: 100%;
+    text-overflow: ellipsis;
+    font: 600 9px/1.05 var(--sans);
+    letter-spacing: -0.03em;
+    color: currentColor;
+    text-align: center;
+}
+
+.rail .remote .ctl-grid .lang-toggle .code,
+.more-list .lang-toggle .code {
+    font: 700 11.5px/1 var(--mono);
+}
+
+.rail .remote .ctl-grid .stage-help,
+.more-list .stage-help {
+    font: 600 16px/1 var(--sans);
+}
+
+/* Paisagem/desktop: o rail e uma coluna estreita a direita; o d-pad fica em
+   cima e a grelha por baixo, na vertical (2 colunas x N linhas). */
+@media (min-aspect-ratio: 1/1) {
+    .app > .rail {
+        --btn-w: 76px;
+        --btn-h: 54px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        width: clamp(168px, 15vw, 196px);
+        max-width: none;
+        margin: 0;
+        padding: 4px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .rail .remote {
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 8px;
+        width: 100%;
+        /* Equal free space above and below: centred when it fits, and the
+           auto margins collapse to 0 so a short window still scrolls from
+           the top instead of clipping the d-pad out of reach. */
+        margin-block: auto;
+        flex: 0 0 auto;
+    }
+
+    .rail .remote .ctl-grid {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(2, var(--btn-w, 76px));
+        grid-template-rows: repeat(var(--grid-rows, 2), var(--btn-h, 54px));
+        justify-content: center;
+    }
+}
+
+/* Em paisagem curta (altura <= 470 px) existem regras antigas do menu em
+   tres colunas com grid-area e icones rodados. O controle remoto atual
+   ignora tudo isso: os lugares vem do remote.js e os botoes ficam na
+   vertical, com o nome por baixo. */
+#rail .remote .ctl-grid > * {
+    grid-area: auto !important;
+}
+
+#rail .remote .ctl-grid > button,
+.more-list > button {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 5px 1px 4px;
+    min-width: var(--btn-w, 64px);
+    min-height: var(--btn-h, 54px);
+}
+
+#rail .remote .ctl-grid > button .ic,
+.more-list > button .ic {
+    transform: none !important;
+}
+
+#rail .remote .ctl-grid .lb,
+.more-list .lb {
+    writing-mode: horizontal-tb !important;
+    transform: none !important;
+    font: 600 9px/1.05 var(--sans) !important;
+    letter-spacing: -0.03em !important;
+    white-space: nowrap !important;
+}
+
+@media (min-aspect-ratio: 1/1) {
+    #rail .remote .ctl-grid {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(2, var(--btn-w, 76px));
+        grid-template-rows: repeat(var(--grid-rows, 2), var(--btn-h, 54px));
+        justify-content: center;
+    }
+
+    #rail .remote .ctl-grid > button,
+    .more-list > button {
+        width: var(--btn-w, 76px);
+        height: var(--btn-h, 54px);
+        min-width: var(--btn-w, 76px);
+        min-height: var(--btn-h, 54px);
+    }
 }

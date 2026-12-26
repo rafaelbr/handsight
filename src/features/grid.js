@@ -10,7 +10,7 @@ import {
   fCanvas,
   oCanvas,
   hasImage,
-  getImageRect,
+  getPictureRect,
   setCrop,
 } from "../core/pipeline.js";
 import { t } from "../core/i18n.js";
@@ -84,7 +84,10 @@ function cropFor(index) {
 // picture area goes back to the probe.
 function layoutOverlay() {
   if (!overlay) return;
-  const rect = getImageRect();
+  // The whole picture as drawn: in fill mode it can extend past the canvas
+  // edges, and the plate clips it, so the blocks stay over the picture's own
+  // pixels rather than over the cropped view.
+  const rect = getPictureRect();
   const box = oCanvas.getBoundingClientRect();
   if (!rect.width || !rect.height || !box.width || !box.height) {
     overlay.hidden = true;

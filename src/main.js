@@ -34,6 +34,7 @@ import { initSettings } from "./features/settings.js";
 import { initAiReview } from "./features/aiReview.js";
 import { initShell } from "./features/shell.js";
 import { initLanguage } from "./features/language.js";
+import { initRemote } from "./features/remote.js";
 import { initTraining } from "./features/training.js";
 import { initWelcome, openWelcome, welcomeSeen } from "./features/welcome.js";
 
@@ -219,11 +220,12 @@ arranca("definicoes", () => initSettings());
 // After DeepLab: it builds its panel (and the help button inside it) at init,
 // and the help wiring has to see that button to attach the popover.
 arranca("ajuda-popover", () => initHelp());
-// O card do idioma vem ANTES do shell: o botão do meio (o antigo Quadrantes)
-// tem três donos - a Ajuda, as Configurações e o idioma - e o que se
-// regista primeiro ganha o clique. O shell, se viesse antes, ligaria o modo
-// quadrante no meio da navegação do card.
 arranca("idioma", () => initLanguage());
+// O controle remoto: mede a largura útil, decide quantas colunas cabem e
+// distribui os controlos entre a grelha e a folha "Mais", movendo os próprios
+// nós (os ouvintes já ligados continuam neles). Vem antes do shell e do
+// welcome, que precisam dos botões no lugar certo.
+arranca("remoto", () => initRemote());
 // The shell last: it hides the panels the other modules filled, and the image
 // guides need the panes to exist.
 arranca("shell", () => initShell());

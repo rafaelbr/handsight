@@ -4,14 +4,13 @@
 // the interface around it: the panel it builds, the legend it fills and the
 // painting of the mask over the photograph.
 
-import { frame, display, displaySize } from "../core/frame.js";
+import { frame, display } from "../core/frame.js";
 import {
   getLastImage,
   getBaseImageData,
   getCrop,
   getImageRect,
   drawFrameInto,
-  isOriginalShown,
   repintarFoto,
 } from "../core/pipeline.js";
 import { t, translateClass, formatNumber, refreshLocale } from "../core/i18n.js";
@@ -43,6 +42,9 @@ let maskCanvas = null;
 let maskCtx = null;
 // The way the picture was turned when the mask was last drawn.
 let maskTurn = 0;
+// The visible region the mask was last painted for (turn, crop region and
+// canvas size): a layout that leaves it unchanged only moves the mask in CSS.
+let maskRegionKey = "";
 let classLabel = null;
 let workerStatusElement = null;
 let workerStatusText = null;
@@ -189,7 +191,7 @@ export async function initDeepLab() {
   section.id = "segSection";
   section.dataset.segPhase = "idle";
   section.setAttribute("role", "dialog");
-  section.setAttribute("aria-modal", "false");
+  section.setAttribute("aria-modal", "true");
   section.setAttribute("aria-labelledby", "p-seg-t");
   section.hidden = true;
   section.innerHTML = `
@@ -298,7 +300,7 @@ export async function initDeepLab() {
   maskCanvas = document.createElement("canvas");
   maskCanvas.id = "segMask";
   maskCanvas.className = "seg-mask";
-  const maskSize = displaySize();
+  const maskSize = maskDisplaySize();
   maskCanvas.width = maskSize.width;
   maskCanvas.height = maskSize.height;
   maskCanvas.setAttribute("aria-hidden", "true");
@@ -308,26 +310,21 @@ export async function initDeepLab() {
   // POR CIMA da fotografia, e uma camada que desaparece deixa o utilizador
   // sem fotografia E sem mascara - sem nenhuma pista do que aconteceu.
   maskCtx = maskCanvas.getContext("2d", { willReadFrequently: true });
+  maskTurn = display.turn;
+  maskRegionKey = maskRegionKeyNow();
 
   // The mask sits over the picture, not over the whole canvas: the canvas
   // takes the shape of the screen, the picture keeps its own. Its place comes
   // from the CSS variables the canvas publishes, so it never lags behind the
   // picture.
   document.addEventListener("handsight:layout", () => {
-    // The picture may have been turned: the mask has to be drawn again, so
-    // the class colours keep sitting on the pixels they belong to.
-    if (maskTurn !== display.turn) {
-      maskTurn = display.turn;
+    // The picture may have been turned, the fill setting may have changed,
+    // the window may have changed shape or a grid block may have been picked:
+    // the visible region moves, so the mask is sized and drawn again to keep
+    // the class colours on the pixels they belong to.
+    if (maskTurn !== display.turn || maskRegionKey !== maskRegionKeyNow()) {
       renderMask();
     }
-  });
-
-  // The Original button shows the photo without processing: the mask is one of
-  // those processes, so it steps out of the way and comes back when the
-  // processed picture returns. What the mask reads keeps being measured.
-  document.addEventListener("handsight:original", (event) => {
-    if (!maskCanvas) return;
-    maskCanvas.hidden = !!event.detail?.on || !lastSegmentation;
   });
 
   classLabel = document.createElement("div");
@@ -879,13 +876,34 @@ function updateOverallConfidence(value) {
       : formatPercent(value * 100);
 }
 
-// The mask lives at the resolution of the picture: it follows the frame when
-// a new photo arrives, so the class colours sit exactly on the pixels they
-// were predicted for. When the picture is turned on the screen, the mask is
-// turned with it.
+// The size of the visible region as it is shown on the stage: the active
+// crop (already the covering part in fill mode), with its sides swapped when
+// the display is turned. The mask canvas lives at this size, so drawing the
+// region into it never stretches the classes away from the picture.
+function maskDisplaySize() {
+  const { sw, sh } = getCrop();
+  return {
+    width: Math.max(1, Math.round(display.turn ? sh : sw)),
+    height: Math.max(1, Math.round(display.turn ? sw : sh)),
+  };
+}
+
+// Identifies everything that moves the mask's pixels on the stage: the turn,
+// the visible region and the mask canvas size. A layout that leaves this key
+// unchanged only moves the mask in CSS, so the mask does not need repainting.
+function maskRegionKeyNow() {
+  const region = getCrop();
+  const size = maskDisplaySize();
+  return `${display.turn}|${region.sx},${region.sy},${region.sw},${region.sh}|${size.width}x${size.height}`;
+}
+
+// The mask lives at the resolution of the visible region: it follows the
+// frame when a new photo arrives, so the class colours sit exactly on the
+// pixels they were predicted for. When the picture is turned on the screen -
+// or the fill setting crops it - the mask is sized and drawn again with it.
 function resizeMaskCanvas() {
   if (!maskCanvas) return;
-  const size = displaySize();
+  const size = maskDisplaySize();
   if (maskCanvas.width !== size.width || maskCanvas.height !== size.height) {
     maskCanvas.width = size.width;
     maskCanvas.height = size.height;
@@ -911,10 +929,12 @@ function pintarMascara() {
   if (!maskCtx || !maskCanvas) return;
 
   resizeMaskCanvas();
-  // The mask canvas takes the shape of the turned picture, which is the
-  // frame's two sides swapped. Clearing the frame's own rectangle would leave
-  // a quarter of it dirty when the display is turned, and the old classes
-  // would bleed through under the new ones.
+  maskTurn = display.turn;
+  maskRegionKey = maskRegionKeyNow();
+  // The mask canvas takes the shape of the visible region on the screen (the
+  // turned picture, the selected block or the covering crop in fill mode).
+  // Clearing the whole canvas keeps old classes from bleeding through under
+  // the new ones.
   maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
 
   if (!lastSegmentation) {
@@ -1003,9 +1023,9 @@ function pintarMascara() {
   maskCtx.globalAlpha = opacity;
   drawMaskForCurrentSelection(maskCtx, resizedMaskCanvas);
   maskCtx.restore();
-  // The untouched photograph is on screen: the mask stays out of sight, but
-  // it is still drawn and still read.
-  maskCanvas.hidden = isOriginalShown();
+  // The mask is on the stage again: it was hidden while there was nothing to
+  // paint or while its switch was off.
+  maskCanvas.hidden = false;
 
   // The mask settled: tell the local review it has new material to read.
   document.dispatchEvent(new CustomEvent("handsight:review"));
