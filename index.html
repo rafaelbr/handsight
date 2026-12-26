@@ -315,13 +315,13 @@
     <div class="sheet-head">
         <div class="sheet-title">
             <span id="p-quant-t">Quantization</span>
-            <button class="help" type="button" aria-label="Help: quantization" aria-describedby="help-params">?</button>
-        </div>
-        <div class="sheet-tools">
             <label class="master" for="filterOn">
                 <input type="checkbox" id="filterOn" role="switch" checked aria-label="Quantization filter">
                 <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
             </label>
+            <button class="help" type="button" aria-label="Help: quantization" aria-describedby="help-params">?</button>
+        </div>
+        <div class="sheet-tools">
             <button class="sheet-close" type="button" data-close aria-label="Close">✕</button>
         </div>
     </div>
@@ -501,13 +501,13 @@
     <div class="sheet-head">
         <div class="sheet-title">
             <span id="p-voice-t">Voice guidance</span>
-            <button class="help" type="button" aria-label="Help: voice guidance" aria-describedby="help-audio">?</button>
-        </div>
-        <div class="sheet-tools">
             <label class="master" for="voiceGuidance">
                 <input type="checkbox" id="voiceGuidance" data-fem role="switch" checked aria-label="Voice guidance" aria-describedby="voiceGuidance-desc">
                 <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
             </label>
+            <button class="help" type="button" aria-label="Help: voice guidance" aria-describedby="help-audio">?</button>
+        </div>
+        <div class="sheet-tools">
             <button class="sheet-close" type="button" data-close aria-label="Close">✕</button>
         </div>
     </div>
@@ -608,18 +608,18 @@
     <div class="sheet-head">
         <div class="sheet-title">
             <span id="p-review-t">External AI</span>
-            <button class="help" type="button" aria-label="Help: External AI" aria-describedby="help-review">?</button>
-        </div>
-        <div class="sheet-tools">
-            <!-- O interruptor geral da IA Externa: liga e desliga a máscara
-                 da IA no palco (o mesmo #aiMaskOn que antes ficava ao lado do
-                 botão Analisar imagem). Desligado, o corpo do painel fica
-                 inativo, como nas secções da Voz, da Segmentação e da
-                 Quantização. -->
+            <!-- O interruptor geral da IA Externa fica junto ao título: liga e
+                 desliga a máscara da IA no palco (o mesmo #aiMaskOn que antes
+                 ficava ao lado do botão Analisar imagem). Desligado, o corpo
+                 do painel fica inativo, como nas secções da Voz, da
+                 Segmentação e da Quantização. -->
             <label class="master" for="aiMaskOn">
                 <input type="checkbox" id="aiMaskOn" role="switch" checked aria-label="Show AI mask">
                 <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
             </label>
+            <button class="help" type="button" aria-label="Help: External AI" aria-describedby="help-review">?</button>
+        </div>
+        <div class="sheet-tools">
             <button class="sheet-close" type="button" data-close aria-label="Close">✕</button>
         </div>
     </div>

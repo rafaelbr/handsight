@@ -198,13 +198,13 @@ export async function initDeepLab() {
     <div class="sheet-head">
       <div class="sheet-title">
         <span id="p-seg-t">Segmentation</span>
-        <button class="help" type="button" aria-label="Help: segmentation" aria-describedby="help-seg">?</button>
-      </div>
-      <div class="sheet-tools">
         <label class="master" for="segOn">
           <input type="checkbox" id="segOn" role="switch" checked aria-label="Enable mask" aria-describedby="segOn-desc">
           <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
         </label>
+        <button class="help" type="button" aria-label="Help: segmentation" aria-describedby="help-seg">?</button>
+      </div>
+      <div class="sheet-tools">
         <button class="sheet-close" type="button" data-close aria-label="Close">✕</button>
       </div>
     </div>
