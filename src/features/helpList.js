@@ -2,8 +2,8 @@
 //
 // O "?" do controle remoto abre a LISTA; tocar num assunto abre a sua
 // explicação. O X (e o Esc) no assunto volta à lista; o X na lista, ou o Esc,
-// fecha a Ajuda e devolve o foco ao botão que a abriu. O d-pad, o OK do centro
-// e o Voltar já não navegam a Ajuda.
+// fecha a Ajuda e devolve o foco ao botão que a abriu. O d-pad e o OK do centro
+// já não navegam a Ajuda.
 
 import { openSheetFor, closeSheet } from "./shell.js";
 import { ASSUNTOS, desenhaTopico, traduz } from "./helpContent.js";

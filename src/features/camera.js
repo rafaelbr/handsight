@@ -2,9 +2,9 @@
 //
 // Um botao, duas accoes. A primeira vez, a camera liga JA A PROCESSAR: o
 // video aparece no palco e o ciclo ao vivo corre a cada quadro - o mesmo
-// que uma fotografia, mas sem parar. A segunda vez (ou o Voltar), a camera
-// fecha e fica com a imagem: o quadro que estava no ecra e capturado e
-// segue o processo de sempre, do principio - filtro, segmentacao, leitura.
+// que uma fotografia, mas sem parar. A segunda vez, a camera fecha e fica
+// com a imagem: o quadro que estava no ecra e capturado e segue o processo
+// de sempre, do principio - filtro, segmentacao, leitura.
 //
 // Nao ha "camera normal" e "camera ao vivo": a camera e sempre ao vivo, e o
 // fecho e o momento de ficar com a imagem. Quem usava a seta esquerda para
@@ -56,7 +56,6 @@ import {
   pontoNaMascara,
 } from "./deeplab.js";
 import { isQuadrantMode, setQuadrantMode } from "./grid.js";
-import { getOpenSheet } from "./shell.js";
 import { clearNoteUI } from "./sonifier.js";
 import { suspendScanForLive, resumeScanForLive } from "./scan.js";
 import { contar, medir } from "../core/perf.js";
@@ -374,8 +373,8 @@ function alternaLanterna() {
   dizEstadoLanterna(t("torch.label", { estado: estadoLanterna() }));
 }
 
-// O BOTAO IMAGEM, o BOTÃO CÂMERA e o VOLTAR. A lanterna entra aqui, com a
-// camera: e a camera que tem a lanterna.
+// O BOTÃO IMAGEM e o BOTÃO CÂMERA. A lanterna entra aqui, com a camera: e a
+// camera que tem a lanterna.
 function oVideo() {
   if (video) return video;
   video = document.createElement("video");
@@ -1488,22 +1487,6 @@ export function initCamera() {
   // O aviso da câmera: uma linha de estado que some sozinha. Não há botão
   // para fechar, e a língua nova não precisa de repetir o gesto.
 
-  // O VOLTAR fecha a camera E TIRA A FOTO: o quadro que estava no ecra passa
-  // a imagem, e a imagem e processada do principio. Quem abriu a camera quer
-  // o que a camera viu - e o fecho e o momento de ficar com isso.
-  //
-  // A captura vem antes do ouvinte do shell, que também ouve o Voltar; sem o
-  // stopImmediatePropagation os dois responderiam ao mesmo toque. Os painéis
-  // já não usam o Voltar para navegar: só a folha "Mais" pode ter o botão
-  // enquanto está aberta, e aí ele continua a ser da câmera.
-  document.getElementById("voltar")?.addEventListener("click", (event) => {
-    const painel = getOpenSheet();
-    if (painel && painel.id !== "p-more") return;
-    if (!isCameraLive()) return;
-    event.stopImmediatePropagation();
-    fechaComCaptura();
-  }, true);
-
   // Ha imagem nova na frame ao vivo: a mascara segue-a, para as classes
   // serem as do quadro que se ve, e nao as da fotografia anterior. E a
   // etiqueta acompanha a cadencia, que muda a cada quadro.
@@ -1553,7 +1536,7 @@ export function initCamera() {
   // A janela perdeu o foco: a camera fecha. Nao ha porque deixar uma camera
   // aberta a luz acesa.
   //
-  // E o fecho tem a mesma regra do Voltar: fica com o quadro. Quem saiu do
+  // E o fecho tem a mesma regra do botão Câmera: fica com o quadro. Quem saiu do
   // app (uma chamada, o ecrã apagado) volta e encontra a imagem do ultimo
   // quadro, e nao a fotografia de antes - que a camera veio substituir. A
   // captura e barata (um canvas do tamanho do video); o processamento novo

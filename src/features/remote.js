@@ -8,17 +8,18 @@
 //
 // Em paisagem/desktop (o rail é a coluna da direita): d-pad em cima e a
 // grelha por baixo, na vertical, com 2 colunas de 76 px e tantas linhas
-// quantas couberem na altura do rail. O número de linhas é limitado a 7.
+// quantas couberem na altura do rail. O número de linhas é limitado a 6.
 //
 // A fila por prioridade é a mesma nas duas orientações:
-//   Leitura, Treino, Voz, Quantização, Segmentação, IA externa, Voltar,
-//   Idioma, Tema.
+//   Leitura, Treino, Voz, Quantização, Segmentação, IA externa, Idioma, Tema.
 //
 // O que não couber é movido - o próprio nó, nunca uma cópia - para #moreList,
-// dentro da folha "Mais" (#p-more). Com lugares para os 14 controlos (7
-// colunas em retrato ou 7 linhas em paisagem), tudo cabe e o botão "Mais"
-// desaparece. Os ouvintes já ligados aos botões continuam nos mesmos nós
-// quando eles mudam de sítio.
+// dentro da folha "Mais" (#p-more). São 12 controlos (8 da fila + Imagem,
+// Câmera, Ajustes e Ajuda): em paisagem, 6 linhas (12 lugares) mostram tudo e
+// o botão "Mais" desaparece; em retrato o rail tem no máximo 496 px (5
+// colunas, 10 lugares), por isso o "Mais" recebe os que não couberem. Os
+// ouvintes já ligados aos botões continuam nos mesmos nós quando eles mudam
+// de sítio.
 
 const GAP = 4;
 const DPAD = 140; // 3 x 44 + 2 x 4
@@ -27,8 +28,9 @@ const LAND_GAP = 8; // separação entre o d-pad e a grelha em paisagem
 const BTN_PORTRAIT_W = 64;
 const BTN_LANDSCAPE_W = 76;
 const BTN_H = 54;
-const MAX_ROWS = 7;
-const TOTAL_CONTROLS = 14; // fila (9) + Imagem, Câmera, Ajustes, Mais, Ajuda
+const MAX_COLS = 6; // 6 x 2 = 12; em retrato o rail (496 px) só chega a 5
+const MAX_ROWS = 6; // 2 x 6 = 12: todos os controlos cabem
+const TOTAL_CONTROLS = 12; // fila (8) + Imagem, Câmera, Ajustes, Ajuda
 
 const SELECTORS = {
   image: "#pickImage",
@@ -42,7 +44,6 @@ const SELECTORS = {
   quant: '.dock-btn[data-toggle="quant"]',
   seg: '.dock-btn[data-toggle="seg"]',
   review: "#aiReviewBtn",
-  voltar: "#voltar",
   lang: "#langToggle",
   theme: "#themeToggle",
 };
@@ -54,7 +55,6 @@ const QUEUE = [
   "quant",
   "seg",
   "review",
-  "voltar",
   "lang",
   "theme",
 ];
@@ -81,7 +81,7 @@ function computePortraitColumns() {
   const inner = rail.clientWidth - padL - padR;
   const available = Math.max(0, inner - DPAD - SEP);
   const cols = Math.floor((available + GAP) / (BTN_PORTRAIT_W + GAP));
-  return Math.max(2, Math.min(7, cols || 2));
+  return Math.max(2, Math.min(MAX_COLS, cols || 2));
 }
 
 function computeLandscapeRows() {

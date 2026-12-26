@@ -2,8 +2,8 @@
 //
 // O botão de Configurações do controle remoto abre a LISTA; tocar numa linha
 // abre a seção. O X (e o Esc) na seção volta à lista; o X na lista, ou o Esc,
-// fecha as Configurações e devolve o foco ao botão que as abriu. O d-pad, o OK
-// do centro e o Voltar já não navegam este painel.
+// fecha as Configurações e devolve o foco ao botão que as abriu. O d-pad e o OK
+// do centro já não navegam este painel.
 
 import { text } from "../core/i18n.js";
 import { openSheetFor, closeSheet } from "./shell.js";

@@ -62,7 +62,7 @@ export const ASSUNTOS = [
       },
     ],
     nota:
-      "The arrow pad, the middle button and Back no longer navigate panels: use touch, Tab and Enter, and the X or Escape to go back.",
+      "The arrow pad and the middle button no longer navigate panels: use touch, Tab and Enter, and the X or Escape to go back.",
   },
 
   {
@@ -82,7 +82,7 @@ export const ASSUNTOS = [
           "Every frame goes through the same machine as a photo. The tone measures the centre of the frame, and the mask follows what is in front of you.",
       },
       {
-        acao: "Press Back, or Camera again, to keep the picture.",
+        acao: "Press Camera again to keep the picture.",
         detalhe:
           "The camera closes and the frame on screen becomes a photo. It goes through the whole process again — filter, segmentation, reading — and the photo stays on the stage, ready for the quadrants.",
       },
@@ -123,7 +123,7 @@ export const ASSUNTOS = [
           "With Column mode on, the automatic reading keeps reading the live frame: the probes descend the strip as the camera sees it, and only the strip of the probes is quantized, so the machine keeps up. In line mode the reading waits for the picture, because the line sweep needs the whole image.",
       },
       {
-        acao: "Press Back to close and keep the picture.",
+        acao: "Press Camera again to close and keep the picture.",
         detalhe:
           "The frame on screen becomes a photo and is processed again from the start: what was measured live is measured again on the photo, at the full size.",
       },

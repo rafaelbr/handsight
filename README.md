@@ -143,7 +143,7 @@ The interface is built for screen readers and keyboard use, with sound and voice
 
 The app has no top header: the image takes the screen and every control lives on one compact remote, with the arrow pad on the left and a two-row grid of icon-only 44×44 px buttons on the right. The columns adapt to the width and functions that do not fit move to the **More** panel; on wide screens everything fits and More disappears. Each button keeps its accessible name and tooltip (`aria-label` and `title`) even without a visible label.
 
-Panels are full-screen modal dialogs: focus enters on open, Tab stays inside, the rest of the app becomes inert, and X or Escape closes the panel and returns focus to the opener. In Settings and Help, X or Escape on a section returns to its list, and on the list closes the panel. Language choices apply and close on touch. The arrow pad, the centre button and Back no longer navigate panels: they stay with the image, the probe, Quadrants and the camera.
+Panels are full-screen modal dialogs: focus enters on open, Tab stays inside, the rest of the app becomes inert, and X or Escape closes the panel and returns focus to the opener. In Settings and Help, X or Escape on a section returns to its list, and on the list closes the panel. Language choices apply and close on touch. The arrow pad and the centre button no longer navigate panels: they stay with the image, the probe and Quadrants.
 
 The accessibility review is documented in [`docs/acessibilidade.md`](docs/acessibilidade.md).
 

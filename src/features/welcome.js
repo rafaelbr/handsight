@@ -437,7 +437,7 @@ export function initWelcome() {
     abreFechaAjuda();
   });
 
-  // A folha da Ajuda pode fechar-se sozinha: o X, o Esc, o Voltar. O shell
+  // A folha da Ajuda pode fechar-se sozinha: o X ou o Esc. O shell
   // avisa, e a marca de cima sai com ela.
   document.addEventListener("handsight:sheetclosed", () => {
     if (!isHelpActive()) {

@@ -115,9 +115,9 @@
                 </button>
             </div>
 
-            <!-- A grelha de duas linhas: os botões de função, o Voltar, o
-                 idioma e o tema vivem aqui; o remote.js distribui-os pelas
-                 colunas que couberem e leva os restantes para #moreList. -->
+            <!-- A grelha de duas linhas: os botões de função, o idioma e o
+                 tema vivem aqui; o remote.js distribui-os pelas colunas que
+                 couberem e leva os restantes para #moreList. -->
             <div class="dock ctl-grid" id="dock" role="group" aria-label="Functions">
                 <button type="button" id="pickImage" class="ctl-btn" aria-label="Image" title="Image" data-acao="Add image">
                     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.4"/><path d="M20.5 16.5 15 11l-8 8.5"/></svg>
@@ -126,8 +126,7 @@
                 <!-- A câmera: o mesmo botão e duas ações. A primeira vez liga a
                      câmera JÁ A PROCESSAR (o vídeo ao vivo no palco, com o
                      HandSight inteiro a correr sobre ele); a segunda vez tira
-                     a foto do quadro atual e fecha a câmera. O Voltar também
-                     tira a foto e fecha. -->
+                     a foto do quadro atual e fecha a câmera. -->
                 <button type="button" id="cameraBtn" data-fem class="ctl-btn" aria-pressed="false" aria-label="Open camera" title="Open camera" data-speech="Camera">
                     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></svg>
                     <span class="lb">Camera</span>
@@ -157,10 +156,6 @@
                 <button type="button" id="aiReviewBtn" class="ctl-btn" data-panel="p-review" aria-controls="p-review" aria-haspopup="dialog" aria-label="External AI" title="External AI">
                     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="12" rx="2.5"/><path d="M8 20h8M12 16.5V20M12 7.5l.9 1.8 1.8.9-1.8.9-.9 1.8-.9-1.8-1.8-.9 1.8-.9z"/></svg>
                     <span class="lb">External AI</span>
-                </button>
-                <button type="button" id="voltar" class="ctl-btn" aria-label="Back" title="Back" disabled>
-                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
-                    <span class="lb">Back</span>
                 </button>
                 <button id="langToggle" class="lang-toggle" type="button" title="Interface language"
                         aria-expanded="false" aria-controls="p-lang" aria-haspopup="dialog"
@@ -210,7 +205,7 @@
 
 <!-- 00 Idioma: o card grande do idioma, do mesmo formato da Ajuda. O botão da
      barra do topo abre-o; as setas andam na lista, o OK confirma a escolha e o
-     Voltar fecha. Os nomes dos idiomas são os nomes dos próprios idiomas -
+     X ou o Esc fecha. Os nomes dos idiomas são os nomes dos próprios idiomas -
      nunca traduzidos, é assim que se reconhece a língua. -->
 <section class="sheet sheet-lang" id="p-lang" role="dialog" aria-modal="true" aria-labelledby="p-lang-t" hidden>
     <div class="sheet-head">
@@ -800,7 +795,7 @@
                         <text x="52" y="45" class="howto-label">Camera</text>
                     </svg>
                 </span>
-                <span class="howto-txt"><b>Or use the camera.</b> Press Camera: the live camera opens and processes what it sees. Press Back, or Camera again, to close it and keep the picture. The camera is optional — with no camera or permission, HandSight tells you and the photo options keep working.</span>
+                <span class="howto-txt"><b>Or use the camera.</b> Press Camera: the live camera opens and processes what it sees. Press Camera again to close it and keep the picture. The camera is optional — with no camera or permission, HandSight tells you and the photo options keep working.</span>
             </li>
 
             <li class="howto-step">

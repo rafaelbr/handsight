@@ -1,7 +1,7 @@
 // O painel do idioma: um card de tela inteira com uma lista de idiomas.
 //
 // Tocar num idioma aplica-o logo e fecha o painel. O X (ou o Esc) fecha sem
-// mudar nada. O d-pad, o OK do centro e o Voltar já não navegam este painel.
+// mudar nada. O d-pad e o OK do centro já não navegam este painel.
 //
 // O nome de cada idioma é o nome do próprio idioma (English, Português,
 // Español), nunca traduzido: é assim que se reconhece a língua.

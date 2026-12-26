@@ -8,7 +8,7 @@ ficou como opção, para não haver melhora "invisível" nem limitação escondi
 
 | Problema | Correção |
 |---|---|
-| Botões só com ícone (`Imagem`, `Câmera`, `Quadrantes`, `Voltar` e os restantes do controle remoto) sem nome acessível | Todos têm `aria-label` e `title`; os rótulos visíveis (`.lb`) estão ocultos. O botão da câmera diz **Abrir a câmera** ou **Capturar imagem**; o do meio diz sempre **Quadrantes** — o d-pad, o OK do centro e o Voltar já não navegam painéis |
+| Botões só com ícone (`Imagem`, `Câmera`, `Quadrantes` e os restantes do controle remoto) sem nome acessível | Todos têm `aria-label` e `title`; os rótulos visíveis (`.lb`) estão ocultos. O botão da câmera diz **Abrir a câmera** ou **Capturar imagem**; o do meio diz sempre **Quadrantes** — o d-pad e o OK do centro já não navegam painéis |
 | Menu com `aria-selected` inválido em botões `role="switch"` | Removido; o estado continua no `aria-checked`/aparência do interruptor |
 | `nav` com `role="group"` (deixava de ser landmark) | Removido o `role`; continua o `aria-label` |
 | Botão **Analisar imagem** com contraste 3,15:1 (branco no laranja) | Texto do botão passa a usar a cor de fundo do tema: 5,35:1 no claro e 5,55:1 no escuro |
@@ -35,12 +35,12 @@ ficou como opção, para não haver melhora "invisível" nem limitação escondi
 
 - **Sem barra do topo**: o palco da imagem é a primeira linha do ecrã (em retrato) ou a coluna da esquerda (em paisagem). Idioma, tema e Ajuda passaram para o controle remoto.
 - **Um só controle remoto**: d-pad em cruz à esquerda (3 × 44 px, intervalos de 4 px) e grelha de duas linhas à direita, preenchida coluna a coluna. Todos os botões são quadrados de 44×44 px, só com ícone, com `aria-label` e `title`.
-- **Lugares fixos**: Imagem (topo) e Câmera (base) na coluna 1, junto ao d-pad; Ajustes (topo) e Mais (base) na última coluna; Ajuda na base da coluna anterior. Os restantes lugares seguem a fila: Leitura, Treino, Voz, Quantização, Segmentação, IA externa, Voltar, Idioma e Tema.
-- **Colunas dinâmicas**: `floor((larguraDisponível + 4) / 48)`, limitada a 2–7 colunas. Em retrato o rail ocupa a largura toda até 496 px, centrado; em paisagem é a coluna da direita (448 px, e 496 px a partir de 1280 px de largura). Nunca há transbordo horizontal.
-- **Capacidade**: 3 colunas (≥ 320 px) mostram 6 lugares (Leitura em directo); 4 (≥ 360 px) 8 lugares; 5 (≥ 390 px) 10 lugares; 6 (≥ 436 px ou paisagem) 12 lugares; 7 (≥ 484 px ou ecrã largo) 14 lugares. Abaixo de 320 px são 2 colunas: a Câmera passa para "Mais" para os lugares fixos se manterem.
+- **Lugares fixos**: Imagem (topo) e Câmera (base) na coluna 1, junto ao d-pad; Ajustes (topo) e Mais (base) na última coluna; Ajuda na base da coluna anterior. Os restantes lugares seguem a fila: Leitura, Treino, Voz, Quantização, Segmentação, IA externa, Idioma e Tema.
+- **Colunas dinâmicas**: `floor((larguraDisponível + 4) / 68)`, limitada a 2–6 colunas (o rail em retrato tem no máximo 496 px, o que dá 5 colunas). Em retrato o rail ocupa a largura toda até 496 px, centrado; em paisagem é a coluna da direita (448 px, e 496 px a partir de 1280 px de largura). Nunca há transbordo horizontal.
+- **Capacidade**: em paisagem, com 6 linhas (12 lugares) cabem os 12 controlos e o botão "Mais" desaparece; em retrato o rail tem no máximo 10 lugares (5 colunas), por isso o "Mais" fica com os que não couberem. Abaixo de 320 px são 2 colunas: a Câmera passa para "Mais" para os lugares fixos se manterem.
 - **"Mais"**: lista só as funções que não couberam, mais Idioma e Tema quando não cabem. Os próprios botões são movidos para `#moreList` (sem clones, sem ids duplicados, com os ouvintes e estados sincronizados). Quando tudo cabe, o botão "Mais" desaparece.
 - **Painéis modais**: todas as folhas da app são de ecrã inteiro, com `aria-modal="true"`. Ao abrir, o foco entra no painel; o Tab fica preso lá dentro; o resto da app fica inerte; o X ou o Esc fecham e devolvem o foco ao botão que abriu. Nas Configurações e na Ajuda, o X (e o Esc) num painel de segundo nível volta à lista; na lista, fecha o painel. O Idioma aplica e fecha ao toque.
-- **Sem navegação de painéis pelo controle**: o d-pad, o botão do meio (OK) e o Voltar deixaram de navegar listas ou painéis. As setas continuam a andar entre blocos/sonda, o centro liga os Quadrantes e o Voltar sai dos Quadrantes, larga o bloco ou fecha a câmera.
+- **Sem navegação de painéis pelo controle**: o d-pad e o botão do meio (OK) deixaram de navegar listas ou painéis. As setas continuam a andar entre blocos/sonda, o centro liga e desliga os Quadrantes (largando o bloco escolhido) e o botão Câmera fecha a câmera e fica com a imagem.
 - **Comparação com a fotografia sem processamento removida**: o botão, a função, o evento, o estado e o CSS saíram do HTML, do JS, do CSS e das traduções. A lanterna flutuante (`#torchBtn`) continua sobre a imagem enquanto a câmera está ativa.
 - **Estado dos interruptores**: `alternaFuncao`, `sincronizaDock` e os ouvintes usam `querySelectorAll` para acompanhar o botão esteja ele no controle remoto ou em "Mais".
 
@@ -98,7 +98,7 @@ exato de cada um e uma sugestão. O que já estava bem continua como está.
 
 ### Top 10 por prioridade
 
-1. ~~Navegação por setas dentro das secções das Configurações e da Ajuda (B1)~~ — resolvido: os painéis usam toque, Tab/Enter e X/Esc, sem d-pad/OK/Voltar.
+1. ~~Navegação por setas dentro das secções das Configurações e da Ajuda (B1)~~ — resolvido: os painéis usam toque, Tab/Enter e X/Esc, sem d-pad/OK.
 2. Tirar `.switch-funcao` do `display:none` (B2).
 3. Regiões vivas para a leitura, o treino e o SegNeXt (B3, B4).
 4. Eliminar a duplicação de vozes (C2, C3, C4).

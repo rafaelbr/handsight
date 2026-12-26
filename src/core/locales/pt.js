@@ -37,7 +37,7 @@ export default {
     "Press Quantization on the remote, or in More.": "Toque em Quantização no controle remoto, ou em Mais.",
     "Press Segmentation on the remote, or in More.": "Toque em Segmentação no controle remoto, ou em Mais.",
     "Press Reading on the remote, or in More.": "Toque em Leitura no controle remoto, ou em Mais.",
-    "The arrow pad, the middle button and Back no longer navigate panels: use touch, Tab and Enter, and the X or Escape to go back.": "O d-pad, o botão do meio e o Voltar já não navegam os painéis: use o toque, Tab e Enter, e o X ou o Esc para voltar.",
+    "The arrow pad and the middle button no longer navigate panels: use touch, Tab and Enter, and the X or Escape to go back.": "O d-pad e o botão do meio já não navegam os painéis: use o toque, Tab e Enter, e o X ou o Esc para voltar.",
     "The External AI button on the remote, or in More, opens the External AI panel straight away.": "O botão IA Externa no controle remoto, ou em Mais, abre logo o painel da IA Externa.",
     "Use External AI directly.": "Use a IA Externa diretamente.",
     "Touching a button opens its full-screen panel and puts the focus inside it. The X or Escape closes it and returns the focus to the opener; in Settings and Help, the X on a section returns to the list.": "Tocar num botão abre o seu painel de ecrã inteiro e põe o foco lá dentro. O X ou o Esc fecha-o e devolve o foco ao botão que o abriu; nas Configurações e na Ajuda, o X numa secção volta à lista.",
@@ -49,7 +49,7 @@ export default {
     "All controls live on one remote: the arrow pad on the left and a two-row grid of icon-only buttons on the right. Functions that do not fit move to More.": "Todos os controlos vivem num só controle remoto: o d-pad à esquerda e uma grelha de duas linhas de botões só com ícone à direita. As funções que não couberem passam para Mais.",
     "The remote and More": "O controle remoto e Mais",
     "The Help button opens a quick guide with a list of all the functions.": "O botão de Ajuda abre um guia rápido com uma lista de todas as funções.",
-    "Press Camera: the live camera opens and processes what it sees. Press Back, or Camera again, to close it and keep the picture. The camera is optional — with no camera or permission, HandSight tells you and the photo options keep working.": "Toque em Câmera: a câmera ao vivo abre e processa o que vê. Toque em Voltar, ou em Câmera outra vez, para a fechar e ficar com a imagem. A câmera é opcional — sem câmera ou permissão, o HandSight avisa e as opções de foto continuam funcionando.",
+    "Press Camera: the live camera opens and processes what it sees. Press Camera again to close it and keep the picture. The camera is optional — with no camera or permission, HandSight tells you and the photo options keep working.": "Toque em Câmera: a câmera ao vivo abre e processa o que vê. Toque em Câmera outra vez para a fechar e ficar com a imagem. A câmera é opcional — sem câmera ou permissão, o HandSight avisa e as opções de foto continuam funcionando.",
     "The simulated sensor output: the reference image reduced to the chosen brightness levels and smoothed by the median filter, updated whenever the settings or the image change. With Quantization off, this panel shows the untouched photograph instead. With Colourise on, every level carries the real colour of that part of the photograph; with Colourise off, the panel is gray levels only. Press and hold on the image to hear the brightness level under the pointer as a musical note: level 1, the darkest, plays C (do), then D (re), E (mi) and so on up the scale. Drag to glide between notes; release to stop. With this panel focused, the arrow keys move the probe and play the same notes. With Spatial audio on, the note also moves to the side that matches the position of the probe on this panel. The Automatic reading switch plays the same notes by itself, on the selected block or on the whole picture: in line mode the probe sweeps the area row by row, one kernel high per line with a short pause between lines, at the speed set in the settings; in column mode a centred strip is split into equally spaced columns and all the probes descend together.": "A saída simulada do sensor: a imagem de referência reduzida aos níveis de brilho escolhidos e suavizada pelo filtro da mediana, atualizada sempre que as configurações ou a imagem mudam. Com a Quantização desligada, este painel mostra a fotografia sem alterações. Com a Coloração ligada, cada nível leva a cor real dessa parte da fotografia; com a Coloração desligada, o painel mostra só os níveis de cinza. Prima e segure na imagem para ouvir o nível de brilho por baixo do ponteiro como uma nota musical: o nível 1, o mais escuro, toca dó, depois ré, mi, e assim pela escala. Arraste para passar de nota em nota; largue para parar. Com este painel com o foco, as setas movem a sonda e tocam as mesmas notas. Com o Áudio espacial ligado, a nota também vai para o lado que corresponde à posição da sonda neste painel. O interruptor da Leitura automática toca as mesmas notas sozinho, no bloco selecionado ou na imagem inteira: no modo por linhas a sonda varre a área linha a linha, com uma linha de kernel de altura e uma pausa curta entre linhas, à velocidade marcada nas configurações; no modo por colunas uma faixa vertical centrada é dividida em colunas igualmente espaçadas e todas as sondas descem juntas.",
     "Choose a subject by touch. The X on a subject returns to this list; the X on this list, or Escape, closes Help.": "Escolha um assunto por toque. O X num assunto volta a esta lista; o X nesta lista, ou o Esc, fecha a Ajuda.",
     "Choose a section by touch. The X on a section returns to this list; the X on this list, or Escape, closes Settings.": "Escolha uma seção por toque. O X numa seção volta a esta lista; o X nesta lista, ou o Esc, fecha as Configurações.",
@@ -74,8 +74,6 @@ export default {
     "Down": "Baixo",
     "Left": "Esquerda",
     "Right": "Direita",
-    "Exit quadrants": "Sair do modo quadrantes",
-    "Show the whole picture": "Mostrar a imagem inteira",
     "Camera": "Câmera",
     "LIVE": "AO VIVO",
     "SIM": "SIM",
@@ -444,7 +442,6 @@ export default {
     "Not available with the camera on": "Indisponível com a câmera ligada",
     "Start live processing": "Ligar o processamento ao vivo",
     "Stop live processing": "Parar o processamento ao vivo",
-    "Close the camera": "Tirar a imagem e fechar a câmera",
 
     // ===== Os nomes das regiões =====
     // São os aria-label dos grupos: quem não vê a tela ouve o nome da zona
@@ -507,8 +504,8 @@ export default {
     "Move around, and listen.": "Mova-se e escute.",
     "Every frame goes through the same machine as a photo. The tone measures the centre of the frame, and the mask follows what is in front of you.":
       "Cada quadro passa pela mesma máquina que uma foto. O tom mede o centro do quadro, e a máscara acompanha o que está à sua frente.",
-    "Press Back, or Camera again, to keep the picture.":
-      "Aperte Voltar, ou Câmera outra vez, para ficar com a imagem.",
+    "Press Camera again to keep the picture.":
+      "Aperte Câmera outra vez para ficar com a imagem.",
     "The camera closes and the frame on screen becomes a photo. It goes through the whole process again — filter, segmentation, reading — and the photo stays on the stage, ready for the quadrants.":
       "A câmera fecha e o quadro que estava na tela vira uma foto. Passa pelo processo inteiro outra vez — filtro, segmentação, leitura — e a foto fica no palco, pronta para os quadrantes.",
     "Press Torch to change the light.": "Aperte Lanterna para mudar a luz.",
@@ -533,7 +530,7 @@ export default {
       "Leia automaticamente com a câmera aberta.",
     "With Column mode on, the automatic reading keeps reading the live frame: the probes descend the strip as the camera sees it, and only the strip of the probes is quantized, so the machine keeps up. In line mode the reading waits for the picture, because the line sweep needs the whole image.":
       "Com o modo Coluna ligado, a leitura automática continua a ler a frame viva: as sondas descem a faixa como a câmera a vê, e só a faixa das sondas é quantizada, para a máquina dar conta. No modo linha a leitura espera pela imagem, porque a varredura de linhas precisa da imagem inteira.",
-    "Press Back to close and keep the picture.": "Aperte Voltar para fechar e ficar com a imagem.",
+    "Press Camera again to close and keep the picture.": "Aperte Câmera outra vez para fechar e ficar com a imagem.",
     "The frame on screen becomes a photo and is processed again from the start: what was measured live is measured again on the photo, at the full size.":
       "O quadro que estava na tela vira uma foto e é processado outra vez do princípio: o que foi medido ao vivo é medido outra vez na foto, no tamanho inteiro.",
     "The camera closes by itself when the window loses focus, so it is never left on by accident.":

@@ -7,8 +7,8 @@
 //
 // As secções das Configurações e os assuntos da Ajuda têm dois níveis: o X (e
 // o Esc) num painel de segundo nível volta à lista; o X na lista fecha o
-// painel todo. Os botões do d-pad, o OK do centro e o Voltar já não navegam
-// painéis: são só da imagem, da sonda, dos quadrantes e da câmara.
+// painel todo. Os botões do d-pad e o OK do centro já não navegam painéis:
+// são só da imagem, da sonda e dos quadrantes.
 
 import { t, text, formatNumber } from "../core/i18n.js";
 import { isCameraLive, isLiveFxOn } from "../core/pipeline.js";
@@ -22,7 +22,6 @@ import {
   moveSelection,
   canMove,
   blocksCount,
-  hasSelection,
   selectedBlockPosition,
 } from "./grid.js";
 import { moveProbe } from "./sonifier.js";
@@ -254,9 +253,8 @@ export function openSheetFor(sheet, opener = null, options = {}) {
 //
 // O d-pad tem quatro setas e o botão de Quadrantes no centro. As setas andam
 // entre os blocos no modo quadrantes e movem a sonda fora dele; com a câmera
-// aberta, a seta esquerda liga e desliga o processamento ao vivo. O Voltar
-// sair do modo quadrantes ou larga o bloco escolhido; com a câmera aberta, é
-// a câmera que o ouve primeiro (tira a foto e fecha).
+// aberta, a seta esquerda liga e desliga o processamento ao vivo. O centro
+// liga e desliga o modo quadrantes e, ao sair, larga o bloco escolhido.
 
 const DIRS = {
   up: [0, -1],
@@ -317,7 +315,6 @@ function initStageTools() {
   const quadBtn = document.getElementById("quadMode");
   const pickImage = document.getElementById("pickImage");
   const hubValue = document.getElementById("dirHubValue");
-  const voltarBtn = document.getElementById("voltar");
   const dirButtons = {};
   for (const name of Object.keys(DIRS)) {
     dirButtons[name] = document.getElementById(
@@ -368,27 +365,6 @@ function initStageTools() {
         hubValue.textContent = position.index ? String(position.index) : "–";
       }
     }
-
-    // O Voltar pertence ao palco e à câmera: sair dos quadrantes ou do bloco
-    // escolhido, ou fechar a câmera (quem trata esse caso é a própria câmera,
-    // que ouve o botão antes do shell).
-    if (voltarBtn) {
-      const quadrantes = isQuadrantMode();
-      const blocoEscolhido = hasSelection();
-      voltarBtn.disabled = !aoVivo && !quadrantes && !blocoEscolhido;
-      let rotulo;
-      if (aoVivo) {
-        rotulo = text("Close the camera");
-      } else if (quadrantes) {
-        rotulo = text("Exit quadrants");
-      } else if (blocoEscolhido) {
-        rotulo = text("Show the whole picture");
-      } else {
-        rotulo = text("Back");
-      }
-      voltarBtn.setAttribute("aria-label", rotulo);
-      voltarBtn.title = rotulo;
-    }
   }
 
   quadBtn?.addEventListener("click", () => {
@@ -417,18 +393,6 @@ function initStageTools() {
       moveSelection(...DIRS[name]);
     });
   }
-
-  // O Voltar no palco: sai do modo quadrantes, ou larga o bloco escolhido e
-  // volta à imagem inteira. Com a câmera aberta, o ouvinte da câmera corre
-  // antes e trata do fecho.
-  voltarBtn?.addEventListener("click", () => {
-    if (getOpenSheet() && !isSheetOpen(document.getElementById("p-more"))) return;
-    if (isQuadrantMode()) {
-      setQuadrantMode(false);
-      return;
-    }
-    if (hasSelection()) setQuadrantMode(false);
-  });
 
   document.addEventListener("handsight:selectionchange", syncControls);
   document.addEventListener("handsight:quadmode", syncControls);
@@ -487,7 +451,7 @@ export function initShell() {
     requestCloseSheet();
   });
 
-  // Os botões que mudam o palco por baixo da folha "Mais" (Câmera e Voltar)
+  // Os botões que mudam o palco por baixo da folha "Mais" (Câmera e Imagem)
   // fecham primeiro a folha: a ação seguinte acontece com o palco à vista.
   const moreList = document.getElementById("moreList");
   moreList?.addEventListener(
@@ -497,7 +461,7 @@ export function initShell() {
       if (!(target instanceof Element)) return;
       const button = target.closest("button");
       if (!button) return;
-      if (button.matches("#cameraBtn, #voltar, #pickImage") && isSheetOpen(moreList.closest(".sheet"))) {
+      if (button.matches("#cameraBtn, #pickImage") && isSheetOpen(moreList.closest(".sheet"))) {
         closeSheet();
       }
     },

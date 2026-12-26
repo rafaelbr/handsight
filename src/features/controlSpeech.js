@@ -89,7 +89,7 @@ function nomeDoControlo(el) {
 
 /**
  * O estado do controlo: ligado, desligado, ou null quando o controlo não é
- * um interruptor (um botão de acção - "Voltar", "Imagem", o "?" - não tem
+ * um interruptor (um botão de acção - "Imagem", o "?" - não tem
  * estado: o leitor de tela lê o rótulo, e a app não repete).
  */
 function estadoDoControlo(el) {

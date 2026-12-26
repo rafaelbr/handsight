@@ -28,7 +28,7 @@ export default {
     "Press Quantization on the remote, or in More.": "Press Quantization on the remote, or in More.",
     "Press Segmentation on the remote, or in More.": "Press Segmentation on the remote, or in More.",
     "Press Reading on the remote, or in More.": "Press Reading on the remote, or in More.",
-    "The arrow pad, the middle button and Back no longer navigate panels: use touch, Tab and Enter, and the X or Escape to go back.": "The arrow pad, the middle button and Back no longer navigate panels: use touch, Tab and Enter, and the X or Escape to go back.",
+    "The arrow pad and the middle button no longer navigate panels: use touch, Tab and Enter, and the X or Escape to go back.": "The arrow pad and the middle button no longer navigate panels: use touch, Tab and Enter, and the X or Escape to go back.",
     "The External AI button on the remote, or in More, opens the External AI panel straight away.": "The External AI button on the remote, or in More, opens the External AI panel straight away.",
     "Use External AI directly.": "Use External AI directly.",
     "Touching a button opens its full-screen panel and puts the focus inside it. The X or Escape closes it and returns the focus to the opener; in Settings and Help, the X on a section returns to the list.": "Touching a button opens its full-screen panel and puts the focus inside it. The X or Escape closes it and returns the focus to the opener; in Settings and Help, the X on a section returns to the list.",
@@ -40,7 +40,7 @@ export default {
     "All controls live on one remote: the arrow pad on the left and a two-row grid of icon-only buttons on the right. Functions that do not fit move to More.": "All controls live on one remote: the arrow pad on the left and a two-row grid of icon-only buttons on the right. Functions that do not fit move to More.",
     "The remote and More": "The remote and More",
     "The Help button opens a quick guide with a list of all the functions.": "The Help button opens a quick guide with a list of all the functions.",
-    "Press Camera: the live camera opens and processes what it sees. Press Back, or Camera again, to close it and keep the picture. The camera is optional — with no camera or permission, HandSight tells you and the photo options keep working.": "Press Camera: the live camera opens and processes what it sees. Press Back, or Camera again, to close it and keep the picture. The camera is optional — with no camera or permission, HandSight tells you and the photo options keep working.",
+    "Press Camera: the live camera opens and processes what it sees. Press Camera again to close it and keep the picture. The camera is optional — with no camera or permission, HandSight tells you and the photo options keep working.": "Press Camera: the live camera opens and processes what it sees. Press Camera again to close it and keep the picture. The camera is optional — with no camera or permission, HandSight tells you and the photo options keep working.",
     "The simulated sensor output: the reference image reduced to the chosen brightness levels and smoothed by the median filter, updated whenever the settings or the image change. With Quantization off, this panel shows the untouched photograph instead. With Colourise on, every level carries the real colour of that part of the photograph; with Colourise off, the panel is gray levels only. Press and hold on the image to hear the brightness level under the pointer as a musical note: level 1, the darkest, plays C (do), then D (re), E (mi) and so on up the scale. Drag to glide between notes; release to stop. With this panel focused, the arrow keys move the probe and play the same notes. With Spatial audio on, the note also moves to the side that matches the position of the probe on this panel. The Automatic reading switch plays the same notes by itself, on the selected block or on the whole picture: in line mode the probe sweeps the area row by row, one kernel high per line with a short pause between lines, at the speed set in the settings; in column mode a centred strip is split into equally spaced columns and all the probes descend together.": "The simulated sensor output: the reference image reduced to the chosen brightness levels and smoothed by the median filter, updated whenever the settings or the image change. With Quantization off, this panel shows the untouched photograph instead. With Colourise on, every level carries the real colour of that part of the photograph; with Colourise off, the panel is gray levels only. Press and hold on the image to hear the brightness level under the pointer as a musical note: level 1, the darkest, plays C (do), then D (re), E (mi) and so on up the scale. Drag to glide between notes; release to stop. With this panel focused, the arrow keys move the probe and play the same notes. With Spatial audio on, the note also moves to the side that matches the position of the probe on this panel. The Automatic reading switch plays the same notes by itself, on the selected block or on the whole picture: in line mode the probe sweeps the area row by row, one kernel high per line with a short pause between lines, at the speed set in the settings; in column mode a centred strip is split into equally spaced columns and all the probes descend together.",
     "Choose a subject by touch. The X on a subject returns to this list; the X on this list, or Escape, closes Help.": "Choose a subject by touch. The X on a subject returns to this list; the X on this list, or Escape, closes Help.",
     "Choose a section by touch. The X on a section returns to this list; the X on this list, or Escape, closes Settings.": "Choose a section by touch. The X on a section returns to this list; the X on this list, or Escape, closes Settings.",
@@ -51,7 +51,6 @@ export default {
     "Move selection left": "Move selection left",
     "Start live processing": "Start live processing",
     "Stop live processing": "Stop live processing",
-    "Close the camera": "Close the camera",
     // The name of an arrow follows the job it has right now: out of the
     // quadrant mode the arrow moves the probe, and that is what the name has
     // to say.
@@ -65,8 +64,8 @@ export default {
     // reader says what the tap will do.
     "Open camera": "Open camera",
     "Capture image": "Capture image",
-    // The Back button writes its own name, so the source language needs the
-    // key here too — otherwise English reports it as missing.
+    // The welcome Back button writes its own name, so the source language needs
+    // the key here too — otherwise English reports it as missing.
     "Back": "Back",
     // The actions of the buttons: what the tap DOES (the screen reader says
     // the button's name, the app says what the tap does).
@@ -75,8 +74,6 @@ export default {
     "Down": "Down",
     "Left": "Left",
     "Right": "Right",
-    "Exit quadrants": "Exit quadrants",
-    "Show the whole picture": "Show the whole picture",
     // The welcome writes the names of its main button as the pages change.
     "Start": "Start",
     "Continue": "Continue",
