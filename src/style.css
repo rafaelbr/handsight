@@ -5654,15 +5654,15 @@ input[type="range"]::-moz-range-thumb {
 
 /* ---- A marca d'água no palco ----
    A mesma marca do antigo cabeçalho e do welcome, agora discreta no canto
-   inferior direito da imagem. Fica presa ao retângulo da imagem (as
+   superior esquerdo da imagem. Fica presa ao retângulo da imagem (as
    variáveis --img-* que o canvas publica): no modo preencher é o canto do
    canvas; no encaixe é o canto da fotografia, dentro das faixas. Por cima
    das máscaras (z 2) e por baixo das dicas e dos selos (z 4+). Não apanha
    toques nem entra na árvore de acessibilidade. */
 .canvas-watermark {
     position: absolute;
-    right: calc(100% - var(--img-left, 0%) - var(--img-width, 100%) + clamp(10px, 2.2vw, 22px));
-    bottom: calc(100% - var(--img-top, 0%) - var(--img-height, 100%) + clamp(8px, 1.6vw, 18px));
+    left: calc(var(--img-left, 0%) + clamp(10px, 2.2vw, 22px));
+    top: calc(var(--img-top, 0%) + clamp(8px, 1.6vw, 18px));
     z-index: 3;
     font-size: clamp(15px, 2.1vw, 28px);
     font-weight: 600;
@@ -5678,15 +5678,6 @@ input[type="range"]::-moz-range-thumb {
 
 .canvas-watermark .wm-accent {
     color: var(--accent);
-}
-
-/* Em telas estreitas a dica do tom ocupa o centro da base: a marca sobe o
-   suficiente para não se cruzar com ela. */
-@media (max-width: 420px) {
-    .canvas-watermark {
-        bottom: calc(100% - var(--img-top, 0%) - var(--img-height, 100%) + 34px);
-        font-size: 13px;
-    }
 }
 
 /* ---- Celular: a folha cobre a tela INTEIRA ----
