@@ -6189,7 +6189,9 @@ body {
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    /* 12 px entre o d-pad e o menu: os dois blocos deixam de se colar. O
+       remote.js lê este gap para calcular as colunas que cabem. */
+    gap: 12px;
     width: 100%;
     min-width: 0;
 }
@@ -6580,7 +6582,9 @@ body {
         flex-direction: column;
         align-items: center;
         justify-content: flex-start;
-        gap: 8px;
+        /* 16 px entre o d-pad e o menu; o remote.js lê este gap para calcular
+           as linhas que cabem na altura do rail. */
+        gap: 16px;
         width: 100%;
         /* Equal free space above and below: centred when it fits, and the
            auto margins collapse to 0 so a short window still scrolls from
@@ -6594,6 +6598,14 @@ body {
         grid-template-columns: repeat(2, var(--btn-w, 76px));
         grid-template-rows: repeat(var(--grid-rows, 2), var(--btn-h, 54px));
         justify-content: center;
+    }
+}
+
+/* Em paisagem baixa (telemóvel deitado, 390 px de altura) 16 px tiravam uma
+   linha ao menu: o gap desce para 12 px para as 4 linhas continuarem a caber. */
+@media (min-aspect-ratio: 1/1) and (max-height: 400px) {
+    .rail .remote {
+        gap: 12px;
     }
 }
 

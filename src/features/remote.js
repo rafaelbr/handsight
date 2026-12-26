@@ -23,8 +23,6 @@
 
 const GAP = 4;
 const DPAD = 140; // 3 x 44 + 2 x 4
-const SEP = 4; // separação entre o d-pad e a grelha em retrato
-const LAND_GAP = 8; // separação entre o d-pad e a grelha em paisagem
 const BTN_PORTRAIT_W = 64;
 const BTN_LANDSCAPE_W = 76;
 const BTN_H = 54;
@@ -70,6 +68,18 @@ function isLandscape() {
   return window.matchMedia("(min-aspect-ratio: 1/1)").matches;
 }
 
+// O espaço entre o d-pad e o menu vive no CSS (.rail .remote, gap): 12 px em
+// retrato, 16 px em paisagem (12 px em paisagem baixa). Ler o valor real em
+// vez de o repetir aqui mantém as contas das colunas/linhas sempre certas.
+function remoteGap(axis) {
+  const remote = rail?.querySelector(".remote");
+  const styles = remote ? getComputedStyle(remote) : null;
+  const raw = styles ? (axis === "column" ? styles.columnGap : styles.rowGap) : "";
+  const value = parseFloat(raw);
+  if (Number.isFinite(value)) return value;
+  return axis === "column" ? 12 : 16;
+}
+
 function computePortraitColumns() {
   // Abaixo de 320 px a grelha fica com duas colunas: a Câmera passa para
   // "Mais" e os lugares fixos (Imagem, Ajuda, Ajustes, Mais) cabem inteiros.
@@ -79,7 +89,7 @@ function computePortraitColumns() {
   const padL = parseFloat(styles.paddingLeft) || 0;
   const padR = parseFloat(styles.paddingRight) || 0;
   const inner = rail.clientWidth - padL - padR;
-  const available = Math.max(0, inner - DPAD - SEP);
+  const available = Math.max(0, inner - DPAD - remoteGap("column"));
   const cols = Math.floor((available + GAP) / (BTN_PORTRAIT_W + GAP));
   return Math.max(2, Math.min(MAX_COLS, cols || 2));
 }
@@ -89,7 +99,7 @@ function computeLandscapeRows() {
   const padT = parseFloat(styles.paddingTop) || 0;
   const padB = parseFloat(styles.paddingBottom) || 0;
   const inner = rail.clientHeight - padT - padB;
-  const available = Math.max(0, inner - DPAD - LAND_GAP);
+  const available = Math.max(0, inner - DPAD - remoteGap("row"));
   const rows = Math.floor((available + GAP) / (BTN_H + GAP));
   return Math.max(2, Math.min(MAX_ROWS, rows || 2));
 }
