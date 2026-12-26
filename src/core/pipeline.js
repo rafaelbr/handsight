@@ -313,7 +313,7 @@ export function getImageRect() {
 }
 
 // The full picture as drawn, in CSS pixels relative to the canvas. It may
-// extend past the canvas in fill mode; the grid uses it to place its blocks.
+// extend past the canvas in fill mode.
 export function getPictureRect() {
   return pictureRect;
 }
@@ -357,6 +357,15 @@ function coverRegion(base) {
 
 export function isFillMode() {
   return fillMode && !fillSuspenso;
+}
+
+// The region shown on the stage when no block is selected: the whole frame,
+// or, in fill mode, the centred part of it that covers the canvas. The
+// quadrant grid divides this region, so the cells on screen are equal parts
+// of what the user actually sees.
+export function getWholeRegion() {
+  const whole = { sx: 0, sy: 0, sw: frame.width, sh: frame.height };
+  return isFillMode() ? coverRegion(whole) : whole;
 }
 
 // The enlarged block, in frame pixels, or the whole picture when nothing is

@@ -1,16 +1,18 @@
 // Selectable block grid over the picture.
 //
-// The grid divides the picture itself, so the blocks keep the proportions of
-// the photo whatever the shape of the canvas is. It only appears in quadrant
-// mode — the Control button in the card head — and picking a block enlarges it
-// in place. Leaving the mode brings the whole picture back.
+// The grid divides the picture as it is shown — in fill mode the part that
+// covers the canvas — into equal blocks, so every cell on screen is the same
+// share of what the user is seeing. It only appears in quadrant mode — the
+// Control button in the card head — and picking a block enlarges it in place.
+// Leaving the mode brings the whole picture back.
 
-import { frame, display } from "../core/frame.js";
+import { display } from "../core/frame.js";
 import {
   fCanvas,
   oCanvas,
   hasImage,
-  getPictureRect,
+  getImageRect,
+  getWholeRegion,
   setCrop,
 } from "../core/pipeline.js";
 import { t } from "../core/i18n.js";
@@ -60,14 +62,18 @@ function notifySelection(reason = "selection") {
   );
 }
 
-// The block, in the pixels of the processed picture.
+// The block, in the pixels of the processed picture: a cell is the same share
+// of the whole visible region — the whole frame, or the covering crop in fill
+// mode. Reading the visible region instead of the raw frame is what keeps the
+// cells equal on screen when fill mode crops the picture.
 function cropFor(index) {
+  const region = getWholeRegion();
   const column = index % cols;
   const row = Math.floor(index / cols);
-  const sx = Math.round((column * frame.width) / cols);
-  const sy = Math.round((row * frame.height) / rows);
-  const ex = Math.round(((column + 1) * frame.width) / cols);
-  const ey = Math.round(((row + 1) * frame.height) / rows);
+  const sx = Math.round(region.sx + (column * region.sw) / cols);
+  const sy = Math.round(region.sy + (row * region.sh) / rows);
+  const ex = Math.round(region.sx + ((column + 1) * region.sw) / cols);
+  const ey = Math.round(region.sy + ((row + 1) * region.sh) / rows);
   return {
     sx,
     sy,
@@ -76,18 +82,17 @@ function cropFor(index) {
   };
 }
 
-// The grid sits over the picture, not over the whole canvas: the canvas
-// takes the shape of the screen, the picture keeps its own.
+// The grid sits over the picture as it is shown on the stage: in fill mode
+// the covering crop fills the whole canvas; otherwise the picture keeps its
+// own shape inside the canvas. The cells divide this rectangle, so they split
+// the visible image equally.
 //
 // It only shows while a block is being chosen. Once one is picked the picture
 // is enlarged and the grid would only get in the way: it hides, and the whole
 // picture area goes back to the probe.
 function layoutOverlay() {
   if (!overlay) return;
-  // The whole picture as drawn: in fill mode it can extend past the canvas
-  // edges, and the plate clips it, so the blocks stay over the picture's own
-  // pixels rather than over the cropped view.
-  const rect = getPictureRect();
+  const rect = getImageRect();
   const box = oCanvas.getBoundingClientRect();
   if (!rect.width || !rect.height || !box.width || !box.height) {
     overlay.hidden = true;
