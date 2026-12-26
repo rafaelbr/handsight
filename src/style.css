@@ -5652,6 +5652,43 @@ input[type="range"]::-moz-range-thumb {
     font-family: "Squarish Sans CT SC", var(--sans);
 }
 
+/* ---- A marca d'água no palco ----
+   A mesma marca do antigo cabeçalho e do welcome, agora discreta no canto
+   inferior direito da imagem. Fica presa ao retângulo da imagem (as
+   variáveis --img-* que o canvas publica): no modo preencher é o canto do
+   canvas; no encaixe é o canto da fotografia, dentro das faixas. Por cima
+   das máscaras (z 2) e por baixo das dicas e dos selos (z 4+). Não apanha
+   toques nem entra na árvore de acessibilidade. */
+.canvas-watermark {
+    position: absolute;
+    right: calc(100% - var(--img-left, 0%) - var(--img-width, 100%) + clamp(10px, 2.2vw, 22px));
+    bottom: calc(100% - var(--img-top, 0%) - var(--img-height, 100%) + clamp(8px, 1.6vw, 18px));
+    z-index: 3;
+    font-size: clamp(15px, 2.1vw, 28px);
+    font-weight: 600;
+    line-height: 1;
+    color: #ffffff;
+    opacity: 0.68;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    white-space: nowrap;
+}
+
+.canvas-watermark .wm-accent {
+    color: var(--accent);
+}
+
+/* Em telas estreitas a dica do tom ocupa o centro da base: a marca sobe o
+   suficiente para não se cruzar com ela. */
+@media (max-width: 420px) {
+    .canvas-watermark {
+        bottom: calc(100% - var(--img-top, 0%) - var(--img-height, 100%) + 34px);
+        font-size: 13px;
+    }
+}
+
 /* ---- Celular: a folha cobre a tela INTEIRA ----
    A folha já nasce pregada nos quatro cantos (top/right/bottom/left: 0), mas
    um `max-height: calc(100dvh - 28px)` ainda a segurava: em 320x568 a folha
