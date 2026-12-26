@@ -202,7 +202,7 @@ export async function initDeepLab() {
       </div>
       <div class="sheet-tools">
         <label class="master" for="segOn">
-          <input type="checkbox" class="switch-funcao" id="segOn" role="switch" checked aria-label="Enable mask" aria-describedby="segOn-desc">
+          <input type="checkbox" id="segOn" role="switch" checked aria-label="Enable mask" aria-describedby="segOn-desc">
           <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
         </label>
         <button class="sheet-close" type="button" data-close aria-label="Close">✕</button>

@@ -11,24 +11,24 @@
 // quantas couberem na altura do rail. O número de linhas é limitado a 6.
 //
 // A fila por prioridade é a mesma nas duas orientações:
-//   Leitura, Treino, Voz, Quantização, Segmentação, IA externa, Idioma, Tema.
+//   Leitura, Treino, Idioma, Tema.
 //
 // O que não couber é movido - o próprio nó, nunca uma cópia - para #moreList,
-// dentro da folha "Mais" (#p-more). São 12 controlos (8 da fila + Imagem,
-// Câmera, Ajustes e Ajuda): em paisagem, 6 linhas (12 lugares) mostram tudo e
-// o botão "Mais" desaparece; em retrato o rail tem no máximo 496 px (5
-// colunas, 10 lugares), por isso o "Mais" recebe os que não couberem. Os
-// ouvintes já ligados aos botões continuam nos mesmos nós quando eles mudam
-// de sítio.
+// dentro da folha "Mais" (#p-more). São 8 controlos (4 da fila + Imagem,
+// Câmera, Ajustes e Ajuda): 4 colunas em retrato ou 4 linhas em paisagem
+// mostram tudo e o botão "Mais" desaparece. Voz, Segmentação, Quantização e
+// IA Externa vivem só nas Configurações, cada uma com o seu interruptor geral
+// no topo da secção. Os ouvintes já ligados aos botões continuam nos mesmos
+// nós quando eles mudam de sítio.
 
 const GAP = 4;
 const DPAD = 140; // 3 x 44 + 2 x 4
 const BTN_PORTRAIT_W = 64;
 const BTN_LANDSCAPE_W = 76;
 const BTN_H = 54;
-const MAX_COLS = 6; // 6 x 2 = 12; em retrato o rail (496 px) só chega a 5
-const MAX_ROWS = 6; // 2 x 6 = 12: todos os controlos cabem
-const TOTAL_CONTROLS = 12; // fila (8) + Imagem, Câmera, Ajustes, Ajuda
+const MAX_COLS = 4; // 4 x 2 = 8: todos os controlos cabem
+const MAX_ROWS = 4; // 2 x 4 = 8: todos os controlos cabem
+const TOTAL_CONTROLS = 8; // fila (4) + Imagem, Câmera, Ajustes, Ajuda
 
 const SELECTORS = {
   image: "#pickImage",
@@ -38,10 +38,6 @@ const SELECTORS = {
   help: "#stageHelp",
   read: '.dock-btn[data-toggle="read"]',
   train: '.dock-btn[data-toggle="train"]',
-  voice: '.dock-btn[data-toggle="voice"]',
-  quant: '.dock-btn[data-toggle="quant"]',
-  seg: '.dock-btn[data-toggle="seg"]',
-  review: "#aiReviewBtn",
   lang: "#langToggle",
   theme: "#themeToggle",
 };
@@ -49,10 +45,6 @@ const SELECTORS = {
 const QUEUE = [
   "read",
   "train",
-  "voice",
-  "quant",
-  "seg",
-  "review",
   "lang",
   "theme",
 ];

@@ -274,11 +274,6 @@ function buildPanel() {
     </div>
     <div class="aiActions">
       <button class="aiGo" type="button" id="aiAnalyse">Analyse image</button>
-      <label class="aiToggle" for="aiMaskOn">
-        <input type="checkbox" id="aiMaskOn" role="switch" aria-label="Show AI mask">
-        <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
-        <span class="aiToggleText">Show mask</span>
-      </label>
     </div>
     <p class="aiStatus" id="aiStatus" role="status" aria-live="polite"></p>
     <p class="aiNote" id="aiNote">The photo goes to the service you set, at the endpoint you wrote, with the key you give. Nothing else leaves this browser, and the local segmentation keeps working on its own with no key and no network.</p>

@@ -417,7 +417,7 @@ export function initShell() {
   document.addEventListener("click", (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
-    const button = target.closest(".dock-btn, #aiReviewBtn, #moreBtn");
+    const button = target.closest(".dock-btn, #moreBtn");
     if (!button || button.disabled) return;
 
     if (button.id === "moreBtn") {
@@ -432,11 +432,6 @@ export function initShell() {
     if (button.classList.contains("dock-settings")) {
       openSettingsList(button);
       return;
-    }
-    const panelId = button.dataset.panel;
-    if (panelId) {
-      const panel = document.getElementById(panelId);
-      if (panel) openSheetFor(panel, button);
     }
   });
 

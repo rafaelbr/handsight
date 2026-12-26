@@ -1,16 +1,15 @@
 // Os interruptores do controle remoto (e os que passam para "Mais"): cada
 // botão liga e desliga a sua função, e o estado na tela é o mesmo do
-// interruptor que já existe dentro do painel dela.
+// interruptor que já existe dentro do painel dela. A Voz, a Segmentação, a
+// Quantização e a IA Externa já não têm botão no controle: ligam-se e
+// desligam-se pelo interruptor geral de cada secção das Configurações.
 //
 // O botão é um interruptor de verdade: um toque troca o valor do interruptor
 // do painel e dispara o mesmo "change" que um toque lá dentro.
 
 const INTERRUPTORES = {
   // id do botão no controle -> id do interruptor no painel
-  quant: "filterOn",
-  seg: "segOn",
   read: "autoScan",
-  voice: "voiceGuidance",
   train: "trainOn",
 };
 

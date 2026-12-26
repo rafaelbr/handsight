@@ -16,22 +16,16 @@ export default {
 
   text: {
     "Theme": "Tema",
-    "Press External AI on the remote, or open Settings, then External AI.": "Pulsa IA Externa en el mando, o abre Ajustes y luego IA Externa.",
     "Press Training on the remote, or in More.": "Pulsa Entrenamiento en el mando, o en Más.",
-    "Press Voice on the remote, or in More.": "Pulsa Voz en el mando, o en Más.",
-    "Press Quantization on the remote, or in More.": "Pulsa Cuantización en el mando, o en Más.",
-    "Press Segmentation on the remote, or in More.": "Pulsa Segmentación en el mando, o en Más.",
     "Press Reading on the remote, or in More.": "Pulsa Lectura en el mando, o en Más.",
     "The arrow pad and the middle button no longer navigate panels: use touch, Tab and Enter, and the X or Escape to go back.": "El pad de flechas y el botón central ya no navegan los paneles: usa el toque, Tab e Intro, y la X o Escape para volver.",
-    "The External AI button on the remote, or in More, opens the External AI panel straight away.": "El botón IA Externa del mando, o de Más, abre directamente el panel de IA Externa.",
-    "Use External AI directly.": "Usa la IA Externa directamente.",
     "Touching a button opens its full-screen panel and puts the focus inside it. The X or Escape closes it and returns the focus to the opener; in Settings and Help, the X on a section returns to the list.": "Tocar un botón abre su panel a pantalla completa y pone el foco dentro. La X o Escape lo cierra y devuelve el foco al botón que lo abrió; en Ajustes y Ayuda, la X en una sección vuelve a la lista.",
     "Open and close panels.": "Abre y cierra los paneles.",
     "More lists only the functions that did not fit, plus the language and theme when they do not fit. Each button there does the same as on the remote; on a wide screen everything fits and More disappears.": "Más lista solo las funciones que no cupieron, y también el idioma y el tema cuando no caben. Cada botón hace lo mismo que en el mando; en una pantalla ancha todo cabe y Más desaparece.",
     "Open More for the missing functions.": "Abre Más para las funciones que faltan.",
     "The arrows move blocks in Quadrants mode or the probe otherwise; the middle button turns Quadrants on and off. With the camera open, the left arrow starts and stops live processing.": "Las flechas mueven bloques en modo Cuadrantes o la sonda en caso contrario; el botón central enciende y apaga Cuadrantes. Con la cámara abierta, la flecha izquierda inicia y detiene el procesamiento en vivo.",
     "Use the arrow pad.": "Usa el pad de flechas.",
-    "All controls live on one remote: the arrow pad on the left and a two-row grid of icon-only buttons on the right. Functions that do not fit move to More.": "Todos los controles viven en un solo mando: el pad de flechas a la izquierda y una rejilla de dos filas de botones solo con icono a la derecha. Las funciones que no caben pasan a Más.",
+    "All controls live on one remote: the arrow pad on the left and a grid of buttons on the right. Functions that do not fit move to More. Voice, Segmentation, Quantization and External AI live in Settings, each with its own switch.": "Todos los controles viven en un solo mando: el pad de flechas a la izquierda y una rejilla de botones a la derecha. Las funciones que no caben pasan a Más. Voz, Segmentación, Cuantización e IA Externa están en Configuración, cada una con su interruptor.",
     "The remote and More": "El mando y Más",
     "The Help button opens a quick guide with a list of all the functions.": "El botón de Ayuda abre una guía rápida con una lista de todas las funciones.",
     "Press Camera: the live camera opens and processes what it sees. Press Camera again to close it and keep the picture. The camera is optional — with no camera or permission, HandSight tells you and the photo options keep working.": "Pulsa Cámara: la cámara en vivo se abre y procesa lo que ve. Pulsa Cámara otra vez para cerrarla y quedarte con la imagen. La cámara es opcional — sin cámara o permiso, HandSight te avisa y las opciones de foto siguen funcionando.",
@@ -576,8 +570,10 @@ export default {
     // La segmentación
     "The segmentation names what is in the picture - the 150 classes of ADE20K - and draws the mask over it. It is what lets the app say car, person or sky, instead of only a tone.":
       "La segmentación da nombre a lo que hay en la imagen - las 150 clases de ADE20K - y dibuja la máscara encima. Es lo que permite a la aplicación decir coche, persona o cielo, en vez de solo un tono.",
-    "The mask is computed on this device, by the SegNeXt model. Nothing is downloaded at this moment and nothing leaves the phone.":
-      "La máscara se calcula en este dispositivo, con el modelo SegNeXt. En este momento no se descarga nada y nada sale del teléfono.",
+    "Open Settings, then Segmentation, and turn the mask switch on.":
+      "Abre Configuración, después Segmentación, y enciende el interruptor de la máscara.",
+    "The switch at the top of the Segmentation section turns the mask on or off. The mask is computed on this device, by the SegNeXt model. Nothing is downloaded at this moment and nothing leaves the phone.":
+      "El interruptor de la parte superior de la sección Segmentación activa o desactiva la máscara. La máscara se calcula en este dispositivo, con el modelo SegNeXt. En este momento no se descarga nada y nada sale del teléfono.",
     "Wait for the status to say the mask is ready.":
       "Espera a que el estado diga que la máscara está lista.",
     "The first run takes a few seconds; the later ones are faster.":
@@ -598,11 +594,10 @@ export default {
     // La cuantización
     "The quantization turns the photo into what a simple sensor would see: the image is reduced to a few brightness levels and smoothed. Fewer levels make it simpler to read, but less detailed.":
       "La cuantización convierte la foto en lo que vería un sensor sencillo: la imagen se reduce a pocos niveles de brillo y se suaviza. Menos niveles la hacen más fácil de leer, pero con menos detalle.",
-    "Turns the whole processing on or off. With it off, the stage shows the untouched photo.":
-      "Enciende o apaga todo el procesamiento. Apagada, el escenario muestra la foto sin tocarla.",
-    "Open Settings, then Quantization.": "Abre Configuración y después Cuantización.",
-    "The same controls, with the values beside them.":
-      "Los mismos controles, con los valores al lado.",
+    "Open Settings, then Quantization, and turn the filter on or off.":
+      "Abre Configuración, después Cuantización, y activa o desactiva el filtro.",
+    "The switch at the top of the Quantization section turns the whole processing on or off. With it off, the stage shows the untouched photo.":
+      "El interruptor de la parte superior de la sección Cuantización activa o desactiva todo el procesamiento. Con él desactivado, el escenario muestra la foto sin tocar.",
     "Set Levels, from 2 to 12.": "Ajusta Niveles, de 2 a 12.",
     "How many brightness levels the image is reduced to. Fewer levels, a more abstract picture and a simpler scale of notes.":
       "A cuántos niveles de brillo se reduce la imagen. Menos niveles, una imagen más abstracta y una escala de notas más simple.",
@@ -619,9 +614,10 @@ export default {
     // La voz
     "The voice says what the tones only suggest: the block, the brightness level, the class and the colour. The spatial audio moves the tone to the left or the right ear, following the probe.":
       "La voz dice lo que los tonos solo sugieren: el bloque, el nivel de brillo, la clase y el color. El audio espacial lleva el tono al oído izquierdo o al derecho, siguiendo la sonda.",
-    "Turns all the spoken guidance on or off. The tones keep working.":
-      "Enciende o apaga toda la orientación hablada. Los tonos siguen funcionando.",
+    "The switch at the top of the Voice section turns all the spoken guidance on or off. The tones keep working.":
+      "El interruptor de la parte superior de la sección Voz activa o desactiva toda la orientación hablada. Los tonos siguen funcionando.",
     "Open Settings, then Voice.": "Abre Configuración y después Voz.",
+    "Choose what is said.": "Elige qué se dice.",
     "Each thing that can be said has its own switch: Quadrants, Colour, Brightness level, Class and Class confidence.":
       "Cada cosa que se puede decir tiene su propio interruptor: Cuadrantes, Color, Nivel de brillo, Clase y Confianza de la clase.",
     "Set Speech speed.": "Ajusta la Velocidad del habla.",
@@ -656,8 +652,9 @@ export default {
     // La revisión con IA
     "The AI review sends a reduced copy of the picture to an AI service that you configure, and gets a description and a list of regions back. Everything else in HandSight works without it, and without any network.":
       "La revisión con IA envía una copia reducida de la imagen a un servicio de IA que tú configuras, y recibe una descripción y una lista de regiones. Todo lo demás de HandSight funciona sin ella, y sin ninguna red.",
-    "The panel with the endpoint, the key, the model and the button.":
-      "El panel con la dirección, la clave, el modelo y el botón.",
+    "Open Settings, then External AI.": "Abre Configuración y después IA Externa.",
+    "The switch at the top turns the AI mask on or off. The panel has the endpoint, the key, the model and the button.":
+      "El interruptor de la parte superior activa o desactiva la máscara de la IA. El panel tiene la dirección, la clave, el modelo y el botón.",
     "Fill in the endpoint and the key.": "Rellena la dirección y la clave.",
     "An OpenAI-compatible address, with https. The key stays in this browser tab and is forgotten when you close it.":
       "Una dirección compatible con OpenAI, con https. La clave se queda en esta pestaña del navegador y se olvida cuando la cierras.",

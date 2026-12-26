@@ -122,7 +122,10 @@
 
             <!-- A grelha de duas linhas: os botões de função, o idioma e o
                  tema vivem aqui; o remote.js distribui-os pelas colunas que
-                 couberem e leva os restantes para #moreList. -->
+                 couberem e leva os restantes para #moreList. Voz, Segmentação,
+                 Quantização e IA Externa não têm botão aqui: vivem só nas
+                 Configurações, cada uma com o seu interruptor geral no topo da
+                 secção. -->
             <div class="dock ctl-grid" id="dock" role="group" aria-label="Functions">
                 <button type="button" id="pickImage" class="ctl-btn" aria-label="Image" title="Image" data-acao="Add image">
                     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.4"/><path d="M20.5 16.5 15 11l-8 8.5"/></svg>
@@ -136,31 +139,13 @@
                     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></svg>
                     <span class="lb">Camera</span>
                 </button>
-                <button class="dock-btn" type="button" role="switch" aria-checked="false" data-toggle="quant" data-fem aria-describedby="dockHelp" aria-label="Quantization" title="Quantization">
-                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h4.5v-4.5h4.5V9H19"/></svg>
-                    <span class="lb">Quantization</span>
-                </button>
-                <button class="dock-btn" type="button" role="switch" aria-checked="false" data-toggle="seg" data-fem aria-describedby="dockHelp" aria-label="Segmentation" title="Segmentation">
-                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
-                    <span class="lb">Segmentation</span>
-                </button>
                 <button class="dock-btn" type="button" role="switch" aria-checked="false" data-toggle="read" data-fem aria-describedby="dockHelp" aria-label="Reading" title="Reading">
                     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><path d="M9 4.5v3M15 16.5v3"/></svg>
                     <span class="lb">Reading</span>
                 </button>
-                <button class="dock-btn" type="button" role="switch" aria-checked="false" data-toggle="voice" data-fem aria-describedby="dockHelp" aria-label="Voice" title="Voice">
-                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h3l5 4V5L7 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
-                    <span class="lb">Voice</span>
-                </button>
                 <button class="dock-btn" type="button" role="switch" aria-checked="false" data-toggle="train" aria-describedby="dockHelp" aria-label="Training" title="Training">
                     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="4"/><rect x="13" y="12" width="8" height="8" rx="1"/><path d="M8 17h4"/></svg>
                     <span class="lb">Training</span>
-                </button>
-                <!-- A IA Externa tem aqui o seu botão próprio, que abre o
-                     painel #p-review diretamente. -->
-                <button type="button" id="aiReviewBtn" class="ctl-btn" data-panel="p-review" aria-controls="p-review" aria-haspopup="dialog" aria-label="External AI" title="External AI">
-                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="12" rx="2.5"/><path d="M8 20h8M12 16.5V20M12 7.5l.9 1.8 1.8.9-1.8.9-.9 1.8-.9-1.8-1.8-.9 1.8-.9z"/></svg>
-                    <span class="lb">External AI</span>
                 </button>
                 <button id="langToggle" class="lang-toggle" type="button" title="Interface language"
                         aria-expanded="false" aria-controls="p-lang" aria-haspopup="dialog"
@@ -334,7 +319,7 @@
         </div>
         <div class="sheet-tools">
             <label class="master" for="filterOn">
-                <input type="checkbox" class="switch-funcao" id="filterOn" role="switch" checked aria-label="Quantization filter">
+                <input type="checkbox" id="filterOn" role="switch" checked aria-label="Quantization filter">
                 <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
             </label>
             <button class="sheet-close" type="button" data-close aria-label="Close">✕</button>
@@ -520,7 +505,7 @@
         </div>
         <div class="sheet-tools">
             <label class="master" for="voiceGuidance">
-                <input type="checkbox" class="switch-funcao" id="voiceGuidance" data-fem role="switch" checked aria-label="Voice guidance" aria-describedby="voiceGuidance-desc">
+                <input type="checkbox" id="voiceGuidance" data-fem role="switch" checked aria-label="Voice guidance" aria-describedby="voiceGuidance-desc">
                 <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
             </label>
             <button class="sheet-close" type="button" data-close aria-label="Close">✕</button>
@@ -626,10 +611,15 @@
             <button class="help" type="button" aria-label="Help: External AI" aria-describedby="help-review">?</button>
         </div>
         <div class="sheet-tools">
-            <!-- A IA Externa nao tem interruptor: o botao do proprio painel
-                 ("Analisar imagen") e que dispara a analise. O interruptor
-                 que aqui estava pertencia ao botao do menu, que hoje e o do
-                 treino - e o que ficava aqui nao fazia nada. -->
+            <!-- O interruptor geral da IA Externa: liga e desliga a máscara
+                 da IA no palco (o mesmo #aiMaskOn que antes ficava ao lado do
+                 botão Analisar imagem). Desligado, o corpo do painel fica
+                 inativo, como nas secções da Voz, da Segmentação e da
+                 Quantização. -->
+            <label class="master" for="aiMaskOn">
+                <input type="checkbox" id="aiMaskOn" role="switch" checked aria-label="Show AI mask">
+                <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            </label>
             <button class="sheet-close" type="button" data-close aria-label="Close">✕</button>
         </div>
     </div>

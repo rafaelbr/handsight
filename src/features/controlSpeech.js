@@ -186,8 +186,7 @@ function agendaFala(frase, { saltaMestre = false, saltaEstados = false } = {}) {
  * interruptor que mandam.
  */
 function portasDoControlo(el) {
-  const toggle = el.getAttribute("data-toggle");
-  const mestre = el.id === "voiceGuidance" || toggle === "voice";
+  const mestre = el.id === "voiceGuidance";
   const estados = el.id === "voiceControlStates";
   return { mestre, estados };
 }

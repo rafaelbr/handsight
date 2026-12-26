@@ -4349,12 +4349,12 @@ body {
 .dock,
 .sheet { border-color: transparent; }
 
-/* ---- O interruptor de cada painel sai de cena ----
-   A função agora se liga e desliga pelo botão do menu, então o switch do
-   painel só repetiria o mesmo estado em outro lugar. Ele continua existindo
-   (é onde o estado mora), mas não aparece - INTEIRO: esconder só o input
-   deixava o desenho (a trilha e o botãozinho) na tela, que é o que se via
-   no cabeçalho dos painéis. */
+/* ---- O interruptor de cada painel ----
+   A Leitura e o Treino ainda se ligam e desligam pelo botão do menu; o
+   switch do painel deles só repetiria o mesmo estado em outro lugar, por isso
+   continua a existir (é onde o estado mora) mas não aparece. A Voz, a
+   Segmentação, a Quantização e a IA Externa já não têm botão no menu: o
+   interruptor geral de cada uma vive no cabeçalho da sua secção e aparece. */
 .switch-funcao { display: none !important; }
 .master:has(> .switch-funcao) { display: none !important; }
 .switch-funcao + .switch-track { display: none !important; }

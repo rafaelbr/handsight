@@ -38,7 +38,7 @@ export const ASSUNTOS = [
     id: "remoto",
     nome: "The remote and More",
     para:
-      "All controls live on one remote: the arrow pad on the left and a two-row grid of icon-only buttons on the right. Functions that do not fit move to More.",
+      "All controls live on one remote: the arrow pad on the left and a grid of buttons on the right. Functions that do not fit move to More. Voice, Segmentation, Quantization and External AI live in Settings, each with its own switch.",
     passos: [
       {
         acao: "Use the arrow pad.",
@@ -54,11 +54,6 @@ export const ASSUNTOS = [
         acao: "Open and close panels.",
         detalhe:
           "Touching a button opens its full-screen panel and puts the focus inside it. The X or Escape closes it and returns the focus to the opener; in Settings and Help, the X on a section returns to the list.",
-      },
-      {
-        acao: "Use External AI directly.",
-        detalhe:
-          "The External AI button on the remote, or in More, opens the External AI panel straight away.",
       },
     ],
     nota:
@@ -217,9 +212,9 @@ export const ASSUNTOS = [
       "The segmentation names what is in the picture - the 150 classes of ADE20K - and draws the mask over it. It is what lets the app say car, person or sky, instead of only a tone.",
     passos: [
       {
-        acao: "Press Segmentation on the remote, or in More.",
+        acao: "Open Settings, then Segmentation, and turn the mask switch on.",
         detalhe:
-          "The mask is computed on this device, by the SegNeXt model. Nothing is downloaded at this moment and nothing leaves the phone.",
+          "The switch at the top of the Segmentation section turns the mask on or off. The mask is computed on this device, by the SegNeXt model. Nothing is downloaded at this moment and nothing leaves the phone.",
       },
       {
         acao: "Wait for the status to say the mask is ready.",
@@ -256,13 +251,9 @@ export const ASSUNTOS = [
       "The quantization turns the photo into what a simple sensor would see: the image is reduced to a few brightness levels and smoothed. Fewer levels make it simpler to read, but less detailed.",
     passos: [
       {
-        acao: "Press Quantization on the remote, or in More.",
+        acao: "Open Settings, then Quantization, and turn the filter on or off.",
         detalhe:
-          "Turns the whole processing on or off. With it off, the stage shows the untouched photo.",
-      },
-      {
-        acao: "Open Settings, then Quantization.",
-        detalhe: "The same controls, with the values beside them.",
+          "The switch at the top of the Quantization section turns the whole processing on or off. With it off, the stage shows the untouched photo.",
       },
       {
         acao: "Set Levels, from 2 to 12.",
@@ -294,12 +285,12 @@ export const ASSUNTOS = [
       "The voice says what the tones only suggest: the block, the brightness level, the class and the colour. The spatial audio moves the tone to the left or the right ear, following the probe.",
     passos: [
       {
-        acao: "Press Voice on the remote, or in More.",
+        acao: "Open Settings, then Voice.",
         detalhe:
-          "Turns all the spoken guidance on or off. The tones keep working.",
+          "The switch at the top of the Voice section turns all the spoken guidance on or off. The tones keep working.",
       },
       {
-        acao: "Open Settings, then Voice.",
+        acao: "Choose what is said.",
         detalhe:
           "Each thing that can be said has its own switch: Quadrants, Colour, Brightness level, Class and Class confidence.",
       },
@@ -363,9 +354,9 @@ export const ASSUNTOS = [
       "The AI review sends a reduced copy of the picture to an AI service that you configure, and gets a description and a list of regions back. Everything else in HandSight works without it, and without any network.",
     passos: [
       {
-        acao: "Press External AI on the remote, or open Settings, then External AI.",
+        acao: "Open Settings, then External AI.",
         detalhe:
-          "The panel with the endpoint, the key, the model and the button.",
+          "The switch at the top turns the AI mask on or off. The panel has the endpoint, the key, the model and the button.",
       },
       {
         acao: "Fill in the endpoint and the key.",
