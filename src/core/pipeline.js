@@ -72,8 +72,8 @@ let crop = null;
 
 // Fill mode: the picture and the live camera cover the whole canvas, cropping
 // the excess at the edges, instead of fitting inside it with empty bands.
-// Off by default, so the whole picture stays visible until the user asks.
-let fillMode = false;
+// On by default; only an explicit off (stored "0") fits the whole picture.
+let fillMode = true;
 // Training pictures are drawn to be seen whole: while their synthetic shapes
 // are on the stage the fill stays out of the way.
 let fillSuspenso = false;
@@ -937,13 +937,14 @@ export function layoutCanvases() {
 
 // ---- Fill mode ----
 
-// Whether the fill is stored as on. Any failure (private mode, blocked
-// storage) simply means off: the default, whole picture shown.
+// Whether the fill is stored as on: on by default, and only an explicit "0"
+// (the user turned it off) keeps the whole picture fitted with bands. Any
+// failure (private mode, blocked storage) falls back to the default: on.
 function fillGuardado() {
   try {
-    return localStorage.getItem(FILL_STORAGE_KEY) === "1";
+    return localStorage.getItem(FILL_STORAGE_KEY) !== "0";
   } catch {
-    return false;
+    return true;
   }
 }
 

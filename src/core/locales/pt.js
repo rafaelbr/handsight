@@ -182,13 +182,13 @@ export default {
     "Display": "Tela",
     "Help: display": "Ajuda: tela",
     "Display.": "Tela.",
-    "Screen fill makes the picture and the live camera cover the whole canvas, cropping the excess at the edges instead of leaving bands around them. The grid, the probe and the automatic reading keep working on exactly the same parts of the picture. Off shows the whole picture fitted inside the canvas. The choice is saved for the next visit.":
-      "O preenchimento da tela faz a imagem e a câmera ao vivo cobrirem todo o canvas, cortando o que sobra nas bordas em vez de deixar faixas em volta. A grade, a sonda e a leitura automática continuam trabalhando exatamente nas mesmas partes da imagem. Desligado mostra a imagem inteira encaixada no canvas. A escolha fica guardada para a próxima visita.",
+    "Screen fill makes the picture and the live camera cover the whole canvas, cropping the excess at the edges instead of leaving bands around them. It is on by default. The grid, the probe and the automatic reading keep working on exactly the same parts of the picture. Off shows the whole picture fitted inside the canvas. The choice is saved for the next visit.":
+      "O preenchimento da tela faz a imagem e a câmera ao vivo cobrirem todo o canvas, cortando o que sobra nas bordas em vez de deixar faixas em volta. Vem ligado por padrão. A grade, a sonda e a leitura automática continuam trabalhando exatamente nas mesmas partes da imagem. Desligado mostra a imagem inteira encaixada no canvas. A escolha fica guardada para a próxima visita.",
     "Screen fill": "Preenchimento da tela",
-    "When on, the picture and the live camera cover the whole canvas: they are enlarged until both sides fill the stage, and the excess is cropped at the edges. When off, the whole picture is fitted inside the canvas with bands around it. It applies to the still image and to the camera, and the choice is saved for the next visit.":
-      "Quando ligado, a imagem e a câmera ao vivo cobrem todo o canvas: são ampliadas até os dois lados preencherem o palco, e o que sobra é cortado nas bordas. Quando desligado, a imagem inteira é encaixada no canvas com faixas em volta. Vale para a imagem parada e para a câmera, e a escolha fica guardada para a próxima visita.",
-    "Applies to the picture and to the live camera. The choice stays saved for the next visit.":
-      "Vale para a imagem e para a câmera ao vivo. A escolha fica guardada para a próxima visita.",
+    "When on, the picture and the live camera cover the whole canvas: they are enlarged until both sides fill the stage, and the excess is cropped at the edges. When off, the whole picture is fitted inside the canvas with bands around it. It is on by default, applies to the still image and to the camera, and the choice is saved for the next visit.":
+      "Quando ligado, a imagem e a câmera ao vivo cobrem todo o canvas: são ampliadas até os dois lados preencherem o palco, e o que sobra é cortado nas bordas. Quando desligado, a imagem inteira é encaixada no canvas com faixas em volta. Vem ligado por padrão, vale para a imagem parada e para a câmera, e a escolha fica guardada para a próxima visita.",
+    "On by default. Applies to the picture and to the live camera. The choice stays saved for the next visit.":
+      "Ligado por padrão. Vale para a imagem e para a câmera ao vivo. A escolha fica guardada para a próxima visita.",
 
     // ===== 01 Source image =====
     "Source image": "Imagem de origem",
@@ -197,8 +197,8 @@ export default {
     "Choose the photo to analyse: drag a file here, click to browse, or paste a direct image URL. Dropping the file anywhere on the window works too, and so does":
       "Escolha a foto para analisar: arraste um arquivo até aqui, clique para procurar ou cole um URL de imagem direto. Soltar o arquivo em qualquer lugar da janela também funciona, assim como",
     "Ctrl + V": "Ctrl + V",
-    "with an image copied to the clipboard — handy for screenshots, and neither opens the system file dialog. It keeps its own resolution and is fitted into the canvas without being stretched or cropped: a photo lying down is shown a quarter turn when that fills the stage better. In Settings, Display, turn on Screen fill to make the picture and the live camera cover the whole canvas instead, cropping the excess at the edges.":
-      "com uma imagem copiada para a área de transferência — útil para capturas de tela, e nenhum dos dois abre o diálogo de arquivos do sistema. Ela mantém a própria resolução e é encaixada no canvas sem ser esticada nem cortada: uma foto deitada é mostrada de um quarto de volta quando isso preenche melhor o palco. Em Configurações, Tela, ligue Preenchimento da tela para a imagem e a câmera ao vivo cobrirem todo o canvas, cortando o que sobra nas bordas.",
+    "with an image copied to the clipboard — handy for screenshots, and neither opens the system file dialog. It keeps its own resolution and is fitted into the canvas without being stretched or cropped: a photo lying down is shown a quarter turn when that fills the stage better. In Settings, Display, Screen fill (on by default) makes the picture and the live camera cover the whole canvas, cropping the excess at the edges; turn it off to fit the whole picture.":
+      "com uma imagem copiada para a área de transferência — útil para capturas de tela, e nenhum dos dois abre o diálogo de arquivos do sistema. Ela mantém a própria resolução e é encaixada no canvas sem ser esticada nem cortada: uma foto deitada é mostrada de um quarto de volta quando isso preenche melhor o palco. Em Configurações, Tela, o Preenchimento da tela (ligado por padrão) faz a imagem e a câmera ao vivo cobrirem todo o canvas, cortando o que sobra nas bordas; desligue-o para encaixar a imagem inteira.",
     "Drag your image here, or click to browse. You can also drop a file anywhere on the window or paste with Control V.":
       "Arraste sua imagem até aqui, ou clique para procurar. Você também pode soltar um arquivo em qualquer lugar da janela ou colar com Control V.",
     "Drag your image here": "Arraste sua imagem até aqui",
