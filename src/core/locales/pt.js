@@ -253,6 +253,11 @@ export default {
       "sobrepõe as classes detectadas em",
     "and lets the class be spoken as the probe moves.":
       "e permite que a classe seja falada conforme a sonda se move.",
+    "Describe the image": "Descrever a imagem",
+    "When a new segmentation arrives, speaks the classes the model found in the picture — for example, in the image there are sky, mountain and tree. Only the classes that pass the Min area and Confidence filters are named. The live camera and the training mode are not described.":
+      "Quando chega uma segmentação nova, fala as classes que o modelo encontrou na imagem — por exemplo, na imagem há céu, montanha e árvore. Só as classes que passam nos filtros de Área mínima e de Confiança são ditas. A câmara ao vivo e o modo de treino não são descritos.",
+    "speaks the classes the model found when a new segmentation arrives — a spoken picture of the whole image, from the largest class to the smallest; it respects the Min area and Confidence filters and stays quiet on the live camera and during training.":
+      "fala as classes que o modelo encontrou quando chega uma segmentação nova — um retrato falado da imagem inteira, da classe maior para a menor; respeita os filtros de Área mínima e de Confiança e fica calada na câmara ao vivo e durante o treino.",
     "Backbone": "Backbone",
     "chooses which SegNeXt runs: they all know the same 150 ADE20K classes and differ in size and precision.":
       "escolhe que SegNeXt é que corre: todos conhecem as mesmas 150 classes do ADE20K e diferem no tamanho e na precisão.",
@@ -920,6 +925,7 @@ export default {
       "Escondida: o modelo não tem certeza suficiente sobre esta classe.",
     "seg.legend.rowHiddenBoth":
       "Escondida: a classe cobre menos que a área mínima e o modelo não tem certeza suficiente sobre ela.",
+    "seg.describe.image": "Na imagem há {list}.",
     "seg.probe.suffix": "por cento de confiança",
 
     // ===== 05b Modelos guardados para offline =====

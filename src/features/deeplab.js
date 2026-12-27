@@ -12,8 +12,10 @@ import {
   getImageRect,
   drawFrameInto,
   repintarFoto,
+  isCameraLive,
 } from "../core/pipeline.js";
-import { t, translateClass, formatNumber, refreshLocale } from "../core/i18n.js";
+import { t, translateClass, formatNumber, refreshLocale, speechLang } from "../core/i18n.js";
+import { speak, speechSupported } from "../core/speech.js";
 import { medir, contar } from "../core/perf.js";
 import { runSegnext, refreshSegnextLabels, cancelSegnext } from "./segnext.js";
 // O MaskFormer foi integrado e MEDIDO: o caminho mais rápido leva 38 s por foto
@@ -25,6 +27,9 @@ import { runSegnext, refreshSegnextLabels, cancelSegnext } from "./segnext.js";
 const DEFAULT_MIN_AREA = 0.5;
 const MAX_MIN_AREA = 5;
 const DEFAULT_CONFIDENCE = 0;
+// A descrição da imagem pela lista de classes: ligada por defeito, guardada
+// como o preenchimento da tela ("0" desliga, tudo o resto liga).
+const DESCRIBE_STORAGE_KEY = "handsight-seg-describe";
 // memory. This set mirrors successful loads so the UI can avoid redundant
 // requests while the worker remains the source of truth for the models.
 const loadedModelKeys = new Set();
@@ -52,6 +57,10 @@ let workerStatusTimer = null;
 let overallConfidenceElement = null;
 // The classes that are not on the mask: the probe stays quiet about them.
 let hiddenColorKeys = new Set();
+// The filtered map of the LAST paint: the sizes of the classes that stayed,
+// the same ones the legend shows. The spoken description reads it, so what
+// the ear hears is what the eye sees.
+let lastFilteredInfo = null;
 // Where the probe last was, so a language change can rebuild the class label
 // for the same point instead of resetting it.
 let lastProbePoint = null;
@@ -85,6 +94,13 @@ export function setSegmentationSource(segmentation, frameWidth, frameHeight, sou
   // câmara, no modo automático) precisa de saber que a imagem de referência
   // é agora a que esta máscara descreve.
   document.dispatchEvent(new CustomEvent("handsight:mascaraatualizada"));
+
+  // A descrição falada é o retrato de uma ANÁLISE NOVA: só a máscara real a
+  // dispara, e uma vez por resposta. A simulação do treino não passa por
+  // aqui, e o ao vivo da câmara tem as suas próprias frases (e as classes
+  // mudam a cada quadro — ler a lista toda a cada resposta seria um ruído
+  // sem fim).
+  if (source === "segnext" && !isCameraLive()) describeSegmentation();
 }
 
 export function getMaskSource() {
@@ -210,7 +226,7 @@ export async function initDeepLab() {
     </div>
     <span class="sr-only" id="segOn-desc">When on, the detected classes are overlaid on panel B and spoken with audio guidance when the class changes. The model comes with the app, so there is nothing to download.</span>
     <div class="sheet-body">
-      <span class="help-pop" id="help-seg"><b>Enable mask</b> overlays the detected classes on <b>B</b> and lets the class be spoken as the probe moves. <b>Backbone</b> chooses which SegNeXt runs: they all know the same 150 ADE20K classes and differ in size and precision. <b>Opacity</b> sets how strongly the mask covers <b>B</b>. <b>Min area</b> hides classes smaller than the chosen share of the image. <b>Confidence</b> hides the whole class when the model is not sure enough about it. <b>Overall confidence</b> is the average confidence of the classes on the mask, with each class counting according to the area it covers. The model runs in a background worker, and its weights are kept for the offline use.</span>
+      <span class="help-pop" id="help-seg"><b>Enable mask</b> overlays the detected classes on <b>B</b> and lets the class be spoken as the probe moves. <b>Backbone</b> chooses which SegNeXt runs: they all know the same 150 ADE20K classes and differ in size and precision. <b>Describe the image</b> speaks the classes the model found when a new segmentation arrives — a spoken picture of the whole image, from the largest class to the smallest; it respects the Min area and Confidence filters and stays quiet on the live camera and during training. <b>Opacity</b> sets how strongly the mask covers <b>B</b>. <b>Min area</b> hides classes smaller than the chosen share of the image. <b>Confidence</b> hides the whole class when the model is not sure enough about it. <b>Overall confidence</b> is the average confidence of the classes on the mask, with each class counting according to the area it covers. The model runs in a background worker, and its weights are kept for the offline use.</span>
       <div id="segWorkerStatus" class="segWorkerStatus" role="status" aria-live="polite" hidden>
         <span class="segWorkerSpinner" aria-hidden="true"></span>
         <span id="segWorkerStatusText"></span>
@@ -226,6 +242,14 @@ export async function initDeepLab() {
           </select>
         </div>
         <span class="sr-only" id="segnextBackboneHelp">Choose the backbone that runs the 150 ADE20K classes. MSCAN-S is the default and the lightest that is still as precise as the SegFormer-B3; MSCAN-L is the most precise; MSCAN-T is the fastest and the smallest. Every option is 17, 53, 106 or 187 MB and comes with the app, and changing it analyses the photograph again.</span>
+      </div>
+      <div class="switchRow">
+        <label class="switch" for="segDescribe">
+          <input type="checkbox" id="segDescribe" data-fem role="switch" checked aria-describedby="segDescribe-desc">
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+          <span class="switch-text">Describe the image</span>
+        </label>
+        <span class="sr-only" id="segDescribe-desc">When a new segmentation arrives, speaks the classes the model found in the picture — for example, in the image there are sky, mountain and tree. Only the classes that pass the Min area and Confidence filters are named. The live camera and the training mode are not described.</span>
       </div>
       <!-- Os pesos para trabalhar sem rede: chegam com a instalacao da app, e
            a nota diz o que ja esta guardado. Nao ha botao - ninguem tem de
@@ -442,6 +466,16 @@ function applyEngine(engine, options = {}) {
   // escolha nenhuma. A informação que ele dava (o motor é local e traz as
   // 150 classes do ADE20K) está no texto de ajuda do painel.
   applyEngine("segnext", { autoRun: false });
+
+  // A descrição da imagem: ligada de fábrica, guardada como o preenchimento.
+  // O estado chega do armazenamento; o `checked` do HTML é o padrão ligado.
+  const describeSwitch = document.getElementById("segDescribe");
+  if (describeSwitch) {
+    describeSwitch.checked = describeImageEnabled();
+    describeSwitch.addEventListener("change", () => {
+      setDescribeImage(describeSwitch.checked);
+    });
+  }
 
   segOn.addEventListener("change", async () => {
     if (!segOn.checked) {
@@ -695,6 +729,120 @@ export function overallConfidence(entries) {
   return weight > 0 ? weighted / weight : null;
 }
 
+// ---- A descrição falada da imagem ----
+//
+// A segmentação já sabe o que está na fotografia — só falta dizê-lo. Quando
+// uma análise nova chega, a lista das classes que ficaram na máscara (as
+// mesmas que a legenda mostra: as que passam nos filtros de área e de
+// confiança) vira uma frase única: "Na imagem há céu, montanha e árvore."
+// É o retrato da imagem inteira, e sai pela MESMA voz da orientação, um
+// pouco mais devagar para que os nomes se ouçam bem.
+//
+// É uma aproximação honesta de uma IA de análise de imagem: cada nome vem
+// do modelo, na língua da app, do maior para o menor pedaço.
+
+/** Lê a opção "Descrever a imagem" (ligada por defeito). */
+export function describeImageEnabled() {
+  try {
+    return localStorage.getItem(DESCRIBE_STORAGE_KEY) !== "0";
+  } catch {
+    return true;
+  }
+}
+
+function setDescribeImage(on) {
+  try {
+    localStorage.setItem(DESCRIBE_STORAGE_KEY, on ? "1" : "0");
+  } catch {
+    // Sem localStorage (modo privado): o valor fica só nesta sessão.
+  }
+}
+
+/**
+ * A frase da imagem: as classes visíveis, do maior pedaço para o menor,
+ * unidas pelo "e" da língua ("céu, montanha e árvore").
+ *
+ * Os filtros já correram — a legenda e a máscara usam o MESMO resultado
+ * (guardado pela última pintura), por isso a descrição nunca discorda do que
+ * está na tela: o que a legenda esconde, a descrição não diz.
+ */
+function describeSentence() {
+  if (!lastSegmentation?.legend || !lastFilteredInfo) return null;
+
+  const totalPixels = (lastFilteredInfo.width || 0) * (lastFilteredInfo.height || 0);
+  const classes = [];
+  for (const [name, color] of Object.entries(lastSegmentation.legend)) {
+    if (!Array.isArray(color) || color.length < 3) continue;
+    const key = colorKey(color[0], color[1], color[2]);
+    if (hiddenColorKeys.has(key)) continue;
+    const count = lastFilteredInfo.colorCounts.get(key) || 0;
+    if (totalPixels > 0 && count === 0) continue;
+    classes.push({ name, count });
+  }
+  if (classes.length === 0) return null;
+
+  // Do maior pedaço para o menor: quem ouve a frase ouve primeiro o que
+  // domina a imagem.
+  classes.sort((a, b) => b.count - a.count);
+  const names = classes.map((entry) => lowerClassName(translateClass(entry.name)));
+  return t("seg.describe.image", {
+    list: joinClassNames(names),
+    n: names.length,
+  });
+}
+
+/**
+ * Legend labels come capitalized ("Céu", "Montanha"); no meio da frase vão em
+ * minúscula ("céu, montanha e árvore"), como se escreve naturalmente. Siglas
+ * como "TV" ficam como estão.
+ */
+function lowerClassName(name) {
+  if (!name) return name;
+  if (name.length > 1 && name === name.toLocaleUpperCase(speechLang())) return name;
+  return name.charAt(0).toLocaleLowerCase(speechLang()) + name.slice(1);
+}
+
+/**
+ * Joins the class names with the list style of the active language: "sky,
+ * mountain and tree" / "céu, montanha e árvore". The Intl.ListFormat does
+ * the conjunction, and a single name goes out unjoined.
+ */
+function joinClassNames(names) {
+  if (names.length === 1) return names[0];
+  try {
+    const formatter = new Intl.ListFormat(speechLang(), {
+      style: "long",
+      type: "conjunction",
+    });
+    return formatter.format(names);
+  } catch {
+    return names.join(", ");
+  }
+}
+
+/**
+ * Speaks the description of the image: the classes of the mask that arrived,
+ * in the language of the app, through the same voice as the guidance. Only
+ * a REAL, NEW analysis speaks — the training simulation and the live camera
+ * stay out (the caller checks both).
+ */
+function describeSegmentation() {
+  if (!describeImageEnabled()) return false;
+  if (!speechSupported()) return false;
+  // O interruptor mestre da voz manda em tudo o que é falado, como no treino
+  // e na câmara: com a orientação desligada, a descrição fica calada.
+  if (!document.getElementById("voiceGuidance")?.checked) return false;
+
+  const sentence = describeSentence();
+  if (!sentence) return false;
+
+  // A fala em curso cede o lugar: a descrição é a resposta ao pedido que
+  // acabou de terminar, e ouvi-la tarde mais uma frase velha é perder o
+  // momento. Um pouco mais devagar que o normal, para que os nomes das
+  // classes se distingam.
+  return speak(sentence, { lang: speechLang(), rate: 0.95 });
+}
+
 function updateLegend(
   legend,
   filtered,
@@ -940,6 +1088,7 @@ function pintarMascara() {
   if (!lastSegmentation) {
     maskCanvas.hidden = true;
     hiddenColorKeys = new Set();
+    lastFilteredInfo = null;
     updateLegend({}, null, null, 0, null);
     document.dispatchEvent(new CustomEvent("handsight:review"));
     return;
@@ -971,6 +1120,9 @@ function pintarMascara() {
     ...filtered.hiddenColorKeys,
     ...confidenceFiltered.hiddenColorKeys,
   ]);
+  // E a descrição falada lê os tamanhos da MESMA pintura: os filtros já
+  // decidiram o que fica, e a frase usa o que ficou.
+  lastFilteredInfo = filtered;
 
   const segOn = document.getElementById("segOn");
   if (!segOn?.checked) {
@@ -1075,6 +1227,7 @@ export function limparMascara() {
   if (maskCtx && maskCanvas) maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
   if (maskCanvas) maskCanvas.hidden = true;
   hiddenColorKeys = new Set();
+  lastFilteredInfo = null;
   updateLegend({}, null, null, 0, null);
   if (maskSource === "segnext") cancelSegnext();
   hideWorkerStatus();

@@ -354,6 +354,11 @@ export default {
       "superpone las clases detectadas sobre",
     "and lets the class be spoken as the probe moves.":
       "y permite que la clase se pronuncie mientras la sonda se mueve.",
+    "Describe the image": "Describir la imagen",
+    "When a new segmentation arrives, speaks the classes the model found in the picture — for example, in the image there are sky, mountain and tree. Only the classes that pass the Min area and Confidence filters are named. The live camera and the training mode are not described.":
+      "Cuando llega una segmentación nueva, pronuncia las clases que el modelo encontró en la imagen — por ejemplo, en la imagen hay cielo, montaña y árbol. Solo se dicen las clases que pasan los filtros de Área mínima y de Confianza. La cámara en vivo y el modo de entrenamiento no se describen.",
+    "speaks the classes the model found when a new segmentation arrives — a spoken picture of the whole image, from the largest class to the smallest; it respects the Min area and Confidence filters and stays quiet on the live camera and during training.":
+      "pronuncia las clases que el modelo encontró cuando llega una segmentación nueva — un retrato hablado de toda la imagen, de la clase mayor a la menor; respeta los filtros de Área mínima y de Confianza y se calla en la cámara en vivo y durante el entrenamiento.",
     "Backbone": "Backbone",
     "chooses which SegNeXt runs: they all know the same 150 ADE20K classes and differ in size and precision.":
       "elige qué SegNeXt se ejecuta: todos conocen las mismas 150 clases de ADE20K y se diferencian en tamaño y precisión.",
@@ -912,6 +917,7 @@ export default {
       "Oculta: el modelo no está suficientemente seguro de esta clase.",
     "seg.legend.rowHiddenBoth":
       "Oculta: la clase cubre menos que el área mínima y el modelo no está suficientemente seguro de ella.",
+    "seg.describe.image": "En la imagen hay {list}.",
     "seg.probe.suffix": "por ciento de confianza",
 
     // ===== 05b Modelos guardados para offline =====

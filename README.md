@@ -70,7 +70,7 @@ The live camera adds a torch with auto/on/off modes, and turns the current frame
 | Automatic reading | Sweeps the image by columns or rows, with auto-advance per block |
 | Live camera | Analyses the camera frame live, controls the torch (auto/on/off) and keeps the frame as a photo |
 | Voice guidance | Speaks colours, levels, classes, confidence and control states; spatial audio for position |
-| Segmentation | SegNeXt with 150 ADE20K classes, mask, legend and confidence controls |
+| Segmentation | SegNeXt with 150 ADE20K classes, mask, legend, confidence controls and an optional spoken description of the image |
 | Training | Three levels of geometric shapes to practise reading tones and classes |
 | AI Review (optional) | Sends a reduced copy to the vision endpoint you configure and reads the description back |
 

@@ -333,6 +333,10 @@ export default {
       "Hidden: the model is not confident enough about this class.",
     "seg.legend.rowHiddenBoth":
       "Hidden: the class covers less than the minimum area and the model is not confident enough about it.",
+    "seg.describe.image": {
+      one: "In the image there is {list}.",
+      other: "In the image there are {list}.",
+    },
     "seg.probe.suffix": "percent confidence",
 
     // The models, saved for offline use
