@@ -337,6 +337,12 @@ function coverRegion(base) {
   if (!dispW || !dispH) return base;
   const aspect = dispW / dispH;
   if (Math.abs(aspect - canvasAspect) < 1e-6) return base;
+  // Um bloco escolhido na grelha é arredondado a pixéis inteiros: até 1 px
+  // em cada lado, ou seja até ~2 px na largura para a forma do canvas. Essa
+  // diferença não é um desvio a cortar; sem esta margem o bloco escolhido
+  // voltava a ser recortado numa fracção de pixel e deixava de ser exatamente
+  // a célula que estava à vista.
+  if (Math.abs(dispW - dispH * canvasAspect) <= 2) return base;
 
   // Fractions of the base region that stay visible. When the display is
   // turned, the display width runs along the frame height and the display

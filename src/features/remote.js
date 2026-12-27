@@ -1,14 +1,17 @@
 // O controle remoto universal: o d-pad e a grelha de teclas num só bloco.
 //
 // Em retrato (o rail fica em baixo): d-pad à esquerda (140 px) e grelha à
-// direita, com duas linhas e colunas de 64 px (botão com ícone por cima e o
-// nome por baixo). As colunas são as que couberem:
+// direita, com duas linhas de 68 px (140 px de altura, como o d-pad). O
+// botão tem ícone por cima e o nome por baixo; o número de colunas é o que
+// couber com um mínimo de 64 px por botão e as colunas esticam até à margem
+// direita, para o ar ser o mesmo em todo o lado:
 //
 //   colunas = floor((larguraDisponível + 4) / (64 + 4))
 //
 // Em paisagem/desktop (o rail é a coluna da direita): d-pad em cima e a
-// grelha por baixo, na vertical, com 2 colunas de 76 px e tantas linhas
-// quantas couberem na altura do rail. O número de linhas é limitado a 6.
+// grelha por baixo, na vertical, com 2 colunas de 68 px (140 px, igual ao
+// d-pad) e tantas linhas quantas couberem na altura do rail. O número de
+// linhas é limitado a 4.
 //
 // A fila por prioridade é a mesma nas duas orientações:
 //   Leitura, Treino, Idioma, Tema.
@@ -23,8 +26,8 @@
 
 const GAP = 4;
 const DPAD = 140; // 3 x 44 + 2 x 4
-const BTN_PORTRAIT_W = 64;
-const BTN_LANDSCAPE_W = 76;
+const BTN_PORTRAIT_W = 64; // largura mínima para contar colunas; depois esticam
+const BTN_LANDSCAPE_W = 68; // 2 x 68 + 4 = 140: a grelha tem a largura do d-pad
 const BTN_H = 54;
 const MAX_COLS = 4; // 4 x 2 = 8: todos os controlos cabem
 const MAX_ROWS = 4; // 2 x 4 = 8: todos os controlos cabem
@@ -60,9 +63,10 @@ function isLandscape() {
   return window.matchMedia("(min-aspect-ratio: 1/1)").matches;
 }
 
-// O espaço entre o d-pad e o menu vive no CSS (.rail .remote, gap): 12 px em
-// retrato, 16 px em paisagem (12 px em paisagem baixa). Ler o valor real em
-// vez de o repetir aqui mantém as contas das colunas/linhas sempre certas.
+// O espaço entre o d-pad e o menu vive no CSS (.rail .remote, gap) e é o
+// mesmo --rail-pad do padding do rail: 12 px em retrato, 16 px em paisagem
+// (7 px em paisagem baixa). Ler o valor real em vez de o repetir aqui mantém
+// as contas das colunas/linhas sempre certas.
 function remoteGap(axis) {
   const remote = rail?.querySelector(".remote");
   const styles = remote ? getComputedStyle(remote) : null;

@@ -6157,15 +6157,21 @@ body {
     padding: 4px;
 }
 
-/* ---- O rail: em retrato fica em baixo, centrado, com no máximo 496 px ---- */
+/* ---- O rail: em retrato fica em baixo, centrado, com no máximo 496 px ----
+   --rail-pad é o ar UNIFORME do controle remoto: o mesmo espaço entre o
+   d-pad e o menu e entre cada um e a borda do rail (em retrato a barra de
+   baixo, em paisagem a coluna da direita). O remote.js lê-o (padding e gap)
+   para calcular as colunas e linhas que cabem. */
 .app > .rail {
+    --rail-pad: 12px;
     grid-column: 1;
     grid-row: 2;
     display: block;
     width: 100%;
     max-width: 496px;
     margin: 0 auto;
-    padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+    padding: var(--rail-pad) var(--rail-pad)
+        calc(var(--rail-pad) + env(safe-area-inset-bottom, 0px));
     gap: 0;
     min-width: 0;
     min-height: 0;
@@ -6180,9 +6186,9 @@ body {
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    /* 12 px entre o d-pad e o menu: os dois blocos deixam de se colar. O
+    /* O mesmo ar entre o d-pad e o menu que entre eles e a borda do rail. O
        remote.js lê este gap para calcular as colunas que cabem. */
-    gap: 12px;
+    gap: var(--rail-pad);
     width: 100%;
     min-width: 0;
 }
@@ -6402,20 +6408,7 @@ body {
     .app > .rail {
         grid-column: 2;
         grid-row: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: min(100vw, clamp(320px, calc(100vw - 160px), 448px));
-        max-width: none;
-        margin: 0;
-        padding: 4px;
         border: 0;
-    }
-}
-
-@media (min-aspect-ratio: 1/1) and (min-width: 1280px) {
-    .app > .rail {
-        width: 496px;
     }
 }
 
@@ -6478,10 +6471,6 @@ body {
     .app .stage {
         padding: 6px;
     }
-
-    .app > .rail {
-        padding: 4px;
-    }
 }
 
 /* =====================================================================
@@ -6489,9 +6478,11 @@ body {
    grelha vertical em paisagem/desktop.
    ===================================================================== */
 
+/* Em retrato a grelha tem a altura do d-pad (2 x 68 + 4 = 140) para os dois
+   blocos ficarem com a mesma margem em cima e em baixo. */
 .rail {
     --btn-w: 64px;
-    --btn-h: 54px;
+    --btn-h: 68px;
 }
 
 .more-list {
@@ -6550,20 +6541,23 @@ body {
     font: 600 16px/1 var(--sans);
 }
 
-/* Paisagem/desktop: o rail e uma coluna estreita a direita; o d-pad fica em
-   cima e a grelha por baixo, na vertical (2 colunas x N linhas). */
+/* Paisagem/desktop: o rail é uma coluna estreita à direita com a largura
+   exata dos dois blocos (140 px) mais o ar uniforme de cada lado; o d-pad
+   fica em cima e a grelha por baixo, na vertical (2 colunas x N linhas),
+   também com 140 px de largura (2 x 68 + 4). */
 @media (min-aspect-ratio: 1/1) {
     .app > .rail {
-        --btn-w: 76px;
+        --rail-pad: 16px;
+        --btn-w: 68px;
         --btn-h: 54px;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: flex-start;
-        width: clamp(168px, 15vw, 196px);
+        width: calc(140px + 2 * var(--rail-pad));
         max-width: none;
         margin: 0;
-        padding: 4px;
+        padding: var(--rail-pad);
         overflow-x: hidden;
         overflow-y: auto;
         overscroll-behavior: contain;
@@ -6573,9 +6567,10 @@ body {
         flex-direction: column;
         align-items: center;
         justify-content: flex-start;
-        /* 16 px entre o d-pad e o menu; o remote.js lê este gap para calcular
-           as linhas que cabem na altura do rail. */
-        gap: 16px;
+        /* O mesmo ar do padding do rail: d-pad↔menu = d-pad↔borda =
+           menu↔borda. O remote.js lê este gap para calcular as linhas que
+           cabem na altura do rail. */
+        gap: var(--rail-pad);
         width: 100%;
         /* Equal free space above and below: centred when it fits, and the
            auto margins collapse to 0 so a short window still scrolls from
@@ -6586,17 +6581,18 @@ body {
 
     .rail .remote .ctl-grid {
         grid-auto-flow: row;
-        grid-template-columns: repeat(2, var(--btn-w, 76px));
+        grid-template-columns: repeat(2, var(--btn-w, 68px));
         grid-template-rows: repeat(var(--grid-rows, 2), var(--btn-h, 54px));
         justify-content: center;
     }
 }
 
-/* Em paisagem baixa (telemóvel deitado, 390 px de altura) 16 px tiravam uma
-   linha ao menu: o gap desce para 12 px para as 4 linhas continuarem a caber. */
+/* Em paisagem baixa (telemóvel deitado, 390 px de altura) o ar uniforme
+   desce para 7 px (3 x 7 + 140 + 228 = 389) para as 4 linhas continuarem a
+   caber com a mesma margem em todo o lado. */
 @media (min-aspect-ratio: 1/1) and (max-height: 400px) {
-    .rail .remote {
-        gap: 12px;
+    .app > .rail {
+        --rail-pad: 7px;
     }
 }
 
@@ -6637,16 +6633,41 @@ body {
 @media (min-aspect-ratio: 1/1) {
     #rail .remote .ctl-grid {
         grid-auto-flow: row;
-        grid-template-columns: repeat(2, var(--btn-w, 76px));
+        grid-template-columns: repeat(2, var(--btn-w, 68px));
         grid-template-rows: repeat(var(--grid-rows, 2), var(--btn-h, 54px));
         justify-content: center;
     }
 
     #rail .remote .ctl-grid > button,
     .more-list > button {
-        width: var(--btn-w, 76px);
+        width: var(--btn-w, 68px);
         height: var(--btn-h, 54px);
-        min-width: var(--btn-w, 76px);
+        min-width: var(--btn-w, 68px);
         min-height: var(--btn-h, 54px);
+    }
+}
+
+/* =====================================================================
+   RETRATO: O MESMO AR EM TORNO E ENTRE OS DOIS BLOCOS
+   =====================================================================
+   O rail é a barra de baixo: d-pad (140 px) à esquerda, menu à direita.
+   A grelha estica até à margem direita (colunas 1fr com mínimo de 44 px)
+   e tem 140 px de altura (2 x 68 + 4), o mesmo que o d-pad; assim o ar de
+   cima e de baixo é --rail-pad nos dois blocos, e à esquerda, no meio e à
+   direita também. O remote.js escolhe o número de colunas pelo mínimo de
+   64 px por botão; aqui as colunas crescem para preencher o espaço. */
+@media (max-aspect-ratio: 1/1) {
+    #rail .remote .ctl-grid {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+        grid-template-columns: repeat(var(--grid-cols, 3), minmax(44px, 1fr));
+        grid-template-rows: repeat(2, var(--btn-h, 68px));
+        justify-content: stretch;
+    }
+
+    #rail .remote .ctl-grid > button {
+        width: 100%;
+        min-width: 44px;
     }
 }
