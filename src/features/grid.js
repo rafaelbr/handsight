@@ -231,6 +231,7 @@ function syncSelectionUI() {
 
 export function setQuadrantMode(on) {
   const next = !!on && count > 1;
+  const changed = next !== pickMode;
   pickMode = next;
 
   if (!next) {
@@ -242,7 +243,13 @@ export function setQuadrantMode(on) {
   }
 
   layoutOverlay();
-  document.dispatchEvent(new CustomEvent("handsight:quadmode", { detail: { on: next } }));
+  // O evento é uma MUDANÇA do modo, não uma chamada: com o modo já desligado
+  // (uma imagem nova a chegar, por exemplo) não há nada a anunciar - sem isto
+  // a fala dos controlos dizia "Quadrantes, desligado" do nada e cortava a
+  // descrição da imagem que estava a começar.
+  if (changed) {
+    document.dispatchEvent(new CustomEvent("handsight:quadmode", { detail: { on: next } }));
+  }
 }
 
 export function isQuadrantMode() {
