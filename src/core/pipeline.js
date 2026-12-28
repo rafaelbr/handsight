@@ -648,10 +648,11 @@ function sizeCanvas(canvas, box) {
 
 // Draws a rectangle of the frame into a box of the canvas.
 //
-// When the display is turned, the source is drawn a quarter turn clockwise:
-// the top left of the picture ends up at the top right of the box, and the
-// picture fills the box in the shape it has on the screen. The target and
-// the source rectangle are in the units of the canvas they are drawn on.
+// When the display is turned, the source is drawn a quarter turn
+// counterclockwise: the top left of the picture ends up at the bottom left of
+// the box, and the picture fills the box in the shape it has on the screen.
+// The target and the source rectangle are in the units of the canvas they are
+// drawn on.
 // `radius` rounds the corners of what is drawn, in those same units: the photo
 // lives INSIDE the canvas, with the letterbox bands around it, so the radius of
 // the card never reaches it - the rounding has to happen in the drawing.
@@ -689,7 +690,7 @@ export function drawFrameInto(ctx, source, sourceRect, target, radius = 0) {
 
     const scale = Math.min(target.width / sh, target.height / sw);
     ctx.translate(target.x + target.width / 2, target.y + target.height / 2);
-    ctx.rotate(Math.PI / 2);
+    ctx.rotate(-Math.PI / 2);
     ctx.scale(scale, scale);
     ctx.drawImage(source, sx, sy, sw, sh, -sw / 2, -sh / 2, sw, sh);
   } finally {

@@ -41,6 +41,7 @@ import {
   emitColumnFrame,
   clearNoteUI,
   levelFromFrame,
+  anunciaLeitura,
 } from "./sonifier.js";
 import {
   hasSelection,
@@ -588,7 +589,7 @@ function endLine() {
 
 // The column sweep: every probe starts at the top of its column, and they
 // all descend together.
-function beginColumn(silent = false) {
+function beginColumn() {
   if (!scanReady()) return;
 
   const plan = columnPlan();
@@ -608,9 +609,6 @@ function beginColumn(silent = false) {
 
   if (scanBadge) scanBadge.hidden = false;
   updateScanBadge();
-  // The repeat already said that the reading starts again: saying how many
-  // columns are sounding now would take that message off the screen.
-  if (!silent) announce(t("scan.live.columns", { n: scanColumns }));
 
   scanLast = performance.now();
   scanTimer = setTimeout(columnTick, 0);
@@ -778,8 +776,29 @@ function showScanHint(text) {
   scanHint.hidden = !text;
 }
 
+let announceTimer = 0;
+
+// Um aviso da leitura automática. Com a Orientação por voz ligada, sai pela
+// MESMA voz das classes, na fila do sonifier — uma voz de cada vez, nunca a
+// região viva do leitor de tela por cima das classes que estão a ser ditas.
+// Sem a voz da app, vai para a região viva (que vive fora do painel, por isso
+// é ouvida mesmo com o painel fechado).
 function announce(message) {
-  if (scanLive && scanLive.textContent !== message) {
+  if (!message) return;
+  if (anunciaLeitura(message)) return;
+  if (!scanLive) return;
+  clearTimeout(announceTimer);
+  announceTimer = 0;
+  if (scanLive.textContent === message) {
+    // A mesma frase outra vez (o "A ler de novo." de cada volta) só é ouvida
+    // pelo leitor de tela se a região mudar: limpa primeiro e escreve já a
+    // seguir.
+    scanLive.textContent = "";
+    announceTimer = setTimeout(() => {
+      announceTimer = 0;
+      scanLive.textContent = message;
+    }, 60);
+  } else {
     scanLive.textContent = message;
   }
 }
@@ -814,58 +833,20 @@ function startScan() {
   if (stage) stage.classList.add("is-scanning");
   showScanHintKey("scan.hint.stop");
 
-  const columns = columnMode();
-
   // The loop already said that the reading starts again: the block is not
   // announced a second time.
   const silent = pendingSilentStart;
   pendingSilentStart = false;
 
-  if (isLiveFxOn()) {
-    // No ao vivo, a leitura é da frame viva: uma frase própria diz isso, e
-    // diz quantas sondas estão a descer.
-    lastAnnouncedBlock = "";
-    announce(
-      t("scan.live.readingLive", {
-        n: probeCount(),
-        speed: effectiveSpeed(),
-      }),
-    );
-  } else if (silent) {
-    lastAnnouncedBlock = hasSelection() ? selectedBlockText() : "";
-  } else if (hasSelection()) {
-    const block = selectedBlockText();
-    if (block !== lastAnnouncedBlock) {
-      lastAnnouncedBlock = block;
-      const position = selectedBlockPosition();
-      announce(
-        columns
-          ? t("scan.live.readingBlockColumns", {
-              n: position.index ?? "?",
-              total: position.total,
-              speed: effectiveSpeed(),
-            })
-          : t("scan.live.readingBlock", {
-              n: position.index ?? "?",
-              total: position.total,
-              speed: effectiveSpeed(),
-            }),
-      );
-    }
-  } else {
-    // No block chosen: the reading covers the whole picture.
-    lastAnnouncedBlock = "";
-    announce(
-      columns
-        ? t("scan.live.readingImageColumns", {
-            n: probeCount(),
-            speed: effectiveSpeed(),
-          })
-        : t("scan.live.readingImage", { speed: effectiveSpeed() }),
-    );
-  }
+  // A frase de arranque é curta: "Leitura automática ligada." — o modo, o
+  // número de colunas e a velocidade estão no painel. A volta do loop já disse
+  // "A ler de novo." e não repete isto.
+  lastAnnouncedBlock = !isLiveFxOn() && hasSelection() ? selectedBlockText() : "";
+  if (!silent) announce(t("scan.live.on"));
 
-  if (columns) beginColumn(silent);
+  // O varrimento não espera pela voz: se a fala atrasar ou falhar, a leitura
+  // continua (e o loop volta sempre).
+  if (columnMode()) beginColumn();
   else beginLine();
 }
 
@@ -964,15 +945,14 @@ function setAuto(on) {
   // automatic reading is off and keeps its value when reading stops.
 
   if (autoOn) {
-    if (!hasImage()) {
-      announce(t("scan.live.onNoImage"));
-    } else {
-      announce(t("scan.live.onSpeed", { speed: effectiveSpeed() }));
-    }
+    // O startScan anuncia a leitura que começa (ou porque não pode começar);
+    // um aviso antes seria logo substituído por este.
     startScan();
   } else {
-    announce(t("scan.live.off"));
+    // Calla primeiro (o stopScan pára a voz da leitura) e só depois diz que
+    // ela desligou.
     stopScan();
+    announce(t("scan.live.off"));
   }
 
   document.dispatchEvent(new CustomEvent("handsight:autochange"));

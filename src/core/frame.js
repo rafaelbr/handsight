@@ -42,7 +42,7 @@ export const frame = {
 // fills a wide stage and a photo lying down fills a tall one. The frame keeps
 // its own pixels: only the way the picture is shown changes.
 export const display = {
-  // 0: the picture as it is. 1: a quarter turn clockwise.
+  // 0: the picture as it is. 1: a quarter turn counterclockwise.
   turn: 0,
 };
 
@@ -86,11 +86,13 @@ export function framePointToDisplay(x, y, region) {
     };
   }
 
-  // Turned, the picture's own vertical axis is the screen's horizontal one,
-  // and the horizontal axis is the screen's vertical one.
+  // Turned a quarter turn counterclockwise, the picture's top goes to the
+  // screen's left and its left goes to the screen's bottom: the frame's
+  // vertical axis runs left to right along the screen's width, and the
+  // frame's horizontal axis runs right to left along the screen's height.
   return {
-    u: 1 - (y - region.sy) / region.sh,
-    v: (x - region.sx) / region.sw,
+    u: (y - region.sy) / region.sh,
+    v: 1 - (x - region.sx) / region.sw,
   };
 }
 
@@ -104,8 +106,8 @@ export function displayPointToFrame(u, v, region) {
   }
 
   return {
-    x: region.sx + v * region.sw,
-    y: region.sy + (1 - u) * region.sh,
+    x: region.sx + (1 - v) * region.sw,
+    y: region.sy + u * region.sh,
   };
 }
 

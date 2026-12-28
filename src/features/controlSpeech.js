@@ -251,15 +251,24 @@ export function initControlSpeech() {
     );
     if (!alvo) return;
     if (alvo.id === "cameraBtn") return;
-    // Um botão de ACÇÃO não tem estado: o leitor de tela lê o nome, e a app
-    // diz o que o toque faz. Um interruptor tem estado: é esse o que a app
-    // acrescenta ao que o leitor já disse.
-    if (estadoDoControlo(alvo) === null) {
-      const acao = acaoDoControlo(alvo);
-      if (acao) agendaFala(acao);
-      return;
-    }
-    falaEstado(alvo);
+    // A leitura automática fala por si (o arranque, as voltas e o fim), pela
+    // mesma voz das classes: repetir aqui o estado do interruptor seria uma
+    // segunda frase a cortá-las.
+    if (alvo.id === "autoScan" || alvo.dataset?.toggle === "read") return;
+    // O estado lê-se DEPOIS do clique: os botões do controle remoto só trocam
+    // o aria-checked no ouvinte do shell, que corre depois deste. Ler aqui o
+    // estado diria o valor antigo ("Leitura, desligada" ao ligar).
+    setTimeout(() => {
+      // Um botão de ACÇÃO não tem estado: o leitor de tela lê o nome, e a app
+      // diz o que o toque faz. Um interruptor tem estado: é esse o que a app
+      // acrescenta ao que o leitor já disse.
+      if (estadoDoControlo(alvo) === null) {
+        const acao = acaoDoControlo(alvo);
+        if (acao) agendaFala(acao);
+        return;
+      }
+      falaEstado(alvo);
+    }, 0);
   });
 
   // O painel que se abre. O foco entra no painel; a app diz o título do

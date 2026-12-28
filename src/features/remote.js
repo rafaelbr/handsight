@@ -27,7 +27,13 @@
 
 const GAP = 4;
 const DPAD = 140; // 3 x 44 + 2 x 4
-const BTN_PORTRAIT_W = 64; // largura mínima para contar colunas; depois esticam
+// Alvo de toque mínimo: um botão nunca fica mais estreito que isto. Em
+// retrato, com 44 px por botão cabem 3 colunas desde 320 px de tela (antes só
+// cabiam a partir de ~370 px, e os telemóveis mais estreitos ficavam com 2).
+const BTN_PORTRAIT_W = 44;
+// 4 colunas só quando sobra largura confortável para o rótulo por baixo do
+// ícone (60 px); abaixo disso ficam 3 colunas, esticadas até à margem.
+const BTN_PORTRAIT_W4 = 60;
 const BTN_LANDSCAPE_W = 68; // 2 x 68 + 4 = 140: a grelha tem a largura do d-pad
 const BTN_H = 54;
 const MAX_COLS = 4; // 4 x 2 = 8: todos os controlos cabem
@@ -88,8 +94,17 @@ function computePortraitColumns() {
   const padR = parseFloat(styles.paddingRight) || 0;
   const inner = rail.clientWidth - padL - padR;
   const available = Math.max(0, inner - DPAD - remoteColumnGap());
-  const cols = Math.floor((available + GAP) / (BTN_PORTRAIT_W + GAP));
-  return Math.max(2, Math.min(MAX_COLS, cols || 2));
+
+  // Cabem tantas colunas quantas as que deixam cada botão com pelo menos 44 px
+  // (o alvo de toque mínimo), nunca menos de 2 no retrato de telemóvel.
+  let cols = MAX_COLS;
+  while (cols > 2) {
+    const need = cols * BTN_PORTRAIT_W + (cols - 1) * GAP;
+    const roomy = cols < 4 || available - 3 * GAP >= 4 * BTN_PORTRAIT_W4;
+    if (available >= need && roomy) break;
+    cols -= 1;
+  }
+  return cols;
 }
 
 // Altura dos dois blocos (d-pad + linhas do menu) em paisagem: cada linha tem

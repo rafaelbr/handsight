@@ -20,11 +20,9 @@ import {
   setQuadrantMode,
   isQuadrantMode,
   moveSelection,
-  canMove,
   blocksCount,
   selectedBlockPosition,
 } from "./grid.js";
-import { moveProbe } from "./sonifier.js";
 import { isTrainingOn, trainingArrow, trainingHub } from "./training.js";
 
 let scrim = null;
@@ -251,8 +249,9 @@ export function openSheetFor(sheet, opener = null, options = {}) {
 
 // ---- Os controles do palco ----
 //
-// O d-pad tem quatro setas e o botão de Quadrantes no centro. As setas andam
-// entre os blocos no modo quadrantes e movem a sonda fora dele; com a câmera
+// O d-pad tem quatro setas e o botão de Quadrantes no centro. As setas só
+// mudam de quadrante (bloco): andam entre os blocos no modo quadrantes e, fora
+// dele, ficam desligadas — não movem a sonda nem varrem o palco. Com a câmera
 // aberta, a seta esquerda liga e desliga o processamento ao vivo. O centro
 // liga e desliga o modo quadrantes e, ao sair, larga o bloco escolhido.
 
@@ -263,18 +262,11 @@ const DIRS = {
   right: [1, 0],
 };
 
-const ACOES_SETA = {
-  up: "Up",
-  down: "Down",
-  left: "Left",
-  right: "Right",
-};
-
 const NOMES_SETA = {
-  up: { selecao: "Move selection up", sonda: "Move probe up" },
-  down: { selecao: "Move selection down", sonda: "Move probe down" },
-  left: { selecao: "Move selection left", sonda: "Move probe left" },
-  right: { selecao: "Move selection right", sonda: "Move probe right" },
+  up: "Move selection up",
+  down: "Move selection down",
+  left: "Move selection left",
+  right: "Move selection right",
 };
 
 function etiquetaSeta(name) {
@@ -291,8 +283,7 @@ function etiquetaSeta(name) {
     return text("Not available with the camera on");
   }
 
-  const nome = isQuadrantMode() ? NOMES_SETA[name].selecao : NOMES_SETA[name].sonda;
-  return text(nome);
+  return text(NOMES_SETA[name]);
 }
 
 function etiquetaSetaTreino(name) {
@@ -348,7 +339,10 @@ function initStageTools() {
         button.removeAttribute("aria-pressed");
         continue;
       }
-      button.disabled = false;
+      // Fora do modo quadrantes as setas não têm função: só mudam de bloco
+      // (a câmera, à esquerda, é a exceção tratada acima).
+      if (!aoVivo) button.disabled = !isQuadrantMode();
+      else button.disabled = false;
       const rotulo = etiquetaSeta(name);
       button.setAttribute("aria-label", rotulo);
       button.title = rotulo;
@@ -386,10 +380,8 @@ function initStageTools() {
         if (name === "left") alternaProcessamento();
         return;
       }
-      if (!isQuadrantMode()) {
-        moveProbe(DIRS[name][0], DIRS[name][1], false, text(ACOES_SETA[name]));
-        return;
-      }
+      // As setas só mudam de quadrante: fora do modo quadrantes não fazem nada.
+      if (!isQuadrantMode()) return;
       moveSelection(...DIRS[name]);
     });
   }

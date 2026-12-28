@@ -114,7 +114,14 @@ let coletaMelhorNota = -1;
 const AVISO_MS = 8000;
 
 function avisaCamera(chave) {
-  showStatus(t(chave), AVISO_MS);
+  const frase = t(chave);
+  showStatus(frase, AVISO_MS);
+  // O aviso também sai pela voz da app: quem não vê a tela precisa de ouvir
+  // por que a câmera não abriu (sem câmera, permissão negada, aparelho
+  // ocupado). Respeita o interruptor mestre da voz, como as outras falas.
+  if (speechSupported() && document.getElementById("voiceGuidance")?.checked) {
+    speak(frase, { lang: speechLang() });
+  }
 }
 
 // A bolinha da máscara: o que o acompanhamento está a fazer. Vermelha quando

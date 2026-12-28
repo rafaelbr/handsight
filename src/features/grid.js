@@ -115,8 +115,10 @@ function layoutCells() {
     const row = Math.floor(i / cols);
 
     if (display.turn) {
-      button.style.left = `${((rows - 1 - row) / rows) * 100}%`;
-      button.style.top = `${(column / cols) * 100}%`;
+      // Giro antihorário: a linha da frame corre da esquerda para a direita do
+      // ecrã, e a coluna da frame corre de baixo para cima.
+      button.style.left = `${(row / rows) * 100}%`;
+      button.style.top = `${((cols - 1 - column) / cols) * 100}%`;
       button.style.width = `${100 / rows}%`;
       button.style.height = `${100 / cols}%`;
       return;

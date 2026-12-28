@@ -15,7 +15,8 @@ import {
   isCameraLive,
 } from "../core/pipeline.js";
 import { t, translateClass, formatNumber, refreshLocale, speechLang } from "../core/i18n.js";
-import { speak, speechSupported } from "../core/speech.js";
+import { speechSupported } from "../core/speech.js";
+import { anunciaLeitura } from "./sonifier.js";
 import { medir, contar } from "../core/perf.js";
 import { runSegnext, refreshSegnextLabels, cancelSegnext } from "./segnext.js";
 // O MaskFormer foi integrado e MEDIDO: o caminho mais rápido leva 38 s por foto
@@ -840,11 +841,11 @@ function describeSegmentation() {
   const sentence = describeSentence();
   if (!sentence) return false;
 
-  // A fala em curso cede o lugar: a descrição é a resposta ao pedido que
-  // acabou de terminar, e ouvi-la tarde mais uma frase velha é perder o
-  // momento. Um pouco mais devagar que o normal, para que os nomes das
-  // classes se distingam.
-  return speak(sentence, { lang: speechLang(), rate: 0.95 });
+  // A descrição entra na MESMA fila da voz das classes (sonifier): sai inteira
+  // e uma de cada vez — se a leitura automática estiver a falar, espera a
+  // frase dela acabar em vez de a cortar. Um pouco mais devagar que o normal,
+  // para que os nomes das classes se distingam.
+  return anunciaLeitura(sentence, { rate: 0.95 });
 }
 
 function updateLegend(
@@ -1323,9 +1324,11 @@ function transformoMascara() {
     tx = mascaraDx * (rect.width / regiao.sw);
     ty = mascaraDy * (rect.height / regiao.sh);
   } else {
+    // Girado um quarto de volta antihorário: o y da frame é o x do ecrã e o
+    // x da frame é o y do ecrã ao contrário.
     const s = Math.min(rect.width / regiao.sh, rect.height / regiao.sw);
-    tx = -mascaraDy * s;
-    ty = mascaraDx * s;
+    tx = mascaraDy * s;
+    ty = -mascaraDx * s;
   }
 
   const partes = [];

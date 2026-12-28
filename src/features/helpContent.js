@@ -36,19 +36,19 @@ export function traduz(frase) {
 export const ASSUNTOS = [
   {
     id: "remoto",
-    nome: "The remote and More",
+    nome: "The controls and More",
     para:
-      "All controls live on one remote: the arrow pad on the left and a grid of buttons on the right. Functions that do not fit move to More. Voice, Segmentation, Quantization and External AI live in Settings, each with its own switch.",
+      "All controls live in one place: the arrow pad and a grid of buttons. Functions that do not fit move to More. Voice, Segmentation, Quantization and External AI live in Settings, each with its own switch.",
     passos: [
       {
         acao: "Use the arrow pad.",
         detalhe:
-          "The arrows move blocks in Quadrants mode or the probe otherwise; the middle button turns Quadrants on and off. With the camera open, the left arrow starts and stops live processing.",
+          "The arrows move blocks in Quadrants mode and stay off outside it; the middle button turns Quadrants on and off. With the camera open, the left arrow starts and stops live processing.",
       },
       {
         acao: "Open More for the missing functions.",
         detalhe:
-          "More lists only the functions that did not fit, plus the language and theme when they do not fit. Each button there does the same as on the remote; on a wide screen everything fits and More disappears.",
+          "More lists only the functions that did not fit, plus the language and theme when they do not fit. Each button there does the same as its button on the controls; on a wide screen everything fits and More disappears.",
       },
       {
         acao: "Open and close panels.",
@@ -149,9 +149,9 @@ export const ASSUNTOS = [
           "The tone of the point under your finger sounds: level 1, the darkest, plays C, and the scale goes up from there. Drag to slide between levels, release to stop.",
       },
       {
-        acao: "With the picture focused, use the arrow keys.",
+        acao: "With Quadrants on and the picture focused, use the arrow keys.",
         detalhe:
-          "The probe moves in the direction you see on the screen and plays the same notes. Shift plus an arrow moves one pixel at a time.",
+          "The selection moves from block to block, the same as with the arrow buttons.",
       },
       {
         acao: "Press Escape.",
@@ -167,7 +167,7 @@ export const ASSUNTOS = [
       "The automatic reading sweeps the picture for you, line by line or column by column, and plays the tones as it goes. It lets you hear a whole picture without touching the screen.",
     passos: [
       {
-        acao: "Press Reading on the remote, or in More.",
+        acao: "Press Reading on the controls, or in More.",
         detalhe:
           "The automatic reading starts. It reads the selected block, or the whole picture when no block is selected.",
       },
@@ -315,7 +315,7 @@ export const ASSUNTOS = [
       "The training mode replaces the photo with flat geometric shapes, so you can practise hearing tones, blocks and classes without needing a picture. The mask is simulated: the app knows what is under the probe.",
     passos: [
       {
-        acao: "Press Training on the remote, or in More.",
+        acao: "Press Training on the controls, or in More.",
         detalhe:
           "The stage shows a picture made of shapes, and the mask is simulated.",
       },

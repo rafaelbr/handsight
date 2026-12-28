@@ -89,7 +89,7 @@
 
     </main>
 
-    <!-- ===== O controle remoto: todos os controlos num só bloco =====
+    <!-- ===== O controles: todos os controlos num só bloco =====
          Em retrato (rail em baixo) o d-pad em cruz fica à esquerda e a grelha
          de teclas à direita; em paisagem/desktop (rail à direita) o d-pad fica
          em cima e a grelha por baixo, com 2 colunas. O número de linhas/colunas
@@ -99,24 +99,25 @@
         <div class="remote" id="remote">
             <span class="dir-hub" id="dirHub" aria-hidden="true"><b id="dirHubValue">-</b><small>Block</small></span>
             <!-- O d-pad: as quatro setas em +, e o botão de Quadrantes bem no
-                 meio, onde o + tem o centro. As setas andam entre os blocos no
-                 modo quadrantes e movem a sonda fora dele; com a câmara aberta,
-                 a seta esquerda liga e desliga o processamento ao vivo. -->
+                 meio, onde o + tem o centro. As setas só mudam de quadrante:
+                 andam entre os blocos no modo quadrantes e ficam desligadas
+                 fora dele; com a câmera aberta, a seta esquerda liga e desliga
+                 o processamento ao vivo. -->
             <div class="dir-pad" role="group" aria-label="Directional controls">
-                <button type="button" id="dirUp" class="tool-btn dir" aria-label="Move probe up" disabled>
+                <button type="button" id="dirUp" class="tool-btn dir" aria-label="Move selection up" disabled>
                     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 12l6-6 6 6"/></svg>
                 </button>
-                <button type="button" id="dirLeft" class="tool-btn dir" aria-label="Move probe left" data-speech="Live processing" disabled>
+                <button type="button" id="dirLeft" class="tool-btn dir" aria-label="Move selection left" data-speech="Live processing" disabled>
                     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
                 </button>
                 <button type="button" id="quadMode" class="tool-btn quad" aria-pressed="false" aria-label="Quadrants" title="Quadrants" data-speech="Quadrants">
                     <svg class="ic ic-quad" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M9.5 3.5v17M14.5 3.5v17M3.5 9.5h17M3.5 14.5h17"/></svg>
                     <span class="lb">Quadrants</span>
                 </button>
-                <button type="button" id="dirRight" class="tool-btn dir" aria-label="Move probe right" disabled>
+                <button type="button" id="dirRight" class="tool-btn dir" aria-label="Move selection right" disabled>
                     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </button>
-                <button type="button" id="dirDown" class="tool-btn dir" aria-label="Move probe down" disabled>
+                <button type="button" id="dirDown" class="tool-btn dir" aria-label="Move selection down" disabled>
                     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 12l6 6 6-6"/></svg>
                 </button>
             </div>
@@ -256,7 +257,7 @@
     </div>
 </section>
 
-<!-- 00 Mais: as funções que não couberam no controle remoto. O remote.js
+<!-- 00 Mais: as funções que não couberam nos controles. O remote.js
      move para cá os próprios botões (sem duplicar ids nem ouvintes), pela
      ordem de prioridade; com todos os controlos à vista, o botão Mais
      desaparece e esta folha fica sem uso. -->
@@ -268,7 +269,7 @@
         </div>
     </div>
     <div class="sheet-body">
-        <p class="sheet-note">Functions that did not fit on the remote. The X or Escape closes this panel.</p>
+        <p class="sheet-note">Functions that did not fit on the controls. The X or Escape closes this panel.</p>
         <div class="more-list" id="moreList" role="group" aria-label="More controls"></div>
     </div>
 </section>
@@ -406,8 +407,7 @@
     </div>
     <div class="sheet-body">
             <span class="help-pop" id="help-auto"><b>Automatic reading.</b> When on, the probe reads by itself: the selected block if there is one, the whole picture otherwise. In the line sweep it crosses the area line by line, playing the gray level under it; the Vertical step slider sets the distance between scan lines as a percentage of the block height, and the first line is always read at the top. In column mode — the default — a centred vertical strip is split into equally spaced columns, and every column has a probe that descends at the same time as the others: each one plays its own note, comes from its own side, and sounds as loud as the brightness of the point; only the central column says the class it recognizes. The Probes slider sets how many columns the strip has, and it is always an odd number, so one probe sits exactly on the centre; the Strip width slider sets how wide the strip is, in quadrants of the picture — one quadrant is one block of the grid, so with a block selected it fills that whole block, and without a selection it goes from the middle third of the grid to the whole area. It reads the area once; if Auto-advance blocks is on, it then moves to the next block, and if Loop is on the cycle starts again: with a block selected and Auto-advance on, the whole picture is one cycle, so the loop waits for the last block and then starts again from the first. In column mode, Class notes replaces the continuous brightness reading: each probe plays its own note only when the class under it changes, and the Note length slider sets how long that note lasts; it needs the segmentation mask on. Pressing Esc stops it. The panel below shows the estimated reading time. With the live camera open, the reading works in column mode: the probes descend the live frame, and only the strip of the probes is quantized, so the camera keeps its rate; in line mode the reading waits for the picture, because the line sweep needs the whole image.</span>
-            <span class="sr-only" id="autoScan-desc">When on, the probe reads by itself: the selected block if there is one, the whole picture otherwise. In the line sweep it crosses the area line by line, playing the gray level under it; the Vertical step slider sets the distance between scan lines as a percentage of the block height, and the first line is always read at the top. In column mode — the default — a centred vertical strip is split into equally spaced columns, and every column has a probe that descends at the same time as the others: each one plays its own note, comes from its own side, and sounds as loud as the brightness of the point; only the central column says the class it recognizes. The Probes slider sets how many columns the strip has, and it is always an odd number, so one probe sits exactly on the centre; the Strip width slider sets how wide the strip is, in quadrants of the picture — one quadrant is one block of the grid, so with a block selected it fills that whole block, and without a selection it goes from the middle third of the grid to the whole area. It reads the area once; if Auto-advance blocks is on, it then moves to the next block, and if Loop is on the cycle starts again: with a block selected and Auto-advance on, the whole picture is one cycle, so the loop waits for the last block and then starts again from the first. In column mode, Class notes replaces the continuous brightness reading: each probe plays its own note only when the class under it changes, and the Note length slider sets how long that note lasts; it needs the segmentation mask on. Pressing Esc stops it. The panel below shows the estimated reading time. With the live camera open, the reading works in column mode: the probes descend the live frame, and only the strip of the probes is quantized, so the camera keeps its rate; in line mode the reading waits for the picture, because the line sweep needs the whole image.</span>
-        <span class="sr-only" id="scan-live" aria-live="polite"></span>
+            <span class="sr-only" id="autoScan-desc">When on, the probe reads by itself: the selected block if there is one, the whole picture otherwise. In the line sweep it crosses the area line by line, playing the gray level under it; the Vertical step slider sets the distance between scan lines as a percentage of the block height, and the first line is always read at the top. In column mode - the default - a centred vertical strip is split into equally spaced columns, and every column has a probe that descends at the same time as the others: each one plays its own note, comes from its own side, and sounds as loud as the brightness of the point; only the central column says the class it recognizes. The Probes slider sets how many columns the strip has, and it is always an odd number, so one probe sits exactly on the centre; the Strip width slider sets how wide the strip is, in quadrants of the picture - one quadrant is one block of the grid, so with a block selected it fills that whole block, and without a selection it goes from the middle third of the grid to the whole area. It reads the area once; if Auto-advance blocks is on, it then moves to the next block, and if Loop is on the cycle starts again: with a block selected and Auto-advance on, the whole picture is one cycle, so the loop waits for the last block and then starts again from the first. In column mode, Class notes replaces the continuous brightness reading: each probe plays its own note only when the class under it changes, and the Note length slider sets how long that note lasts; it needs the segmentation mask on. Pressing Esc stops it. The panel below shows the estimated reading time. With the live camera open, the reading works in column mode: the probes descend the live frame, and only the strip of the probes is quantized, so the camera keeps its rate; in line mode the reading waits for the picture, because the line sweep needs the whole image.</span>
 
         <div class="switchRow">
             <label class="switch" for="scanColumn">
@@ -827,7 +827,7 @@
 <!-- A descricao do canvas, para o leitor de tela. Vive aqui, fora de
      qualquer folha escondida: o `aria-describedby` do canvas aponta para
      ela, e uma folha com `hidden` nao contaria. -->
-<span class="sr-only" id="filtered-desc">The simulated sensor output: the reference image reduced to the chosen brightness levels and smoothed by the median filter, updated whenever the settings or the image change. With Quantization off, this panel shows the untouched photograph instead. With Colourise on, every level carries the real colour of that part of the photograph; with Colourise off, the panel is gray levels only. Press and hold on the image to hear the brightness level under the pointer as a musical note: level 1, the darkest, plays C (do), then D (re), E (mi) and so on up the scale. Drag to glide between notes; release to stop. With this panel focused, the arrow keys move the probe and play the same notes. With Spatial audio on, the note also moves to the side that matches the position of the probe on this panel. The Automatic reading switch plays the same notes by itself, on the selected block or on the whole picture: in line mode the probe sweeps the area row by row, one kernel high per line with a short pause between lines, at the speed set in the settings; in column mode a centred strip is split into equally spaced columns and all the probes descend together.</span>
+<span class="sr-only" id="filtered-desc">The simulated sensor output: the reference image reduced to the chosen brightness levels and smoothed by the median filter, updated whenever the settings or the image change. With Quantization off, this panel shows the untouched photograph instead. With Colourise on, every level carries the real colour of that part of the photograph; with Colourise off, the panel is gray levels only. Press and hold on the image to hear the brightness level under the pointer as a musical note: level 1, the darkest, plays C (do), then D (re), E (mi) and so on up the scale. Drag to glide between notes; release to stop. With this panel focused, the arrow keys move between blocks while Quadrants is on. With Spatial audio on, the note also moves to the side that matches the position of the probe on this panel. The Automatic reading switch plays the same notes by itself, on the selected block or on the whole picture: in line mode the probe sweeps the area row by row, one kernel high per line with a short pause between lines, at the speed set in the settings; in column mode a centred strip is split into equally spaced columns and all the probes descend together.</span>
 
 <section class="sheet" id="p-train" role="dialog" aria-modal="true" aria-labelledby="p-train-t" hidden>
     <div class="sheet-head">
@@ -960,7 +960,7 @@
                             </div>
                         </li>
                         <!-- Onde esta o manual. O ? do welcome (aqui) e o ?
-                             do controle remoto (na app) abrem a lista de
+                             do controles (na app) abrem a lista de
                              assuntos, e cada assunto tem o resumo e o passo a
                              passo. Fica na MESMA lista das funcoes (sem cartao
                              a parte): e uma linha a mais, como as outras. -->
@@ -1073,6 +1073,9 @@
     </dialog>
 
 <div id="status" class="sr-only" role="status" aria-live="polite"></div>
+<!-- A voz da leitura automática quando a Orientação por voz está desligada:
+     vive fora da folha, para o leitor de tela a ouvir com o painel fechado. -->
+<span class="sr-only" id="scan-live" aria-live="polite"></span>
 
 <script type="module" src="/src/main.js"></script>
 

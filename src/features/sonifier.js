@@ -48,6 +48,7 @@ import {
   formatNumber,
 } from "../core/i18n.js";
 import { getSegmentationAt } from "./deeplab.js";
+import { isQuadrantMode, moveSelection } from "./grid.js";
 
 const MIN_NOTE_MS = 150;
 // Order the values are spoken in when several change in the same probe. The
@@ -137,6 +138,12 @@ let speechActive = false;
 let speechSession = 0;
 let speechRate = 2;
 let forceNextConfidence = false;
+// A fila da leitura automática: os avisos do varrimento ("A ler de novo.", o
+// fim, o arranque) saem pela MESMA voz das classes, uma frase de cada vez, em
+// vez de uma segunda voz por cima delas.
+let filaLeitura = [];
+// A frase que está a ser dita agora (para não a repetir em dobro).
+let falaAtual = "";
 // The class notes: the class under each probe of the column mode, the one
 // that was last heard, and the one that is being confirmed. A class has to
 // be seen twice in a row before it counts: at the edge of a class the
@@ -174,6 +181,8 @@ function voiceChannelEnabled(channel) {
 function stopGuidanceSpeech() {
   speechSession += 1;
   speechActive = false;
+  falaAtual = "";
+  filaLeitura = [];
   Object.assign(pendingAnnouncements, emptyVoiceState());
   stopSpeech();
 }
@@ -184,7 +193,47 @@ function stopGuidanceSpeech() {
 function cutSpeech() {
   speechSession += 1;
   speechActive = false;
+  falaAtual = "";
   stopSpeech();
+}
+
+// Fala UMA frase e chama `flushAnnouncements` quando ela acabar: é o único
+// caminho para a voz da app, para que duas frases nunca falem por cima uma da
+// outra.
+function falarFrase(frase, rate = speechRate) {
+  speechActive = true;
+  falaAtual = frase;
+  const session = speechSession;
+  let completed = false;
+  let watchdog = 0;
+
+  const finish = () => {
+    if (completed) return;
+    completed = true;
+    clearTimeout(watchdog);
+    if (session !== speechSession) return;
+    speechActive = false;
+    falaAtual = "";
+    // No instante seguinte: deixa o motor de fala assentar (speaking=false)
+    // antes da frase seguinte — cancel()+speak() dentro do próprio onend pode
+    // engolir a frase nova em alguns browsers.
+    setTimeout(() => {
+      if (session === speechSession) flushAnnouncements();
+    }, 25);
+  };
+
+  // Rede de segurança: se o motor de fala nunca chamar onend/onerror, uma
+  // frase presa calava a fila inteira para sempre. Ao fim de um tempo bem
+  // maior que a fala normal, a fila segue.
+  watchdog = setTimeout(finish, Math.max(4000, frase.length * 140 * (2 / rate)));
+
+  const started = speak(frase, {
+    lang: speechLang(),
+    rate,
+    onend: finish,
+    onerror: finish,
+  });
+  if (!started) finish();
 }
 
 function flushAnnouncements() {
@@ -210,28 +259,44 @@ function flushAnnouncements() {
   const parts = VOICE_CHANNELS.map((channel) =>
     voiceChannelEnabled(channel) ? pendingAnnouncements[channel] : null,
   ).filter(Boolean);
-  if (parts.length === 0) return;
 
-  Object.assign(pendingAnnouncements, emptyVoiceState());
-  speechActive = true;
-  const session = speechSession;
-  let completed = false;
+  // O valor do ponto (classe, cor) que já estava em espera sai primeiro; os
+  // avisos da leitura automática ("A ler de novo.", "Imagem concluída.", o
+  // arranque) entram na mesma fila e saem inteiros a seguir.
+  if (parts.length) {
+    Object.assign(pendingAnnouncements, emptyVoiceState());
+    falarFrase(`${parts.join(". ")}.`);
+    return;
+  }
+  if (filaLeitura.length) {
+    const item = filaLeitura.shift();
+    falarFrase(item.texto, item.rate);
+    return;
+  }
+}
 
-  const finish = () => {
-    if (completed) return;
-    completed = true;
-    if (session !== speechSession) return;
-    speechActive = false;
-    flushAnnouncements();
-  };
-
-  const started = speak(`${parts.join(". ")}.`, {
-    lang: speechLang(),
-    rate: speechRate,
-    onend: finish,
-    onerror: finish,
-  });
-  if (!started) finish();
+/**
+ * Uma frase pela voz da app, na MESMA fila das classes (os avisos da leitura
+ * automática, a descrição falada da imagem): sai inteira, uma de cada vez,
+ * sem cortar nem ser cortada. Devolve false quando a voz da app não está a
+ * falar (sem Orientação por voz ou sem síntese): aí quem chama usa a região
+ * viva do leitor de tela.
+ *
+ * `rate` é opcional: a descrição da imagem sai um pouco mais devagar que as
+ * classes, como sempre saiu.
+ */
+export function anunciaLeitura(frase, { rate } = {}) {
+  if (!frase) return false;
+  if (!voiceGuidance?.checked || !speechSupported()) return false;
+  // Dois pedidos iguais seguidos (retargets no mesmo instante) são um só.
+  const ultimo = filaLeitura[filaLeitura.length - 1];
+  if ((speechActive && falaAtual === frase) || (ultimo && ultimo.texto === frase)) {
+    return true;
+  }
+  const taxa = Number(rate) > 0 ? Number(rate) : speechRate;
+  filaLeitura.push({ texto: frase, rate: taxa });
+  if (!speechActive) flushAnnouncements();
+  return true;
 }
 
 // Collect every value that changed in the same probe before speaking, so the
@@ -267,8 +332,13 @@ function queueAnnouncement(channel, text) {
   pendingAnnouncements[channel] = text;
 
   // If the sentence still playing is already about to be replaced, cut it:
-  // hearing the new class at once beats finishing the old sentence.
-  if (speechActive && PRIORITY_CHANNELS.includes(channel)) cutSpeech();
+  // hearing the new class at once beats finishing the old sentence. Na leitura
+  // automática a prioridade não corta: uma classe a meio de uma frase (ou de
+  // um aviso da leitura) é ouvida truncada — a frase acaba e a mais nova sai
+  // logo a seguir, inteira.
+  if (speechActive && PRIORITY_CHANNELS.includes(channel) && !isAutoReading()) {
+    cutSpeech();
+  }
   scheduleFlush();
 }
 
@@ -1059,6 +1129,14 @@ export function anunciaControlo(frase, { mesmoDesligado = false } = {}) {
   if (!frase) return false;
   if (!voiceGuidance?.checked && !mesmoDesligado) return false;
 
+  // Com a leitura automática ligada, a voz é das classes: a frase do controlo
+  // entra na fila da mesma voz, em vez de cortar a classe que está a ser dita.
+  // (A despedida do interruptor mestre, mesmoDesligado, continua a cortar.)
+  if (!mesmoDesligado && isAutoReading()) {
+    return anunciaLeitura(frase);
+  }
+
+
   // A frase da imagem em curso cede o lugar.
   cutSpeech();
 
@@ -1361,22 +1439,16 @@ export function initSonifier() {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
 
     event.preventDefault();
-
+    // As setas só mudam de quadrante: fora do modo quadrantes não movem a
+    // sonda nem varrem o palco.
+    if (!isQuadrantMode()) return;
     const delta = {
       ArrowLeft: [-1, 0],
       ArrowRight: [1, 0],
       ArrowUp: [0, -1],
       ArrowDown: [0, 1],
     }[event.key];
-
-    if (moveProbe(delta[0], delta[1], event.shiftKey)) keyHeld = true;
-  });
-
-  fCanvas.addEventListener("keyup", (event) => {
-    if (!ARROWS.includes(event.key)) return;
-    event.preventDefault();
-    keyHeld = false;
-    if (!pointerDown) releaseNote();
+    moveSelection(delta[0], delta[1]);
   });
 
   fCanvas.addEventListener("blur", () => {
