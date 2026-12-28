@@ -11,7 +11,8 @@
 // Em paisagem/desktop (o rail é a coluna da direita): d-pad em cima e a
 // grelha por baixo, na vertical, com 2 colunas de 68 px (140 px, igual ao
 // d-pad) e tantas linhas quantas couberem na altura do rail. O número de
-// linhas é limitado a 4.
+// linhas é limitado a 4. O ar acima do d-pad, entre o d-pad e o menu e abaixo
+// do menu é sempre o mesmo: (altura - blocos) / 3, nunca menos de 7 px.
 //
 // A fila por prioridade é a mesma nas duas orientações:
 //   Leitura, Treino, Idioma, Tema.
@@ -32,6 +33,10 @@ const BTN_H = 54;
 const MAX_COLS = 4; // 4 x 2 = 8: todos os controlos cabem
 const MAX_ROWS = 4; // 2 x 4 = 8: todos os controlos cabem
 const TOTAL_CONTROLS = 8; // fila (4) + Imagem, Câmera, Ajustes, Ajuda
+// Em paisagem o mesmo ar separa o d-pad do topo, do menu e do fundo do rail.
+// Em ecrãs muito baixos (onde nem 2 linhas cabem) fica este mínimo e o rail
+// rola.
+const MIN_RAIL_GAP = 7;
 
 const SELECTORS = {
   image: "#pickImage",
@@ -63,17 +68,14 @@ function isLandscape() {
   return window.matchMedia("(min-aspect-ratio: 1/1)").matches;
 }
 
-// O espaço entre o d-pad e o menu vive no CSS (.rail .remote, gap) e é o
-// mesmo --rail-pad do padding do rail: 12 px em retrato, 16 px em paisagem
-// (7 px em paisagem baixa). Ler o valor real em vez de o repetir aqui mantém
-// as contas das colunas/linhas sempre certas.
-function remoteGap(axis) {
+// Em retrato o espaço entre o d-pad e o menu vive no CSS (.rail .remote,
+// gap: var(--rail-pad)), o mesmo do padding lateral do rail (12 px). Ler o
+// valor real em vez de o repetir aqui mantém as contas das colunas certas.
+function remoteColumnGap() {
   const remote = rail?.querySelector(".remote");
   const styles = remote ? getComputedStyle(remote) : null;
-  const raw = styles ? (axis === "column" ? styles.columnGap : styles.rowGap) : "";
-  const value = parseFloat(raw);
-  if (Number.isFinite(value)) return value;
-  return axis === "column" ? 12 : 16;
+  const value = styles ? parseFloat(styles.columnGap) : NaN;
+  return Number.isFinite(value) ? value : 12;
 }
 
 function computePortraitColumns() {
@@ -85,19 +87,33 @@ function computePortraitColumns() {
   const padL = parseFloat(styles.paddingLeft) || 0;
   const padR = parseFloat(styles.paddingRight) || 0;
   const inner = rail.clientWidth - padL - padR;
-  const available = Math.max(0, inner - DPAD - remoteGap("column"));
+  const available = Math.max(0, inner - DPAD - remoteColumnGap());
   const cols = Math.floor((available + GAP) / (BTN_PORTRAIT_W + GAP));
   return Math.max(2, Math.min(MAX_COLS, cols || 2));
 }
 
+// Altura dos dois blocos (d-pad + linhas do menu) em paisagem: cada linha tem
+// BTN_H e entre linhas há GAP (o mesmo gap de 4 px da grelha).
+function landscapeBlocksHeight(rows) {
+  return DPAD + rows * BTN_H + (rows - 1) * GAP;
+}
+
 function computeLandscapeRows() {
-  const styles = getComputedStyle(rail);
-  const padT = parseFloat(styles.paddingTop) || 0;
-  const padB = parseFloat(styles.paddingBottom) || 0;
-  const inner = rail.clientHeight - padT - padB;
-  const available = Math.max(0, inner - DPAD - remoteGap("row"));
-  const rows = Math.floor((available + GAP) / (BTN_H + GAP));
-  return Math.max(2, Math.min(MAX_ROWS, rows || 2));
+  // O padding vertical do rail é 0 em paisagem: a altura toda é útil.
+  const inner = Math.max(0, rail.clientHeight);
+  // A maior grelha (até 4 linhas) que cabe com três intervalos iguais de pelo
+  // menos MIN_RAIL_GAP: acima do d-pad, entre o d-pad e o menu e abaixo do
+  // menu.
+  let rows = MAX_ROWS;
+  while (rows > 2 && landscapeBlocksHeight(rows) + 3 * MIN_RAIL_GAP > inner) {
+    rows -= 1;
+  }
+  // O mesmo ar nos três intervalos. Com este gap, as margens automáticas do
+  // .remote ficam exatamente com o mesmo valor em cima e em baixo; quando os
+  // blocos não cabem (ecrã muito baixo), fica o mínimo e o rail rola do topo.
+  const gap = Math.max(MIN_RAIL_GAP, (inner - landscapeBlocksHeight(rows)) / 3);
+  rail.style.setProperty("--rail-gap", `${gap}px`);
+  return rows;
 }
 
 function computePortraitLayout() {

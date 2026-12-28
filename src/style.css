@@ -6546,24 +6546,36 @@ body {
         width: calc(140px + 2 * var(--rail-pad));
         max-width: none;
         margin: 0;
-        padding: var(--rail-pad);
+        /* Na vertical não há padding: o ar acima do d-pad, entre o d-pad e o
+           menu e abaixo do menu é o mesmo --rail-gap, medido pelo remote.js
+           como (altura do rail - altura dos blocos) / 3. Nas laterais fica
+           --rail-pad (16 px), que é também a largura da coluna. */
+        padding: 0 var(--rail-pad);
         overflow-x: hidden;
         overflow-y: auto;
         overscroll-behavior: contain;
+        /* A barra de rolagem (só em janelas muito baixas) não pode roubar
+           largura aos blocos de 140 px: fica por baixo deles. */
+        scrollbar-width: none;
+    }
+
+    .app > .rail::-webkit-scrollbar {
+        display: none;
     }
 
     .rail .remote {
         flex-direction: column;
         align-items: center;
         justify-content: flex-start;
-        /* O mesmo ar do padding do rail: d-pad↔menu = d-pad↔borda =
-           menu↔borda. O remote.js lê este gap para calcular as linhas que
-           cabem na altura do rail. */
-        gap: var(--rail-pad);
+        /* O mesmo ar nos três intervalos: acima das setas, entre as setas e
+           o menu, e abaixo do menu (--rail-gap, escrito pelo remote.js). */
+        gap: var(--rail-gap, var(--rail-pad));
         width: 100%;
-        /* Equal free space above and below: centred when it fits, and the
-           auto margins collapse to 0 so a short window still scrolls from
-           the top instead of clipping the d-pad out of reach. */
+        /* As margens automáticas repartem em partes iguais o que sobra no
+           rail: com o gap certo (g = (altura - blocos) / 3), o .remote mede
+           blocos + g e ficam g acima e g abaixo, iguais ao gap do meio. Quando
+           não cabe, as margens colapsam a 0 e o rail rola desde o topo, sem
+           cortar o d-pad. */
         margin-block: auto;
         flex: 0 0 auto;
     }
@@ -6573,15 +6585,6 @@ body {
         grid-template-columns: repeat(2, var(--btn-w, 68px));
         grid-template-rows: repeat(var(--grid-rows, 2), var(--btn-h, 54px));
         justify-content: center;
-    }
-}
-
-/* Em paisagem baixa (telemóvel deitado, 390 px de altura) o ar uniforme
-   desce para 7 px (3 x 7 + 140 + 228 = 389) para as 4 linhas continuarem a
-   caber com a mesma margem em todo o lado. */
-@media (min-aspect-ratio: 1/1) and (max-height: 400px) {
-    .app > .rail {
-        --rail-pad: 7px;
     }
 }
 
