@@ -38,9 +38,9 @@ export const frame = {
   scale: 1,
 };
 
-// The display can turn the picture a quarter turn, so a photo lying down
-// fills a stage standing up. The frame keeps its own pixels: only the way
-// the picture is shown changes.
+// The display can turn the picture a quarter turn, so a photo standing up
+// fills a wide stage and a photo lying down fills a tall one. The frame keeps
+// its own pixels: only the way the picture is shown changes.
 export const display = {
   // 0: the picture as it is. 1: a quarter turn clockwise.
   turn: 0,
@@ -49,14 +49,14 @@ export const display = {
 // The picture is turned a quarter turn when it fills the stage better that
 // way: a photo lying down on a standing stage — a phone held upright, a
 // tablet in portrait — leaves half the stage empty, and turned it takes that
-// space.
+// space; the same goes for a standing photo on a wide screen, where leaving
+// it upright would crop most of its height in fill mode.
 //
-// The rule is geometric, so it follows the shape of the stage. When the site
-// turns on a wide screen (the header goes to the left, the menu to the
-// right), the stage is wide and the photo stays as it is.
+// The decision is geometric and only looks at the full frame against the
+// stage, BEFORE the fill crop: the orientation that makes the picture bigger
+// is chosen first, and only then is the excess cropped at the edges.
 export function shouldTurn(boxWidth, boxHeight) {
   if (!boxWidth || !boxHeight) return 0;
-  if (frame.width <= frame.height) return 0;
 
   // The turn is worth it only when the picture standing up takes more of the
   // stage than the picture lying down.

@@ -922,9 +922,10 @@ function updateGeometry(box) {
 }
 
 // Sizes the canvas to the space it has, places the picture inside it and
-// repaints. The picture is never turned to fit: it keeps its proportions, and
+// repaints. The picture is never distorted: it keeps its proportions, and
 // what turns is the way it is shown, so a photo lying down can fill a stage
-// standing up.
+// standing up and a standing photo can fill a wide stage. The orientation is
+// decided first; only afterwards the fill mode crops whatever sticks out.
 export function layoutCanvases() {
   // A GPU ESTA EM BAIXO: nao se mexe no canvas.
   //
