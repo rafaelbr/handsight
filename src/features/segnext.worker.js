@@ -412,7 +412,7 @@ function cabecalhosSemCodificacao(resposta) {
   return cabecalhos;
 }
 
-async function garantirFicheiroNaCache(href, run) {
+async function garantirFicheiroNaCache(href, run, silencioso = false) {
   if (typeof caches === "undefined") return;
   let cache;
   try {
@@ -452,7 +452,7 @@ async function garantirFicheiroNaCache(href, run) {
     let carregados = 0;
     let ultimoAviso = 0;
     const avisar = (forcado) => {
-      if (!grande) return;
+      if (silencioso || !grande) return;
       const agora = Date.now();
       if (!forcado && agora - ultimoAviso < 200) return;
       ultimoAviso = agora;
@@ -513,7 +513,7 @@ async function garantirFicheiroNaCache(href, run) {
 // Os tres ficheiros de um bundle (o peso e os dois JSON). Ficam todos na
 // cache ANTES de o relogio da GPU comecar: assim o tempo de um download
 // grande nunca e confundido com uma GPU que nao responde.
-async function garantirPesosNaCache(url, dtype, run) {
+async function garantirPesosNaCache(url, dtype, run, silencioso = false) {
   const ficheiros = [
     "config.json",
     "preprocessor_config.json",
@@ -521,7 +521,7 @@ async function garantirPesosNaCache(url, dtype, run) {
   ];
   for (const nome of ficheiros) {
     const href = new URL(`${url}/${nome}`, self.location.href).href;
-    await garantirFicheiroNaCache(href, run);
+    await garantirFicheiroNaCache(href, run, silencioso);
   }
 }
 
@@ -578,24 +578,28 @@ async function carregaModelo(url, run, forcarCpu, temQ8, urlLeve) {
 
   const caps = await capacidadesDoDispositivo(forcarCpu);
   const adapter = forcarCpu || gpuMorta ? null : caps.adaptador;
-  const device = adapter ? "webgpu" : "wasm";
-  let dtype = await escolheDtype(device, temQ8, url);
+
+  // CPU PRIMEIRO: a sessão WASM monta-se depressa e a segmentação começa a
+  // funcionar já. A GPU é tentada por baixo, depois de a primeira resposta
+  // sair (ver tentaGpuEmFundo): quando o modelo WebGPU fica pronto, as rodadas
+  // seguintes passam a usá-lo. Num aparelho com GPU, o primeiro modelo na CPU
+  // é o leve — é o que carrega mais depressa e o que cabe num telefone; a
+  // GPU, quando ficar pronta, traz o backbone pedido.
+  const urlCpu = adapter && urlLeve ? urlLeve : url;
+  let dtype = await escolheDtype("wasm", temQ8, urlCpu);
   const options = { dtype, session_options: { ...OPCOES_SESSAO } };
-  let deviceUsado = device;
-  let registoUrl = url;
+  const registoUrl = urlCpu;
 
-  const rotulo = url.split("/").filter(Boolean).pop() || url;
+  const rotulo = urlCpu.split("/").filter(Boolean).pop() || urlCpu;
 
-  // Os pesos (o ONNX grande e os dois JSON) para a cache ANTES do relogio da
-  // GPU: assim o tempo de um download lento nunca e confundido com uma GPU
-  // que nao respondeu. A carga da sessao, sim, continua contra o relogio.
+  // Os pesos (o ONNX e os dois JSON) para a cache ANTES de montar a sessão.
   try {
-    await garantirPesosNaCache(url, dtype, run);
+    await garantirPesosNaCache(urlCpu, dtype, run);
   } catch (error) {
     if (dtype !== "q8") throw error;
     dtype = "fp32";
     options.dtype = dtype;
-    await garantirPesosNaCache(url, dtype, run);
+    await garantirPesosNaCache(urlCpu, dtype, run);
   }
 
   post("status", {
@@ -619,62 +623,25 @@ async function carregaModelo(url, run, forcarCpu, temQ8, urlLeve) {
 
   let carregado;
   try {
-    if (adapter) {
-      // A sessao WebGPU e criada com um relogio: no telefone o driver morre
-      // aqui, e a promessa pode ficar pendurada em vez de rejeitar.
-      const modeloP = AutoModelForSemanticSegmentation.from_pretrained(url, {
+    post("status", {
+      stage: "loading",
+      detail: adapter
+        ? "Carregando na CPU (a GPU é tentada a seguir)…"
+        : "Sem GPU disponível, usando a CPU…",
+    }, run);
+    carregado = await Promise.all([
+      AutoModelForSemanticSegmentation.from_pretrained(urlCpu, {
         ...options,
-        device,
-      });
-      carregado = await Promise.all([
-        comRelogio(
-          modeloP,
-          TEMPO_LIMITE_GPU_CARGA_MS,
-          "a GPU nao respondeu a tempo",
-        ),
-        AutoProcessor.from_pretrained(url),
-      ]);
-      deviceUsado = "webgpu";
-    } else {
-      post("status", { stage: "loading", detail: "Sem GPU disponÃ­vel, usando a CPUâ€¦" }, run);
-      carregado = await Promise.all([
-        AutoModelForSemanticSegmentation.from_pretrained(url, { ...options, device: "wasm" }),
-        AutoProcessor.from_pretrained(url),
-      ]);
-      deviceUsado = "wasm";
-    }
+        device: "wasm",
+      }),
+      AutoProcessor.from_pretrained(urlCpu),
+    ]);
   } catch (error) {
     if (dtype === "q8") {
       // O bundle nao traz a versao quantizada (ou ela nao carrega): volta ao
       // fp32, que esta sempre la. O erro original fica de fora - o que
       // interessa e que a app continue a funcionar.
-      post("status", { stage: "loading", detail: "Sem pesos quantizados, usando precisÃ£o completaâ€¦" }, run);
-      carregado = await Promise.all([
-        AutoModelForSemanticSegmentation.from_pretrained(url, {
-          dtype: "fp32",
-          device,
-          session_options: { ...OPCOES_SESSAO },
-        }),
-        AutoProcessor.from_pretrained(url),
-      ]);
-      dtype = "fp32";
-    } else if (!adapter || (!gpuMorreu(error) && !gpuMorta)) {
-      throw error;
-    } else {
-      // A GPU morreu ao criar a sessao - foi o que aconteceu no telefone: o
-      // driver Vulkan da Adreno crasha dentro de `vkCreateComputePipelines`.
-      // O crash reinicia o processo grafico do Chrome, e e esse reinicio que
-      // faz a fotografia do palco desaparecer. A memoria fica aqui, para a
-      // carga seguinte nao a tentar outra vez, e a app e avisada.
-      gpuMorta = true;
-      post("gpu-morreu", { mensagem: "A GPU nÃ£o aceitou o modelo" }, run);
-      post("status", { stage: "loading", detail: "A GPU nÃ£o aceitou o modelo, usando a CPUâ€¦" }, run);
-      const urlCpu = urlLeve || url;
-      registoUrl = urlCpu;
-      if (urlCpu !== url) {
-        await garantirPesosNaCache(urlCpu, "fp32", run);
-        post("status", { stage: "loading", detail: "Usando o modelo leve na CPU..." }, run);
-      }
+      post("status", { stage: "loading", detail: "Sem pesos quantizados, usando precisão completa…" }, run);
       carregado = await Promise.all([
         AutoModelForSemanticSegmentation.from_pretrained(urlCpu, {
           dtype: "fp32",
@@ -683,7 +650,9 @@ async function carregaModelo(url, run, forcarCpu, temQ8, urlLeve) {
         }),
         AutoProcessor.from_pretrained(urlCpu),
       ]);
-      deviceUsado = "wasm";
+      dtype = "fp32";
+    } else {
+      throw error;
     }
   }
 
@@ -691,16 +660,103 @@ async function carregaModelo(url, run, forcarCpu, temQ8, urlLeve) {
     url: registoUrl,
     model: carregado[0],
     processor: carregado[1],
-    // A precisao com que o modelo foi carregado (fp32 ou q8): a carga de
-    // emergencia na CPU usa a mesma, para nao trocar de pesos a meio de uma
-    // ronda.
+    // A precisao com que o modelo foi carregado (fp32 ou q8).
     dtype: dtype === "q8" ? "q8" : "fp32",
-    device: deviceUsado,
+    device: "wasm",
     fp16: suporteFp16,
     gpu: descricaoGpu,
   };
-  MODELOS.set(registo.url, registo);
+  MODELOS.set(registoUrl, registo);
+  // O modelo leve da CPU também responde pelo backbone pedido: a próxima
+  // rodada não volta a carregar nada enquanto a GPU não fica pronta.
+  if (registoUrl !== url) MODELOS.set(url, registo);
   return registo;
+}
+
+// ---- A GPU é tentada depois da CPU ----
+//
+// A primeira análise corre na CPU: a segmentação funciona depressa, sem
+// esperar pela sessão WebGPU (que demora a montar e a compilar os shaders).
+// Depois de a resposta da CPU sair, a GPU é tentada por baixo, sem segurar
+// nenhuma rodada: quando o modelo WebGPU fica pronto, as rodadas seguintes
+// passam a usá-lo. Se não houver adaptador ou a GPU não aceitar o modelo, a
+// CPU que já está carregada continua a servir.
+const gpuEmFundo = new Set();
+
+function agendarGpuEmFundo(url) {
+  if (!url || gpuMorta || gpuEmFundo.has(url)) return;
+  gpuEmFundo.add(url);
+  // Deixa a resposta da CPU sair primeiro.
+  setTimeout(() => {
+    tentaGpuEmFundo(url).catch(() => {});
+  }, 60);
+}
+
+async function tentaGpuEmFundo(url) {
+  if (gpuMorta) return;
+  try {
+    const caps = await capacidadesDoDispositivo(false);
+    const adapter = caps.adaptador;
+    if (!adapter || gpuMorta) return;
+    suporteFp16 = Boolean(adapter.features?.has?.("shader-fp16"));
+    if (!descricaoGpu && adapter.info) {
+      const i = adapter.info;
+      descricaoGpu = [i.vendor, i.architecture, i.description]
+        .filter(Boolean)
+        .join(" ")
+        .slice(0, 60);
+    }
+    // A GPU usa sempre fp32: garante os pesos fp32 na cache sem avisos de
+    // progresso (a leitura já está a funcionar na CPU).
+    await garantirPesosNaCache(url, "fp32", runAtual, true).catch(() => {});
+    const modeloP = AutoModelForSemanticSegmentation.from_pretrained(url, {
+      dtype: "fp32",
+      device: "webgpu",
+      session_options: { ...OPCOES_SESSAO },
+    });
+    const carregado = await Promise.all([
+      comRelogio(
+        modeloP,
+        TEMPO_LIMITE_GPU_CARGA_MS,
+        "a GPU nao respondeu a tempo",
+      ),
+      AutoProcessor.from_pretrained(url),
+    ]);
+    if (gpuMorta) return;
+    const actual = MODELOS.get(url);
+    if (actual && actual.device === "webgpu") return;
+    const gpuRegisto = {
+      url,
+      model: carregado[0],
+      processor: carregado[1],
+      dtype: "fp32",
+      device: "webgpu",
+      fp16: suporteFp16,
+      gpu: descricaoGpu,
+    };
+    // A primeira inferência na GPU compila os shaders e pode levar alguns
+    // segundos: faz-se já, em segundo plano, para a primeira análise que usar
+    // a GPU ser rápida. Até lá, as rodadas continuam na CPU.
+    try {
+      const dummy = new Uint8ClampedArray(64 * 64 * 4).fill(128);
+      const ent = await gpuRegisto.processor(new RawImage(dummy, 64, 64, 4));
+      await comRelogio(
+        gpuRegisto.model(ent),
+        TEMPO_LIMITE_GPU_CARGA_MS,
+        "a GPU nao respondeu a tempo",
+      );
+    } catch (error) {
+      if (gpuMorreu(error)) gpuMorta = true;
+      return;
+    }
+    if (gpuMorta) return;
+    MODELOS.set(url, gpuRegisto);
+  } catch (error) {
+    // A GPU não aceitou o modelo (ou não respondeu): fica a CPU, que já está
+    // a servir. Se foi o driver que morreu, o sensor da página avisa e manda
+    // a mensagem gpu-morreu ao worker.
+    if (gpuMorreu(error)) gpuMorta = true;
+  }
 }
 
 function gpuMorreu(error) {
@@ -944,6 +1000,12 @@ async function segmenta(pedido) {
       classes: classNames.length,
       tempos,
     }, run);
+
+    // A CPU respondeu: agora sim, tenta a GPU por baixo (uma vez por
+    // backbone). Quando ela ficar pronta, a próxima rodada já corre nela.
+    if (registo.device === "wasm" && !forcarCpu && !gpuMorta) {
+      agendarGpuEmFundo(url);
+    }
   } catch (error) {
     post("error", { message: textoDoErro(error) }, run);
   }

@@ -142,8 +142,11 @@ let forceNextConfidence = false;
 // fim, o arranque) saem pela MESMA voz das classes, uma frase de cada vez, em
 // vez de uma segunda voz por cima delas.
 let filaLeitura = [];
-// A frase que está a ser dita agora (para não a repetir em dobro).
+// A frase que está a ser dita agora (para não a repetir em dobro) e os
+// pedidos para correr quando a voz ficar calada (a leitura automática espera
+// pelo aviso de arranque ou pelo "A ler de novo." antes de começar a descer).
 let falaAtual = "";
+let callbacksOciosos = [];
 // The class notes: the class under each probe of the column mode, the one
 // that was last heard, and the one that is being confirmed. A class has to
 // be seen twice in a row before it counts: at the edge of a class the
@@ -185,6 +188,9 @@ function stopGuidanceSpeech() {
   filaLeitura = [];
   Object.assign(pendingAnnouncements, emptyVoiceState());
   stopSpeech();
+  // Quem esperava pela voz não fica preso (se a leitura parou, o token do
+  // arranque já foi trocado e o callback não faz nada).
+  rodarOciosos();
 }
 
 // Cuts the sentence in progress and lets the newest values be spoken at once.
@@ -273,6 +279,22 @@ function flushAnnouncements() {
     falarFrase(item.texto, item.rate);
     return;
   }
+  // A voz ficou calada: quem esperava por isso pode avançar agora.
+  rodarOciosos();
+}
+
+// Corre quem esperava pela voz ficar calada (o arranque do varrimento).
+function rodarOciosos() {
+  if (!callbacksOciosos.length) return;
+  const pendentes = callbacksOciosos;
+  callbacksOciosos = [];
+  for (const fn of pendentes) {
+    try {
+      fn();
+    } catch {
+      // um callback que falhe não pode calar os seguintes
+    }
+  }
 }
 
 /**
@@ -297,6 +319,26 @@ export function anunciaLeitura(frase, { rate } = {}) {
   filaLeitura.push({ texto: frase, rate: taxa });
   if (!speechActive) flushAnnouncements();
   return true;
+}
+
+/**
+ * Chama `fn` assim que a voz da app ficar calada (agora, se já estiver): a
+ * leitura automática usa-o para só começar a descer depois de o aviso de
+ * arranque ou o "A ler de novo." ter acabado. O watchdog de `falarFrase`
+ * garante que um motor de fala preso não deixa este callback à espera para
+ * sempre.
+ */
+export function quandoFalaAcabar(fn) {
+  if (typeof fn !== "function") return;
+  const calada =
+    !speechActive &&
+    filaLeitura.length === 0 &&
+    !Object.values(pendingAnnouncements).some(Boolean);
+  if (calada) {
+    fn();
+    return;
+  }
+  callbacksOciosos.push(fn);
 }
 
 // Collect every value that changed in the same probe before speaking, so the

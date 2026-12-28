@@ -268,7 +268,11 @@ export function initOfflineModelos() {
     aGuardar = false;
     await atualiza();
     if (estado.prontos.length === BACKBONES_OFFLINE.length) {
-      showStatus(t("seg.offline.ready"), 2600);
+      // Não passa por cima de um aviso que esteja na linha de estado (uma
+      // foto acabada de tirar, um erro da câmara): o "modelos guardados" é
+      // informação de fundo.
+      const linha = document.getElementById("status");
+      if (!linha || !linha.textContent) showStatus(t("seg.offline.ready"), 2600);
     }
   }
 

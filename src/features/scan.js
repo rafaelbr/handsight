@@ -42,6 +42,7 @@ import {
   clearNoteUI,
   levelFromFrame,
   anunciaLeitura,
+  quandoFalaAcabar,
 } from "./sonifier.js";
 import {
   hasSelection,
@@ -91,6 +92,10 @@ let quadrantVal;
 let autoOn = false;
 let scanTimer = null;
 let scanPaused = false;
+// Identifica o arranque pedido e a rede de segurança que o faz começar mesmo
+// que a voz nunca dê por acabada.
+let scanStartToken = 0;
+let startFallbackTimer = 0;
 let scanRow = 0;
 let scanRows = 1;
 let scanY = 0;
@@ -674,6 +679,11 @@ function columnTick() {
 }
 
 function finishScan() {
+  scanStartToken += 1;
+  if (startFallbackTimer) {
+    clearTimeout(startFallbackTimer);
+    startFallbackTimer = 0;
+  }
   if (scanTimer) {
     clearTimeout(scanTimer);
     scanTimer = null;
@@ -823,6 +833,7 @@ function startScan() {
   scanRow = 0;
   scanColumnPlan = [];
   scanPaused = false;
+  const token = ++scanStartToken;
 
   if (!hasImage()) {
     stopScan();
@@ -844,13 +855,32 @@ function startScan() {
   lastAnnouncedBlock = !isLiveFxOn() && hasSelection() ? selectedBlockText() : "";
   if (!silent) announce(t("scan.live.on"));
 
-  // O varrimento não espera pela voz: se a fala atrasar ou falhar, a leitura
-  // continua (e o loop volta sempre).
-  if (columnMode()) beginColumn();
-  else beginLine();
+  // Espera que a voz acabe (o aviso de arranque, ou o "A ler de novo." da
+  // volta) antes de o varrimento descer: a leitura começa limpa, do topo, sem
+  // falar por cima. Com a voz da app desligada, ou se o motor de fala falhar,
+  // a fila está vazia e o varrimento começa já. A rede de segurança garante
+  // que um callback perdido nunca impede o loop de voltar ao topo.
+  const arrancar = () => {
+    if (token !== scanStartToken) return;
+    if (startFallbackTimer) {
+      clearTimeout(startFallbackTimer);
+      startFallbackTimer = 0;
+    }
+    if (!autoOn || scanPaused || !hasImage() || scanTimer) return;
+    if (columnMode()) beginColumn();
+    else beginLine();
+  };
+  clearTimeout(startFallbackTimer);
+  startFallbackTimer = setTimeout(arrancar, 8000);
+  quandoFalaAcabar(arrancar);
 }
 
 function stopScan() {
+  scanStartToken += 1;
+  if (startFallbackTimer) {
+    clearTimeout(startFallbackTimer);
+    startFallbackTimer = 0;
+  }
   if (scanTimer) {
     clearTimeout(scanTimer);
     scanTimer = null;
@@ -878,6 +908,11 @@ function stopScan() {
 }
 
 function suspendScan() {
+  scanStartToken += 1;
+  if (startFallbackTimer) {
+    clearTimeout(startFallbackTimer);
+    startFallbackTimer = 0;
+  }
   if (scanTimer) {
     clearTimeout(scanTimer);
     scanTimer = null;
