@@ -41,6 +41,7 @@ import {
   AutoProcessor,
   RawImage,
 } from "@huggingface/transformers";
+import { PALETA } from "./segnextPalette.js";
 
 // O WASM, configurado de verdade em vez de deixado ao acaso.
 //
@@ -948,36 +949,10 @@ async function segmenta(pedido) {
   }
 }
 
-// One colour per class: the classes are the 150 of ADE20K, so a palette of 24
-// repeats across a busy photograph. Two classes sharing a colour would only
-// confuse the legend, and the swatch is there to help find the row.
-const PALETA = [
-  [230, 112, 79],
-  [233, 176, 74],
-  [142, 186, 92],
-  [78, 158, 133],
-  [88, 140, 200],
-  [126, 118, 190],
-  [191, 108, 158],
-  [206, 148, 112],
-  [130, 172, 152],
-  [168, 152, 108],
-  [148, 122, 178],
-  [108, 158, 178],
-  [212, 128, 92],
-  [196, 158, 88],
-  [116, 158, 84],
-  [86, 132, 120],
-  [104, 132, 176],
-  [140, 128, 168],
-  [166, 112, 138],
-  [178, 138, 112],
-  [120, 146, 138],
-  [150, 140, 110],
-  [132, 116, 156],
-  [116, 140, 156],
-];
-
+// One colour per class, 150 distinct ones (segnextPalette.js): the legend,
+// the filters and the description are keyed by colour, so two classes sharing
+// a colour were merged into one row and the second one vanished from the
+// legend and the sentence.
 function colorKey(r, g, b) {
   return (r << 16) | (g << 8) | b;
 }
