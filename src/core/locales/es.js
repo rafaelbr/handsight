@@ -735,6 +735,9 @@ export default {
       "Cámara en vivo activada. El procesamiento corre en cada fotograma; ciérrala para quedarte con la imagen.",
     "camera.opening": "Abriendo la cámara…",
     "camera.captured": "Foto hecha. Procesándola de nuevo, desde el principio.",
+    "camera.blurryRetry": "Imagen borrosa. Tomando otra foto.",
+    "camera.capturedBlurry":
+      "Foto hecha, pero puede estar borrosa. Usé la más nítida de las 5.",
     "camera.closed": "Cámara cerrada. No se guardó ninguna imagen.",
     "camera.error": "No se pudo activar la cámara.",
     "camera.notice.none":

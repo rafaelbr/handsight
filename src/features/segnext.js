@@ -229,6 +229,12 @@ let mortesSeguidas = 0;
 // an answer that never comes.
 let queued = null;
 let onDoneNaFila = null;
+// A imagem que viaja com o pedido: a da rodada em curso e a do pedido que
+// ficou na fila. O ao vivo manda o quadro que escolheu (o mais nítido de até
+// 5), e a máscara tem de descrever esse quadro - não o que estiver na frame
+// quando o motor finalmente arrancar.
+let imagemAtual = null;
+let imagemNaFila = null;
 // O callback da rodada EM CURSO. Quando o worker morre, a rodada morre com ele:
 // sem guardar o callback aqui, quem pediu essa mascara ficava a esperar uma
 // resposta que nunca chegava (o motor combinado encosta e nao solta mais).
@@ -259,7 +265,9 @@ export function cancelSegnext() {
   runId += 1;
   queued = false;
   onDoneNaFila = null;
+  imagemNaFila = null;
   respostaAtual = null;
+  imagemAtual = null;
   busy = false;
   setBusy(false);
 }
@@ -292,11 +300,16 @@ function ensureWorker() {
     // A rodada que estava a correr ficou sem resposta. Se a fila tiver alguem,
     // e por ele que se comeca; senao repete-se o pedido atual uma vez. Duas
     // mortes seguidas param a recuperacao, para nao haver ciclo.
-    const naFila = queued ? onDoneNaFila : null;
+    const tinhaFila = queued;
+    const naFila = tinhaFila ? onDoneNaFila : null;
+    const imagemDaFila = tinhaFila ? imagemNaFila : null;
     const morta = respostaAtual;
+    const imagemMorta = imagemAtual;
     queued = false;
     onDoneNaFila = null;
+    imagemNaFila = null;
     respostaAtual = null;
+    imagemAtual = null;
     // Quem pediu a rodada morta fica a saber: leva null, como nas outras
     // falhas. Sem isto, o motor combinado (o unico que passa callback) ficava
     // esperado para sempre a mascara que nunca vem.
@@ -306,7 +319,9 @@ function ensureWorker() {
       // o pedido morto REPETE-SE com o callback dele - ele ainda leva a sua
       // resposta, da rodada nova.
       if (morta && naFila !== morta) morta(null);
-      runSegnext(naFila || morta);
+      // A imagem viaja com o pedido repetido: a rodada nova tem de analisar
+      // o mesmo quadro que a morta (ou o da fila, que e mais novo).
+      runSegnext(naFila || morta, tinhaFila ? imagemDaFila : imagemMorta);
     } else {
       // Duas mortes seguidas: ninguem repete nada, e todos os que esperavam
       // levam null.
@@ -347,19 +362,20 @@ function setBusy(on) {
  * combined engine uses to take the classes apart before SlimSAM contours them;
  * the panel engines pass nothing here.
  */
-export function runSegnext(onDone) {
+export function runSegnext(onDone, imagem = null) {
   if (busy) {
     // Only the newest request survives: the one that arrived before it was
     // for a frame that is already off the screen.
     queued = true;
     onDoneNaFila = onDone;
+    imagemNaFila = imagem || null;
     contar("mascara.enfileiradas");
     return;
   }
   const thisRun = (runId += 1);
   const resposta = onDone;
 
-  const image = getBaseImageData();
+  const image = imagem || getBaseImageData();
   if (!image) {
     sendStatus(t("ai.noImage"), { spinner: false, state: "error" });
     return;
@@ -545,7 +561,7 @@ export function runSegnext(onDone) {
           worker.terminate();
           worker = null;
         }
-        runSegnext(estavaPor);
+        runSegnext(estavaPor, image);
         return;
       }
 
@@ -609,15 +625,19 @@ export function runSegnext(onDone) {
   contar("mascara.pedidos");
 
   // A rodada em curso fica registada: e a ela que a recuperacao responde se o
-  // worker morrer com o pedido a meio.
+  // worker morrer com o pedido a meio. A imagem viaja com ela pela mesma razao.
   respostaAtual = resposta;
+  imagemAtual = image;
 
   // A imagem que acabou de seguir: quem acompanha a mÃ¡scara precisa de a
   // marcar como referÃªncia, porque Ã© dela que a mÃ¡scara que vai chegar
   // descreve. Sem isto, a referÃªncia seria o quadro do pedido â€” e quando o
   // motor estÃ¡ ocupado o pedido espera, e a mÃ¡scara descreveria um quadro
-  // mais novo do que a referÃªncia.
-  document.dispatchEvent(new CustomEvent("handsight:segmentando"));
+  // mais novo do que a referÃªncia. O evento leva a imagem: no ao vivo ela e
+  // o quadro escolhido pela nitidez, que ja pode nao ser o da frame.
+  document.dispatchEvent(
+    new CustomEvent("handsight:segmentando", { detail: { image } }),
+  );
 
   // The pixels are transferred, not copied: a 1 MP frame is 4 MB.
   const copy = new Uint8ClampedArray(image.data);
@@ -644,15 +664,19 @@ export function runSegnext(onDone) {
   function finish(ok) {
     busy = false;
     respostaAtual = null;
+    imagemAtual = null;
     setBusy(false);
     void ok;
     // Uma rodada cancelada nao leva a fila com ela: quem cancelou (outro motor,
-    // um backbone novo) ja marcou queued como falso.
+    // um backbone novo) ja marcou queued como falso. A imagem guardada segue
+    // com o pedido que estava a espera.
     if (queued) {
       queued = false;
       const guardado = onDoneNaFila;
+      const imagemGuardada = imagemNaFila;
       onDoneNaFila = null;
-      runSegnext(guardado);
+      imagemNaFila = null;
+      runSegnext(guardado, imagemGuardada);
     }
   }
 }

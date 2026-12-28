@@ -516,20 +516,24 @@ function applyEngine(engine, options = {}) {
 // nova: o handsight:image zera o modo quadrante, limpa a mascara e dispara a
 // revisao, e nada disso Ç¸ o que se quer a cada quadro do ao vivo. E o que o
 // processamento ao vivo chama quando ha imagem nova na frame.
-export function reSegmentarFrameAtual() {
+export function reSegmentarFrameAtual(imagem = null) {
   if (!document.getElementById("segOn")?.checked) return Promise.resolve(false);
-  return runActiveSegmentation();
+  return runActiveSegmentation(imagem);
 }
 
 // Runs the model that is selected in the panel. There is only one engine:
 // SegNeXt (MSCAN + LightHamHead). The training picture is the exception -
 // its mask comes from the training itself, and a model has nothing to say
 // about a drawing of shapes.
-function runActiveSegmentation() {
+//
+// `imagem` é o quadro a segmentar, quando quem pede já o escolheu (o ao vivo
+// espera por um quadro nítido e manda esse, em vez do que estiver na frame
+// quando o motor arranca). Sem ele, vale o quadro actual da frame.
+function runActiveSegmentation(imagem = null) {
   // A training picture: the mask comes from the training itself, and the
   // model has nothing to say about a drawing of shapes.
   if (simulacaoAtiva) return Promise.resolve(false);
-  runSegnext();
+  runSegnext(null, imagem);
   return Promise.resolve(false);
 }
 

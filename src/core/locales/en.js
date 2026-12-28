@@ -156,6 +156,9 @@ export default {
       "Live camera on. The processing runs on every frame; close it to keep the picture.",
     "camera.opening": "Opening the camera…",
     "camera.captured": "Picture taken. Processing it again, from the start.",
+    "camera.blurryRetry": "Blurry image. Taking another photo.",
+    "camera.capturedBlurry":
+      "Picture taken, but it may be blurry. I used the sharpest of the 5.",
     "camera.closed": "Camera closed. No picture was saved.",
     "camera.error": "The camera could not be started.",
     "camera.notice.none":

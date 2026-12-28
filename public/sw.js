@@ -37,7 +37,7 @@
 //
 // A cache dos MODELOS tem versao propria e NAO e apagada aqui: os 70 MB dos
 // pesos sao preciosos e nao mudam a cada build.
-const CACHE = "handsight-shell-v35";
+const CACHE = "handsight-shell-v36";
 
 // Os pesos dos modelos. Cache separada da do casco: os pesos mudam de longe
 // em longe e valem 70 MB - não é para irem para dentro com o casco e

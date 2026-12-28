@@ -792,6 +792,9 @@ export default {
       "Câmera ao vivo ligada. O processamento corre em cada quadro; feche-a para ficar com a imagem.",
     "camera.opening": "Abrindo a câmera…",
     "camera.captured": "Imagem tirada. A processar de novo, do princípio.",
+    "camera.blurryRetry": "Imagem desfocada. A tirar outra foto.",
+    "camera.capturedBlurry":
+      "Imagem tirada, mas pode estar desfocada. Usei a mais nítida das 5.",
     "camera.closed": "Câmera fechada. Nenhuma imagem foi guardada.",
     "camera.error": "Não foi possível ligar a câmera.",
     "camera.notice.none":

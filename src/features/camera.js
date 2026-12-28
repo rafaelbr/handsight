@@ -59,6 +59,11 @@ import { isQuadrantMode, setQuadrantMode } from "./grid.js";
 import { clearNoteUI } from "./sonifier.js";
 import { suspendScanForLive, resumeScanForLive } from "./scan.js";
 import { contar, medir } from "../core/perf.js";
+import {
+  measureSharpness,
+  measureSharpnessData,
+  isSharpEnough,
+} from "../core/sharpness.js";
 
 let stream = null;
 let video = null;
@@ -72,6 +77,33 @@ let abrindo = false;
 // A camera que esta aberta e de mentira? A etiqueta do palco diz SIM em vez
 // de LIVE, e a mensagem de estado di-lo com todas as letras.
 let eSimulacao = false;
+
+// ---- A nitidez da captura ----
+//
+// A foto e o pedido de mascara ao vivo passam pela mesma pergunta: o quadro
+// esta nitido? A medida e a de sharpness.js. Ate 5 capturas no total; para na
+// primeira nitida e, se nenhuma chegar ao limiar, fica com a de maior nota.
+const MAX_CAPTURAS = 5;
+// Na foto, a camera ainda esta aberta e o autofoco precisa de tempo entre
+// tentativas. No ao vivo, os candidatos sao os quadros novos do proprio
+// video, que chegam sozinhos (~33 ms a 30 q/s); o limite de espera e so para
+// o caso de o video parar.
+const INTERVALO_RECAPTURA_MS = 200;
+const ESPERA_QUADRO_AO_VIVO_MS = 600;
+
+// Captura de foto em curso.
+let capturando = false;
+let capturaTimer = 0;
+let capturaTentativas = 0;
+let melhorFoto = null;
+let melhorNota = -1;
+
+// Coleta do quadro para um pedido de mascara ao vivo.
+let coletaAtiva = false;
+let coletaTimer = 0;
+let coletaTentativas = 0;
+let coletaMelhor = null;
+let coletaMelhorNota = -1;
 
 // O aviso da câmera: uma linha de estado, e nada mais.
 //
@@ -1097,9 +1129,11 @@ function acompanharMascara() {
 // do pedido. Por isso a ligação guarda o transformo total de agora (posição,
 // giro e escala), e o local recomeça do zero — e some quando a máscara nova
 // chega.
-document.addEventListener("handsight:segmentando", () => {
+document.addEventListener("handsight:segmentando", (event) => {
   if (!isLiveFxOn()) return;
-  const dados = getBaseImageData();
+  // O evento leva a imagem do pedido: no ao vivo é o quadro escolhido pela
+  // nitidez, que já pode não ser o que está na frame agora.
+  const dados = event.detail?.image || getBaseImageData();
   if (!dados) return;
   preparaGrelha(dados.width, dados.height);
   const total = transformoTotal();
@@ -1167,6 +1201,9 @@ export function estadoRastro() {
 export function alternaProcessamento() {
   if (!isCameraLive()) return;
   const ligar = !isLiveFxOn();
+  // A coleta morre nas duas direções: ao desligar não há quadros que a
+  // alimentem, e ao ligar o primeiro quadro recomeça do princípio.
+  cancelaColeta();
   setLiveFx(ligar);
 
   if (ligar) {
@@ -1367,6 +1404,10 @@ async function liga() {
 // fotografia que entra a seguir e a nova, e reprocessar a antiga seria
 // trabalho deitado ao lixo.
 function desliga({ restaurarFoto = true } = {}) {
+  // Capturas e coletas pendentes morrem com a camera: os temporizadores nao
+  // podem acordar depois de a pista ter parado.
+  cancelaCaptura();
+  cancelaColeta();
   // O processamento ao vivo sai com a camera: sem video nao ha o que
   // processar, e um ciclo a correr sem camera Ǹ trabalho deitado ao lixo.
   if (isLiveFxOn()) setLiveFx(false);
@@ -1425,17 +1466,25 @@ function captura() {
   return canvas;
 }
 
-// Fecha a camera AO VIVO e fica com a imagem.
-//
-// O quadro que estava no ecra passa a uma fotografia, e a fotografia segue o
-// mesmo caminho de qualquer ficheiro: filtro, segmentacao, leitura. Nao ha
-// mais "fechar sem imagem": a camera ao vivo serve para VER, e o fecho e o
-// momento de ficar com a imagem.
-//
-// A captura e BEFORE de desligar: depois de a pista parar, ja nao ha quadro
-// nenhum para guardar.
-function fechaComCaptura() {
-  const foto = captura();
+// Cancela uma captura de foto em curso (timer e estado). A foto ja escolhida
+// fica com quem chamou.
+function cancelaCaptura() {
+  if (capturaTimer) {
+    clearTimeout(capturaTimer);
+    capturaTimer = 0;
+  }
+  capturando = false;
+  capturaTentativas = 0;
+  melhorFoto = null;
+  melhorNota = -1;
+  document.getElementById("cameraBtn")?.removeAttribute("aria-busy");
+}
+
+// Fecha a camera e fica com `foto` (ou, sem ela, mostra o erro de sempre).
+// `desfocada` diz que nenhuma das capturas chegou ao limiar e foi usada a
+// mais nitida: a mensagem de estado di-lo, para quem nao ve a imagem.
+function terminaCaptura(foto, desfocada = false) {
+  cancelaCaptura();
   desliga({ restaurarFoto: false });
   if (!foto) {
     showStatus(t("camera.error"), 3000);
@@ -1452,7 +1501,65 @@ function fechaComCaptura() {
   // A foto e a imagem inteira: a varredura que estava ligada antes da camera
   // volta a poder correr sobre ela.
   restauraVarredura();
-  showStatus(t("camera.captured"), 2600);
+  if (desfocada) showStatus(t("camera.capturedBlurry"), 4000);
+  else showStatus(t("camera.captured"), 2600);
+}
+
+// Uma tentativa da foto: mede a nitidez do quadro actual e ou fica com ele
+// (nitido, ou a quinta e ultima captura), ou espera um pouco e tenta outra
+// vez. A camera fica aberta durante as tentativas: e o video ao vivo que da
+// os quadros novos, e o autofoco precisa desse tempo para assentar.
+function proximaCaptura() {
+  if (!capturando) return;
+  const foto = captura();
+  if (!foto) {
+    terminaCaptura(melhorFoto, !isSharpEnough(melhorNota) && !document.hidden);
+    return;
+  }
+  capturaTentativas += 1;
+  const nota = measureSharpness(foto);
+  if (nota > melhorNota) {
+    melhorNota = nota;
+    melhorFoto = foto;
+  }
+  // Com a aba escondida nao se tenta outra vez: o video pode estar parado, e
+  // a camera deve fechar ja.
+  if (isSharpEnough(nota) || capturaTentativas >= MAX_CAPTURAS || document.hidden) {
+    terminaCaptura(melhorFoto, !isSharpEnough(melhorNota) && !document.hidden);
+    return;
+  }
+  // O aviso sai uma vez por captura (nao a cada tentativa): a regiao de
+  // estado e viva, e repetir a mesma frase quatro vezes em menos de um
+  // segundo so estorva.
+  if (capturaTentativas === 1) showStatus(t("camera.blurryRetry"), 2600);
+  capturaTimer = setTimeout(() => {
+    capturaTimer = 0;
+    proximaCaptura();
+  }, INTERVALO_RECAPTURA_MS);
+}
+
+// Fecha a camera AO VIVO e fica com a imagem.
+//
+// O quadro que estava no ecra passa a uma fotografia, e a fotografia segue o
+// mesmo caminho de qualquer ficheiro: filtro, segmentacao, leitura. Nao ha
+// mais "fechar sem imagem": a camera ao vivo serve para VER, e o fecho e o
+// momento de ficar com a imagem.
+//
+// A captura e BEFORE de desligar: depois de a pista parar, ja nao ha quadro
+// nenhum para guardar. Se o primeiro quadro nao estiver nitido, a camera
+// continua aberta e tira mais (ate 5 no total), sempre com a melhor em mao;
+// so entao fecha.
+function fechaComCaptura() {
+  if (capturando) return;
+  // A camera vai fechar: uma coleta de mascara ao vivo a meio nao tem para
+  // quem acabar.
+  cancelaColeta();
+  document.getElementById("cameraBtn")?.setAttribute("aria-busy", "true");
+  capturando = true;
+  capturaTentativas = 0;
+  melhorFoto = null;
+  melhorNota = -1;
+  proximaCaptura();
 }
 
 export function isCameraOn() {
@@ -1464,6 +1571,9 @@ export function desligaCamera({ restaurarFoto = true } = {}) {
 }
 
 function alterna() {
+  // Enquanto a captura procura o quadro mais nitido, toques no botao nao
+  // abrem outra captura nem fecham a camera a meio.
+  if (capturando) return;
   if (!isCameraLive()) {
     liga();
     return;
@@ -1471,6 +1581,73 @@ function alterna() {
 
   // A camera ja esta aberta: este toque e o "tirar a foto".
   fechaComCaptura();
+}
+
+// ---- O quadro certo para a máscara ao vivo ----
+//
+// Um pedido de máscara nova (o portão de acompanharMascara) é a "captura" do
+// ao vivo: é o quadro que segue para o motor. O quadro em que o portão deu
+// luz verde é o primeiro candidato. Nítido, segue já, sem espera. Desfocado,
+// a coleta espera os próximos quadros novos do vídeo — até 5 candidatos no
+// total — para no primeiro nítido e, se nenhum chegar ao limiar, fica com o
+// de maior nota. O palco, a leitura e a taxa continuam normais: só não nasce
+// outro pedido de máscara enquanto esta coleta escolhe o quadro.
+function cancelaColeta() {
+  if (coletaTimer) {
+    clearTimeout(coletaTimer);
+    coletaTimer = 0;
+  }
+  coletaAtiva = false;
+  coletaTentativas = 0;
+  coletaMelhor = null;
+  coletaMelhorNota = -1;
+}
+
+function finalizaColetaAoVivo() {
+  if (!coletaAtiva) return;
+  const quadro = coletaMelhor;
+  cancelaColeta();
+  if (!quadro || !isLiveFxOn() || !isCameraLive()) return;
+  contadorPedidos += 1;
+  contar("mascara.pedidos");
+  reSegmentarFrameAtual(quadro);
+}
+
+// Avalia o quadro actual da frame como candidato. Se for nítido, ou se já
+// forem 5, fecha a coleta e manda o melhor; senão, arma o limite de espera
+// para o próximo quadro novo.
+function avaliaQuadroAoVivo() {
+  const dados = getBaseImageData();
+  if (!dados) {
+    finalizaColetaAoVivo();
+    return;
+  }
+  if (coletaTimer) {
+    clearTimeout(coletaTimer);
+    coletaTimer = 0;
+  }
+  coletaTentativas += 1;
+  const nota = measureSharpnessData(dados);
+  if (nota > coletaMelhorNota) {
+    coletaMelhorNota = nota;
+    coletaMelhor = dados;
+  }
+  if (isSharpEnough(nota) || coletaTentativas >= MAX_CAPTURAS) {
+    finalizaColetaAoVivo();
+    return;
+  }
+  // Se o vídeo parar sem chegar outro quadro, o melhor que há segue dentro
+  // deste limite em vez de a coleta ficar à espera para sempre.
+  coletaTimer = setTimeout(finalizaColetaAoVivo, ESPERA_QUADRO_AO_VIVO_MS);
+}
+
+function iniciaColetaAoVivo() {
+  cancelaColeta();
+  coletaAtiva = true;
+  coletaTentativas = 0;
+  coletaMelhor = null;
+  coletaMelhorNota = -1;
+  avaliaQuadroAoVivo();
 }
 
 export function initCamera() {
@@ -1491,16 +1668,30 @@ export function initCamera() {
   // serem as do quadro que se ve, e nao as da fotografia anterior. E a
   // etiqueta acompanha a cadencia, que muda a cada quadro.
   document.addEventListener("handsight:liveframe", () => {
-    if (!isLiveFxOn()) return;
+    if (!isLiveFxOn()) {
+      cancelaColeta();
+      return;
+    }
+    if (capturando) {
+      // A foto está a ser tirada: a camera vai fechar, nao vale a pena pedir
+      // mascara para quadros que ja nao vao estar no palco.
+      cancelaColeta();
+      etiquetaCadencia();
+      return;
+    }
+    if (coletaAtiva) {
+      // A coleta está a escolher o quadro do pedido que já nasceu: este
+      // quadro novo é o candidato seguinte.
+      avaliaQuadroAoVivo();
+      etiquetaCadencia();
+      return;
+    }
     // O portão e o deslocamento primeiro: só se o centro mudou a sério é que a
     // máscara nova é pedida. Quando não mudou, a máscara fica onde estava —
-    // deslocada, se a câmara andou — e o motor descansa.
+    // deslocada, se a câmara andou — e o motor descansa. O quadro em que o
+    // portão abriu é o primeiro candidato da coleta (nítido segue já).
     const precisaNova = medir("acompanhamento", () => acompanharMascara());
-    if (precisaNova) {
-      contadorPedidos += 1;
-      contar("mascara.pedidos");
-      reSegmentarFrameAtual();
-    }
+    if (precisaNova) iniciaColetaAoVivo();
     etiquetaCadencia();
   });
 
@@ -1516,6 +1707,8 @@ export function initCamera() {
       marcaBotao(true, eSimulacao);
       return;
     }
+    // Sem processamento ao vivo não há quadros novos para a coleta esperar.
+    cancelaColeta();
     if (isCameraLive()) {
       marcaBotao(true, eSimulacao);
       return;
@@ -1545,6 +1738,13 @@ export function initCamera() {
     if (!document.hidden) return;
     if (!isCameraLive()) {
       desligaCamera();
+      return;
+    }
+    cancelaColeta();
+    // Já havia uma captura à procura do quadro nítido: fica com a melhor que
+    // tem em mão, sem esperar as tentativas que faltam.
+    if (capturando) {
+      terminaCaptura(melhorFoto, !isSharpEnough(melhorNota));
       return;
     }
     fechaComCaptura();
