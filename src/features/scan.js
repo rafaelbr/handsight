@@ -853,13 +853,7 @@ function startScan() {
   // número de colunas e a velocidade estão no painel. A volta do loop já disse
   // "A ler de novo." e não repete isto.
   lastAnnouncedBlock = !isLiveFxOn() && hasSelection() ? selectedBlockText() : "";
-  if (!silent) announce(t("scan.live.on"));
 
-  // Espera que a voz acabe (o aviso de arranque, ou o "A ler de novo." da
-  // volta) antes de o varrimento descer: a leitura começa limpa, do topo, sem
-  // falar por cima. Com a voz da app desligada, ou se o motor de fala falhar,
-  // a fila está vazia e o varrimento começa já. A rede de segurança garante
-  // que um callback perdido nunca impede o loop de voltar ao topo.
   const arrancar = () => {
     if (token !== scanStartToken) return;
     if (startFallbackTimer) {
@@ -870,6 +864,20 @@ function startScan() {
     if (columnMode()) beginColumn();
     else beginLine();
   };
+
+  // A volta do loop (e a passagem ao bloco seguinte) recomeça já, como sempre:
+  // o varrimento volta ao topo sem esperar pela voz.
+  if (silent) {
+    arrancar();
+    return;
+  }
+
+  announce(t("scan.live.on"));
+  // Ao ATIVAR a leitura, espera-se que a fala de arranque acabe antes de o
+  // varrimento descer: começa limpa, do topo, sem falar por cima. Com a voz da
+  // app desligada, ou se o motor de fala falhar, a fila está vazia e o
+  // varrimento começa já; a rede de segurança garante que um callback perdido
+  // nunca impede o arranque.
   clearTimeout(startFallbackTimer);
   startFallbackTimer = setTimeout(arrancar, 8000);
   quandoFalaAcabar(arrancar);

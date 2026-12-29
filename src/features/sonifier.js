@@ -373,14 +373,10 @@ function queueAnnouncement(channel, text) {
   if (!text || !voiceChannelEnabled(channel)) return;
   pendingAnnouncements[channel] = text;
 
-  // If the sentence still playing is already about to be replaced, cut it:
-  // hearing the new class at once beats finishing the old sentence. Na leitura
-  // automática a prioridade não corta: uma classe a meio de uma frase (ou de
-  // um aviso da leitura) é ouvida truncada — a frase acaba e a mais nova sai
-  // logo a seguir, inteira.
-  if (speechActive && PRIORITY_CHANNELS.includes(channel) && !isAutoReading()) {
-    cutSpeech();
-  }
+  // A classe nova tem prioridade: corta a frase que estiver a soar (a cor, o
+  // nível, outra classe) e sai já — na leitura automática, que é rápida, pôr
+  // as falas em fila só gerava atraso.
+  if (speechActive && PRIORITY_CHANNELS.includes(channel)) cutSpeech();
   scheduleFlush();
 }
 
