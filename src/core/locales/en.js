@@ -278,14 +278,14 @@ export default {
     "scan.live.blockFinished":
       "Block finished. Select a block to start listening again.",
     "scan.live.onNoImage":
-      "Automatic reading on. Load an image to hear it.",
-    "scan.live.onSpeed": "Automatic reading on, {speed} pixels per second.",
-    "scan.live.on": "Automatic reading on.",
+      "Reading on. Load an image to hear it.",
+    "scan.live.onSpeed": "Reading on, {speed} pixels per second.",
+    "scan.live.on": "Reading on.",
     "scan.live.readingLive":
       "Reading the live frame: {n} columns descending together, at {speed} pixels per second.",
     "scan.live.liveNeedsColumns":
       "With the live camera, the automatic reading needs Column mode.",
-    "scan.live.off": "Automatic reading off.",
+    "scan.live.off": "Reading off.",
     "scan.est.all": {
       one: "All {n} block",
       other: "All {n} blocks",

@@ -849,8 +849,8 @@ function startScan() {
   const silent = pendingSilentStart;
   pendingSilentStart = false;
 
-  // A frase de arranque é curta: "Leitura automática ligada." — o modo, o
-  // número de colunas e a velocidade estão no painel. A volta do loop já disse
+  // A frase de arranque é curta: "Leitura ligada." — o modo, o número de
+  // colunas e a velocidade estão no painel. A volta do loop já disse
   // "A ler de novo." e não repete isto.
   lastAnnouncedBlock = !isLiveFxOn() && hasSelection() ? selectedBlockText() : "";
 

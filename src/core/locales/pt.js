@@ -869,14 +869,14 @@ export default {
     "scan.live.blockFinished":
       "Bloco concluído. Selecione um bloco para começar a ouvir novamente.",
     "scan.live.onNoImage":
-      "Leitura automática ligada. Carregue uma imagem para ouvi-la.",
-    "scan.live.onSpeed": "Leitura automática ligada, {speed} pixels por segundo.",
-    "scan.live.on": "Leitura automática ligada.",
+      "Leitura ligada. Carregue uma imagem para ouvi-la.",
+    "scan.live.onSpeed": "Leitura ligada, {speed} pixels por segundo.",
+    "scan.live.on": "Leitura ligada.",
     "scan.live.readingLive":
       "A ler a frame viva: {n} colunas a descer ao mesmo tempo, a {speed} pixels por segundo.",
     "scan.live.liveNeedsColumns":
       "Com a câmera ao vivo, a leitura automática precisa do modo Coluna.",
-    "scan.live.off": "Leitura automática desligada.",
+    "scan.live.off": "Leitura desligada.",
     "scan.est.all": {
       one: "O bloco {n}",
       other: "Todos os {n} blocos",

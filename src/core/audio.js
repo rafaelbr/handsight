@@ -87,8 +87,10 @@ const GANHO_TOM = 0.2;
 const POLI_MIN = 0.14;
 const POLI_MAX = 0.75;
 
-// A nota de classe: uma fracção do ganho base, como as colunas.
-const CLASSE_GANHO = 0.9;
+// A nota de classe: uma fracção do ganho base, como as colunas. Fica acima
+// da voz para se ouvir por cima dela na leitura automática, sem esperar que a
+// frase acabe.
+const CLASSE_GANHO = 1.35;
 
 /** O volume do tom, de 0 a 1. */
 export function getToneVolume() {
@@ -632,6 +634,38 @@ export function playPolyNote(index, freq, durationMs, pan) {
 
   voice.until = now + seconds + 0.06;
   return true;
+}
+
+// Uma voz que estava a tocar uma nota de classe volta à leitura contínua do
+// brilho: segura o valor actual para o glide seguinte partir dele, sem saltar,
+// e obriga o próximo setPolyVoice a aplicar o alvo.
+export function resumePolyVoice(index) {
+  const voice = polyVoices[index];
+  if (!voice || !actx) return;
+  const param = voice.gain.gain;
+  if (actx.state === "running") {
+    try {
+      if (typeof param.cancelAndHoldAtTime === "function") {
+        param.cancelAndHoldAtTime(actx.currentTime);
+      } else {
+        param.cancelScheduledValues(actx.currentTime);
+      }
+    } catch {
+      // ignore
+    }
+  }
+  voice.until = 0;
+  voice.level = 0;
+}
+
+// Cala uma voz de coluna antes de voltar às notas de classe: a leitura
+// contínua não pode ficar presa no último brilho.
+export function stopPolyVoice(index, seconds = 0.04) {
+  const voice = polyVoices[index];
+  if (!voice || !actx) return;
+  rampNodeGain(voice.gain, 0, seconds);
+  voice.until = 0;
+  voice.level = 0;
 }
 
 // The column voices go quiet together.

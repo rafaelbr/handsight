@@ -859,14 +859,14 @@ export default {
     "scan.live.blockFinished":
       "Bloque terminado. Selecciona un bloque para volver a escuchar.",
     "scan.live.onNoImage":
-      "Lectura automática activada. Carga una imagen para oírla.",
-    "scan.live.onSpeed": "Lectura automática activada, {speed} píxeles por segundo.",
-    "scan.live.on": "Lectura automática activada.",
+      "Lectura activada. Carga una imagen para oírla.",
+    "scan.live.onSpeed": "Lectura activada, {speed} píxeles por segundo.",
+    "scan.live.on": "Lectura activada.",
     "scan.live.readingLive":
       "Leyendo el fotograma en vivo: {n} columnas bajando a la vez, a {speed} píxeles por segundo.",
     "scan.live.liveNeedsColumns":
       "Con la cámara en vivo, la lectura automática necesita el modo Columna.",
-    "scan.live.off": "Lectura automática desactivada.",
+    "scan.live.off": "Lectura desactivada.",
     "scan.est.all": {
       one: "El bloque {n}",
       other: "Los {n} bloques",

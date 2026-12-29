@@ -22,6 +22,8 @@ import {
   ensurePoly,
   setPolyVoice,
   playPolyNote,
+  resumePolyVoice,
+  stopPolyVoice,
   fadePoly,
   fadeOut,
   noteForLevel,
@@ -93,6 +95,7 @@ let colorSwatch;
 let colorName;
 let levelsEl;
 let autoEl;
+let scanColumnEl;
 let colourSwitch;
 let voiceQuadrants;
 let voiceColor;
@@ -153,11 +156,22 @@ let callbacksOciosos = [];
 // reading alternates, and a note on every alternation would be a buzz.
 let columnClasses = [];
 let columnPending = [];
+// O que cada voz está a fazer: "note" (nota de classe), "fallback" (brilho
+// contínuo porque ainda não há classe) ou "continuous" (notas de classe
+// desligadas). Guarda a transição para calar ou retomar a voz certa.
+let columnModes = [];
 const lastAnnounced = emptyVoiceState();
 const pendingAnnouncements = emptyVoiceState();
 
 function isAutoReading() {
   return !!autoEl && autoEl.checked;
+}
+
+// Leitura automática no modo coluna: as sondas descem juntas e a voz diz só
+// a classe do centro. Cor, nível e confiança mudam depressa demais e só
+// cortavam a fala das classes e tapavam as notas das sondas.
+function autoColumnReading() {
+  return isAutoReading() && !!scanColumnEl?.checked;
 }
 
 function emptyVoiceState() {
@@ -170,6 +184,11 @@ function voiceChannelEnabled(channel) {
   // mestre e pelo das falas dos controlos ("Dizer estados dos controles").
   if (channel === "direction") return !!voiceControlStates?.checked;
   if (channel === "quadrant") return !!voiceQuadrants?.checked;
+  if (autoColumnReading()) {
+    if (channel === "color" || channel === "level" || channel === "confidence") {
+      return false;
+    }
+  }
   if (channel === "level") return !!voiceLevel?.checked;
   if (channel === "color") return !!voiceColor?.checked;
   if (channel === "className") return !!voiceClass?.checked;
@@ -632,20 +651,36 @@ function noteLengthMs() {
 function resetColumnClasses() {
   columnClasses = [];
   columnPending = [];
+  columnModes = [];
 }
 
 // A probe plays its note when the class under it changes. The class has to
 // be seen twice in a row before it counts, so a border between two classes
 // does not turn into a buzz of notes.
-function playClassNote(index, probe, side) {
-  const segmentation = getSegmentationAt(probe.x, probe.y);
+//
+// Sem classe por baixo (máscara desligada, ainda a carregar, ou ponto fora da
+// máscara) a sonda não fica calada: passa a ler o brilho continuamente, como
+// quando as notas de classe estão desligadas, e volta às notas quando a
+// classe aparece.
+function playClassNote(index, probe, side, segmentation) {
   const name = segmentation ? segmentation.className : null;
 
   if (!name) {
-    // No class under the probe: the next class heard is a change.
+    if (columnModes[index] !== "fallback") {
+      columnModes[index] = "fallback";
+      columnPending[index] = null;
+      columnClasses[index] = null;
+      resumePolyVoice(index);
+    }
+    setPolyVoice(index, probe.freq, probe.level, probe.total, side);
+    return;
+  }
+
+  if (columnModes[index] !== "note") {
+    columnModes[index] = "note";
     columnPending[index] = null;
     columnClasses[index] = null;
-    return;
+    stopPolyVoice(index);
   }
 
   const pending = columnPending[index];
@@ -973,10 +1008,17 @@ export function emitColumnFrame(probes) {
     const side = spatialEnabled() ? panForPoint(probe.x, probe.y) : 0;
 
     if (notes) {
-      // The class notes: the probe stays quiet until the class under it
-      // changes, and then plays its own note.
-      playClassNote(index, probe, side);
+      // The class notes: the probe plays its own note when the class under it
+      // changes. Without a class it falls back to the continuous brightness
+      // tone, so it never goes silent while the mask loads or is off.
+      playClassNote(index, probe, side, getSegmentationAt(probe.x, probe.y));
     } else {
+      if (columnModes[index] !== "continuous") {
+        columnModes[index] = "continuous";
+        columnPending[index] = null;
+        columnClasses[index] = null;
+        resumePolyVoice(index);
+      }
       setPolyVoice(index, probe.freq, probe.level, probe.total, side);
     }
 
@@ -1296,6 +1338,7 @@ export function initSonifier() {
   colorName = document.getElementById("colorName");
   levelsEl = document.getElementById("levels");
   autoEl = document.getElementById("autoScan");
+  scanColumnEl = document.getElementById("scanColumn");
   colourSwitch = document.getElementById("colourOn");
   voiceQuadrants = document.getElementById("voiceQuadrants");
   voiceColor = document.getElementById("voiceColor");
