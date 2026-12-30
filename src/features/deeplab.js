@@ -839,10 +839,10 @@ function describeSegmentation() {
   if (!sentence) return false;
 
   // A descrição entra na MESMA fila da voz das classes (sonifier): sai inteira
-  // e uma de cada vez — se a leitura automática estiver a falar, espera a
+  // e uma de cada vez - se a leitura automática estiver a falar, espera a
   // frase dela acabar em vez de a cortar. Um pouco mais devagar que o normal,
   // para que os nomes das classes se distingam.
-  return anunciaLeitura(sentence, { rate: 0.95 });
+  return anunciaLeitura(sentence, { rate: 0.95, tipo: "descricao" });
 }
 
 function updateLegend(

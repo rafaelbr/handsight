@@ -144,10 +144,13 @@ let forceNextConfidence = false;
 // fim, o arranque) saem pela MESMA voz das classes, uma frase de cada vez, em
 // vez de uma segunda voz por cima delas.
 let filaLeitura = [];
-// A frase que está a ser dita agora (para não a repetir em dobro) e os
-// pedidos para correr quando a voz ficar calada (a leitura automática espera
-// pelo aviso de arranque ou pelo "A ler de novo." antes de começar a descer).
+// A frase que está a ser dita agora (para não a repetir em dobro) e o seu
+// tipo. O tipo decide o que uma classe nova pode cortar: avisos da leitura e
+// frases dos controlos nunca são interrompidos; na leitura automática uma
+// classe também espera que a classe anterior acabe, para não sair cortada a
+// meio. Fora disso a classe continua a cortar o valor que estiver a soar.
 let falaAtual = "";
+let falaTipo = "";
 let callbacksOciosos = [];
 // The class notes: the class under each probe of the column mode, the one
 // that was last heard, and the one that is being confirmed. A class has to
@@ -203,6 +206,7 @@ function stopGuidanceSpeech() {
   speechSession += 1;
   speechActive = false;
   falaAtual = "";
+  falaTipo = "";
   filaLeitura = [];
   Object.assign(pendingAnnouncements, emptyVoiceState());
   stopSpeech();
@@ -218,15 +222,18 @@ function cutSpeech() {
   speechSession += 1;
   speechActive = false;
   falaAtual = "";
+  falaTipo = "";
   stopSpeech();
 }
 
 // Fala UMA frase e chama `flushAnnouncements` quando ela acabar: é o único
 // caminho para a voz da app, para que duas frases nunca falem por cima uma da
-// outra.
-function falarFrase(frase, rate = speechRate) {
+// outra. `tipo` diz que espécie de frase é ("classe", "valor", "aviso",
+// "descricao" ou "controlo"); ver `falaTipo`.
+function falarFrase(frase, rate = speechRate, tipo = "valor") {
   speechActive = true;
   falaAtual = frase;
+  falaTipo = tipo;
   const session = speechSession;
   let completed = false;
   let watchdog = 0;
@@ -238,6 +245,7 @@ function falarFrase(frase, rate = speechRate) {
     if (session !== speechSession) return;
     speechActive = false;
     falaAtual = "";
+    falaTipo = "";
     // No instante seguinte: deixa o motor de fala assentar (speaking=false)
     // antes da frase seguinte — cancel()+speak() dentro do próprio onend pode
     // engolir a frase nova em alguns browsers.
@@ -263,6 +271,15 @@ function falarFrase(frase, rate = speechRate) {
 function flushAnnouncements() {
   if (speechActive) return;
 
+  // Sem a voz mestre nada sai pela síntese: a fila fica limpa e quem esperava
+  // pela voz (a leitura automática) pode avançar.
+  if (!voiceGuidance?.checked) {
+    filaLeitura = [];
+    Object.assign(pendingAnnouncements, emptyVoiceState());
+    rodarOciosos();
+    return;
+  }
+
   // A cor é falada do estado VIVO, nunca da fila. A fila espera pela frase que
   // está a soar, e quando chega a vez de falar a sonda já está noutro sítio:
   // a cor que ficava na fila era a de uma posição que já passou, dita como se
@@ -280,21 +297,36 @@ function flushAnnouncements() {
     pendingAnnouncements.color = null;
   }
 
-  const parts = VOICE_CHANNELS.map((channel) =>
-    voiceChannelEnabled(channel) ? pendingAnnouncements[channel] : null,
-  ).filter(Boolean);
+  const canais = VOICE_CHANNELS.filter(
+    (channel) => voiceChannelEnabled(channel) && pendingAnnouncements[channel],
+  );
+  const parts = canais.map((channel) => pendingAnnouncements[channel]);
+
+  // Na leitura automática os avisos da fila ("Leitura ligada.", "A ler de
+  // novo.", a descrição da imagem, uma frase de controlo) saem à frente das
+  // classes em espera: são o que diz em que ponto do ciclo estamos, e uma
+  // classe é sempre substituída pela mais recente. Fora da leitura
+  // automática, o valor do ponto vem primeiro, como sempre.
+  if (isAutoReading() && filaLeitura.length) {
+    const item = filaLeitura.shift();
+    falarFrase(item.texto, item.rate, item.tipo);
+    return;
+  }
 
   // O valor do ponto (classe, cor) que já estava em espera sai primeiro; os
   // avisos da leitura automática ("A ler de novo.", "Imagem concluída.", o
   // arranque) entram na mesma fila e saem inteiros a seguir.
   if (parts.length) {
     Object.assign(pendingAnnouncements, emptyVoiceState());
-    falarFrase(`${parts.join(". ")}.`);
+    const prioridade = canais.some(
+      (channel) => channel === "quadrant" || channel === "className",
+    );
+    falarFrase(`${parts.join(". ")}.`, speechRate, prioridade ? "classe" : "valor");
     return;
   }
   if (filaLeitura.length) {
     const item = filaLeitura.shift();
-    falarFrase(item.texto, item.rate);
+    falarFrase(item.texto, item.rate, item.tipo);
     return;
   }
   // A voz ficou calada: quem esperava por isso pode avançar agora.
@@ -325,16 +357,20 @@ function rodarOciosos() {
  * `rate` é opcional: a descrição da imagem sai um pouco mais devagar que as
  * classes, como sempre saiu.
  */
-export function anunciaLeitura(frase, { rate } = {}) {
+export function anunciaLeitura(frase, { rate, tipo = "aviso" } = {}) {
   if (!frase) return false;
   if (!voiceGuidance?.checked || !speechSupported()) return false;
-  // Dois pedidos iguais seguidos (retargets no mesmo instante) são um só.
-  const ultimo = filaLeitura[filaLeitura.length - 1];
-  if ((speechActive && falaAtual === frase) || (ultimo && ultimo.texto === frase)) {
+  // A mesma frase já a ser dita ou já à espera (o "A ler de novo." de cada
+  // volta enquanto um painel fala) é um pedido só: sem isto a fila enchia-se
+  // de repetições iguais e a voz ficava a repeti-las depois do controlo.
+  if (
+    (speechActive && falaAtual === frase) ||
+    filaLeitura.some((item) => item.texto === frase)
+  ) {
     return true;
   }
   const taxa = Number(rate) > 0 ? Number(rate) : speechRate;
-  filaLeitura.push({ texto: frase, rate: taxa });
+  filaLeitura.push({ texto: frase, rate: taxa, tipo });
   if (!speechActive) flushAnnouncements();
   return true;
 }
@@ -391,10 +427,19 @@ function queueAnnouncement(channel, text) {
   if (!text || !voiceChannelEnabled(channel)) return;
   pendingAnnouncements[channel] = text;
 
-  // A classe nova tem prioridade: corta a frase que estiver a soar (a cor, o
-  // nível, outra classe) e sai já — na leitura automática, que é rápida, pôr
-  // as falas em fila só gerava atraso.
-  if (speechActive && PRIORITY_CHANNELS.includes(channel)) cutSpeech();
+  // A classe nova tem prioridade sobre o valor do ponto (a cor, o nível, a
+  // confiança) e corta-o. Não corta, porém, um aviso da leitura, uma frase de
+  // controlo nem — na leitura automática — a classe anterior: essas frases
+  // acabam inteiras e a classe mais recente sai logo a seguir, já guardada em
+  // `pendingAnnouncements`. A cortar a cada mudança, uma classe rápida ficava
+  // uma sílaba e um painel aberto a meio não se ouvia.
+  if (speechActive && PRIORITY_CHANNELS.includes(channel)) {
+    const protege =
+      falaTipo === "aviso" ||
+      falaTipo === "controlo" ||
+      (isAutoReading() && (falaTipo === "classe" || falaTipo === "descricao"));
+    if (!protege) cutSpeech();
+  }
   scheduleFlush();
 }
 
@@ -1206,26 +1251,34 @@ export function anunciaControlo(frase, { mesmoDesligado = false } = {}) {
   if (!frase) return false;
   if (!voiceGuidance?.checked && !mesmoDesligado) return false;
 
-  // Com a leitura automática ligada, a voz é das classes: a frase do controlo
-  // entra na fila da mesma voz, em vez de cortar a classe que está a ser dita.
-  // (A despedida do interruptor mestre, mesmoDesligado, continua a cortar.)
-  if (!mesmoDesligado && isAutoReading()) {
-    return anunciaLeitura(frase);
-  }
-
-
-  // A frase da imagem em curso cede o lugar.
+  // A frase da imagem em curso cede o lugar: um painel que abre ou um
+  // interruptor que muda é mais importante do que a classe que estava a ser
+  // dita (o que ficou em espera sai a seguir, já em `flushAnnouncements`).
   cutSpeech();
 
   const session = speechSession;
   speechActive = true;
+  falaAtual = frase;
+  falaTipo = "controlo";
+  let completed = false;
+  let watchdog = 0;
+
   const finish = () => {
+    if (completed) return;
+    completed = true;
+    clearTimeout(watchdog);
     if (session !== speechSession) return;
     speechActive = false;
-    // O que ficou na fila da imagem (a cor, a classe) sai a seguir.
-    flushAnnouncements();
+    falaAtual = "";
+    falaTipo = "";
+    // O que ficou na fila da imagem (a cor, a classe) e os avisos da leitura
+    // saem a seguir, depois de o motor de fala assentar.
+    setTimeout(() => {
+      if (session === speechSession) flushAnnouncements();
+    }, 25);
   };
 
+  watchdog = setTimeout(finish, Math.max(4000, frase.length * 140 * (2 / speechRate)));
   const started = speak(frase, {
     lang: speechLang(),
     rate: speechRate,
@@ -1573,7 +1626,9 @@ export function initSonifier() {
   for (const { element, channel } of voiceOptions) {
     if (!element) continue;
     element.addEventListener("change", () => {
-      stopGuidanceSpeech();
+      // Só o canal que mudou é esquecido: a frase que estiver a soar (o
+      // título do painel, uma classe) acaba inteira, e a fala do controlo
+      // que chega daqui a pouco (controlSpeech) é que a substitui.
       lastAnnounced[channel] = null;
       pendingAnnouncements[channel] = null;
       if (channel === "confidence") {
