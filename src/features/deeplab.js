@@ -4,7 +4,7 @@
 // the interface around it: the panel it builds, the legend it fills and the
 // painting of the mask over the photograph.
 
-import { frame, display } from "../core/frame.js";
+import { frame } from "../core/frame.js";
 import {
   getLastImage,
   getBaseImageData,
@@ -46,10 +46,8 @@ let mascaraEscalada = null;
 let mascaraEscaladaCtx = null;
 let maskCanvas = null;
 let maskCtx = null;
-// The way the picture was turned when the mask was last drawn.
-let maskTurn = 0;
-// The visible region the mask was last painted for (turn, crop region and
-// canvas size): a layout that leaves it unchanged only moves the mask in CSS.
+// The visible region the mask was last painted for (crop region and canvas
+// size): a layout that leaves it unchanged only moves the mask in CSS.
 let maskRegionKey = "";
 let classLabel = null;
 let workerStatusElement = null;
@@ -335,7 +333,6 @@ export async function initDeepLab() {
   // POR CIMA da fotografia, e uma camada que desaparece deixa o utilizador
   // sem fotografia E sem mascara - sem nenhuma pista do que aconteceu.
   maskCtx = maskCanvas.getContext("2d", { willReadFrequently: true });
-  maskTurn = display.turn;
   maskRegionKey = maskRegionKeyNow();
 
   // The mask sits over the picture, not over the whole canvas: the canvas
@@ -343,11 +340,11 @@ export async function initDeepLab() {
   // from the CSS variables the canvas publishes, so it never lags behind the
   // picture.
   document.addEventListener("handsight:layout", () => {
-    // The picture may have been turned, the fill setting may have changed,
-    // the window may have changed shape or a grid block may have been picked:
-    // the visible region moves, so the mask is sized and drawn again to keep
-    // the class colours on the pixels they belong to.
-    if (maskTurn !== display.turn || maskRegionKey !== maskRegionKeyNow()) {
+    // The fill setting may have changed, the window may have changed shape or
+    // a grid block may have been picked: the visible region moves, so the mask
+    // is sized and drawn again to keep the class colours on the pixels they
+    // belong to.
+    if (maskRegionKey !== maskRegionKeyNow()) {
       renderMask();
     }
   });
@@ -1030,30 +1027,30 @@ function updateOverallConfidence(value) {
 }
 
 // The size of the visible region as it is shown on the stage: the active
-// crop (already the covering part in fill mode), with its sides swapped when
-// the display is turned. The mask canvas lives at this size, so drawing the
-// region into it never stretches the classes away from the picture.
+// crop (already the covering part in fill mode). The mask canvas lives at
+// this size, so drawing the region into it never stretches the classes away
+// from the picture.
 function maskDisplaySize() {
   const { sw, sh } = getCrop();
   return {
-    width: Math.max(1, Math.round(display.turn ? sh : sw)),
-    height: Math.max(1, Math.round(display.turn ? sw : sh)),
+    width: Math.max(1, Math.round(sw)),
+    height: Math.max(1, Math.round(sh)),
   };
 }
 
-// Identifies everything that moves the mask's pixels on the stage: the turn,
-// the visible region and the mask canvas size. A layout that leaves this key
+// Identifies everything that moves the mask's pixels on the stage: the
+// visible region and the mask canvas size. A layout that leaves this key
 // unchanged only moves the mask in CSS, so the mask does not need repainting.
 function maskRegionKeyNow() {
   const region = getCrop();
   const size = maskDisplaySize();
-  return `${display.turn}|${region.sx},${region.sy},${region.sw},${region.sh}|${size.width}x${size.height}`;
+  return `${region.sx},${region.sy},${region.sw},${region.sh}|${size.width}x${size.height}`;
 }
 
 // The mask lives at the resolution of the visible region: it follows the
 // frame when a new photo arrives, so the class colours sit exactly on the
-// pixels they were predicted for. When the picture is turned on the screen -
-// or the fill setting crops it - the mask is sized and drawn again with it.
+// pixels they were predicted for. When the fill setting crops it, the mask is
+// sized and drawn again with it.
 function resizeMaskCanvas() {
   if (!maskCanvas) return;
   const size = maskDisplaySize();
@@ -1082,12 +1079,10 @@ function pintarMascara() {
   if (!maskCtx || !maskCanvas) return;
 
   resizeMaskCanvas();
-  maskTurn = display.turn;
   maskRegionKey = maskRegionKeyNow();
   // The mask canvas takes the shape of the visible region on the screen (the
-  // turned picture, the selected block or the covering crop in fill mode).
-  // Clearing the whole canvas keeps old classes from bleeding through under
-  // the new ones.
+  // selected block or the covering crop in fill mode). Clearing the whole
+  // canvas keeps old classes from bleeding through under the new ones.
   maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
 
   if (!lastSegmentation) {
@@ -1227,8 +1222,8 @@ export function limparMascara() {
   if (maskCanvas) maskCanvas.style.transform = "";
   hideClassLabel();
   resizeMaskCanvas();
-  // O canvas inteiro, não o rectângulo da frame: virada, a máscara ocupa os
-  // dois lados, e um clearRect só na frame deixava um canto sujo.
+  // O canvas inteiro, não só o rectângulo da frame: um clearRect só na frame
+  // deixava um canto sujo.
   if (maskCtx && maskCanvas) maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
   if (maskCanvas) maskCanvas.hidden = true;
   hiddenColorKeys = new Set();
@@ -1307,10 +1302,7 @@ export function deslocarMascara(dx, dy, angulo = 0, escala = 1) {
  * ecrã fazia a máscara ficar sempre atrás, e a diferença crescia com o
  * afastamento do centro — que é exactamente o que se via.
  *
- * A conta é a ampliação: quantos pixéis de ecrã vale um pixel da frame. E,
- * quando o palco está virado (a imagem deitada numa tela em pé), o eixo da
- * frame muda de lugar: o x da frame passa a ser o y do ecrã, e o y da frame
- * passa a ser o x do ecrã ao contrário.
+ * A conta é a ampliação: quantos pixéis de ecrã vale um pixel da frame.
  */
 function transformoMascara() {
   const rect = getImageRect();
@@ -1318,18 +1310,8 @@ function transformoMascara() {
   if (!maskCanvas || !rect || !regiao || !regiao.sw || !regiao.sh) return "";
   if (!rect.width || !rect.height) return "";
 
-  let tx = 0;
-  let ty = 0;
-  if (!display.turn) {
-    tx = mascaraDx * (rect.width / regiao.sw);
-    ty = mascaraDy * (rect.height / regiao.sh);
-  } else {
-    // Girado um quarto de volta antihorário: o y da frame é o x do ecrã e o
-    // x da frame é o y do ecrã ao contrário.
-    const s = Math.min(rect.width / regiao.sh, rect.height / regiao.sw);
-    tx = mascaraDy * s;
-    ty = -mascaraDx * s;
-  }
+  const tx = mascaraDx * (rect.width / regiao.sw);
+  const ty = mascaraDy * (rect.height / regiao.sh);
 
   const partes = [];
   if (tx || ty) partes.push(`translate(${tx}px, ${ty}px)`);

@@ -6,7 +6,6 @@
 // Control button in the card head — and picking a block enlarges it in place.
 // Leaving the mode brings the whole picture back.
 
-import { display } from "../core/frame.js";
 import {
   fCanvas,
   oCanvas,
@@ -106,23 +105,12 @@ function layoutOverlay() {
   overlay.hidden = !imageReady || !pickMode || count <= 1 || selected >= 0;
 }
 
-// The blocks follow the picture as it is shown. Turned a quarter turn, the
-// grid is transposed: the column of the picture becomes a row on the
-// screen, and the row becomes a column.
+// The blocks follow the picture as it is shown: column by column, row by row
+// on the screen.
 function layoutCells() {
   cells.forEach((button, i) => {
     const column = i % cols;
     const row = Math.floor(i / cols);
-
-    if (display.turn) {
-      // Giro antihorário: a linha da frame corre da esquerda para a direita do
-      // ecrã, e a coluna da frame corre de baixo para cima.
-      button.style.left = `${(row / rows) * 100}%`;
-      button.style.top = `${((cols - 1 - column) / cols) * 100}%`;
-      button.style.width = `${100 / rows}%`;
-      button.style.height = `${100 / cols}%`;
-      return;
-    }
 
     button.style.left = `${(column / cols) * 100}%`;
     button.style.top = `${(row / rows) * 100}%`;
@@ -361,7 +349,7 @@ export function initGrid() {
   });
 
   // The canvas changed shape: the grid follows the picture inside it, and
-  // the blocks follow the way the picture is turned.
+  // the blocks are laid out again for the new picture rectangle.
   document.addEventListener("handsight:layout", () => {
     layoutCells();
     layoutOverlay();

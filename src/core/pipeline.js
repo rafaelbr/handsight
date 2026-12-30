@@ -12,9 +12,7 @@ import {
   setFrameSize,
   fitBox,
   effectiveKernel,
-  display,
   displaySize,
-  shouldTurn,
 } from "./frame.js";
 import { medianFilterSteps } from "./median.js";
 import { medir, medido, acumular } from "./perf.js";
@@ -325,34 +323,29 @@ function baseRegion() {
   return { sx: 0, sy: 0, sw: frame.width, sh: frame.height };
 }
 
-// Fill mode: the biggest centred part of the active region whose
-// display-oriented shape matches the canvas. Drawing this region into the
-// whole canvas is the same as object-fit: cover, and it keeps every consumer
-// (probe, masks, reading, sweep) in the same frame coordinates.
+// Fill mode: the biggest centred part of the active region whose shape
+// matches the canvas. Drawing this region into the whole canvas is the same
+// as object-fit: cover, and it keeps every consumer (probe, masks, reading,
+// sweep) in the same frame coordinates.
 function coverRegion(base) {
   if (!viewBox.width || !viewBox.height) return base;
   const canvasAspect = viewBox.width / viewBox.height;
-  const dispW = display.turn ? base.sh : base.sw;
-  const dispH = display.turn ? base.sw : base.sh;
-  if (!dispW || !dispH) return base;
-  const aspect = dispW / dispH;
+  if (!base.sw || !base.sh) return base;
+  const aspect = base.sw / base.sh;
   if (Math.abs(aspect - canvasAspect) < 1e-6) return base;
   // Um bloco escolhido na grelha é arredondado a pixéis inteiros: até 1 px
   // em cada lado, ou seja até ~2 px na largura para a forma do canvas. Essa
   // diferença não é um desvio a cortar; sem esta margem o bloco escolhido
   // voltava a ser recortado numa fracção de pixel e deixava de ser exatamente
   // a célula que estava à vista.
-  if (Math.abs(dispW - dispH * canvasAspect) <= 2) return base;
+  if (Math.abs(base.sw - base.sh * canvasAspect) <= 2) return base;
 
-  // Fractions of the base region that stay visible. When the display is
-  // turned, the display width runs along the frame height and the display
-  // height along the frame width.
-  const fx = aspect > canvasAspect ? (dispH * canvasAspect) / dispW : 1;
-  const fy = aspect > canvasAspect ? 1 : (dispW / canvasAspect) / dispH;
-  const keepW = display.turn ? fy : fx;
-  const keepH = display.turn ? fx : fy;
-  const sw = base.sw * keepW;
-  const sh = base.sh * keepH;
+  // Fractions of the base region that stay visible: the full height is kept
+  // when the region is wider than the canvas, the full width when taller.
+  const fx = aspect > canvasAspect ? (base.sh * canvasAspect) / base.sw : 1;
+  const fy = aspect > canvasAspect ? 1 : base.sw / canvasAspect / base.sh;
+  const sw = base.sw * fx;
+  const sh = base.sh * fy;
   return {
     sx: base.sx + (base.sw - sw) / 2,
     sy: base.sy + (base.sh - sh) / 2,
@@ -473,7 +466,6 @@ export function palcoDebug() {
     // O tamanho do canvas (o que a foto é desenhada).
     canvas: { w: fCanvas.width, h: fCanvas.height },
     caixa: { w: Math.round(box.width), h: Math.round(box.height), top: Math.round(box.top) },
-    virado: display.turn,
     // Se a maior parte disto for 0, a foto NÃO foi pintada.
     pixeisComConteudo: `${opacos}/${amostras}`,
     // O que está por cima do centro do palco: se não for #filtered, algo tapa.
@@ -648,11 +640,9 @@ function sizeCanvas(canvas, box) {
 
 // Draws a rectangle of the frame into a box of the canvas.
 //
-// When the display is turned, the source is drawn a quarter turn
-// counterclockwise: the top left of the picture ends up at the bottom left of
-// the box, and the picture fills the box in the shape it has on the screen.
-// The target and the source rectangle are in the units of the canvas they are
-// drawn on.
+// The picture is never turned: the source rectangle is drawn into the target
+// box as it is. The target and the source rectangle are in the units of the
+// canvas they are drawn on.
 // `radius` rounds the corners of what is drawn, in those same units: the photo
 // lives INSIDE the canvas, with the letterbox bands around it, so the radius of
 // the card never reaches it - the rounding has to happen in the drawing.
@@ -662,9 +652,9 @@ export function drawFrameInto(ctx, source, sourceRect, target, radius = 0) {
   const arredonda = canto > 0 && typeof ctx.roundRect === "function";
 
   // O save e o restore andam sempre juntos, mesmo quando o desenho falha no
-  // meio. Sem o finally, um drawImage que deite erro deixaria a rotação e a
-  // escala do contexto a escorrer para a pintura seguinte - e a fotografia
-  // passaria a ser desenhada fora do ecrã, sem nada na consola a dizê-lo.
+  // meio. Sem o finally, um drawImage que deite erro deixaria o recorte do
+  // contexto a escorrer para a pintura seguinte - e a fotografia passaria a
+  // ser desenhada com os cantos redondos errados, sem nada na consola a dizê-lo.
   ctx.save();
   try {
     if (arredonda) {
@@ -673,26 +663,17 @@ export function drawFrameInto(ctx, source, sourceRect, target, radius = 0) {
       ctx.clip();
     }
 
-    if (!display.turn) {
-      ctx.drawImage(
-        source,
-        sx,
-        sy,
-        sw,
-        sh,
-        target.x,
-        target.y,
-        target.width,
-        target.height,
-      );
-      return;
-    }
-
-    const scale = Math.min(target.width / sh, target.height / sw);
-    ctx.translate(target.x + target.width / 2, target.y + target.height / 2);
-    ctx.rotate(-Math.PI / 2);
-    ctx.scale(scale, scale);
-    ctx.drawImage(source, sx, sy, sw, sh, -sw / 2, -sh / 2, sw, sh);
+    ctx.drawImage(
+      source,
+      sx,
+      sy,
+      sw,
+      sh,
+      target.x,
+      target.y,
+      target.width,
+      target.height,
+    );
   } finally {
     ctx.restore();
   }
@@ -770,7 +751,6 @@ function drawFiltered() {
       em: Date.now(),
       canvas: { w: fCanvas.width, h: fCanvas.height },
       rect: { w: Math.round(rect.width), h: Math.round(rect.height) },
-      turn: display.turn,
       caminho: "GPU em baixo",
     };
     return;
@@ -782,7 +762,6 @@ function drawFiltered() {
     em: Date.now(),
     canvas: { w: fCanvas.width, h: fCanvas.height },
     rect: { w: Math.round(rect.width), h: Math.round(rect.height) },
-    turn: display.turn,
   };
 
   fCtx.clearRect(0, 0, fCanvas.width, fCanvas.height);
@@ -872,7 +851,7 @@ function setPlateVars(canvas, rect, box) {
 }
 
 // Measures the visible picture rectangle and the full picture box for the
-// current canvas box, display orientation and fill setting.
+// current canvas box and fill setting.
 function updateGeometry(box) {
   viewBox.width = box.width;
   viewBox.height = box.height;
@@ -894,14 +873,12 @@ function updateGeometry(box) {
 
   if (fill && box.width > 0 && box.height > 0) {
     const base = baseRegion();
-    const dispW = display.turn ? base.sh : base.sw;
-    const dispH = display.turn ? base.sw : base.sh;
-    if (dispW > 0 && dispH > 0) {
+    if (base.sw > 0 && base.sh > 0) {
       // Cover scale: the whole active region drawn so the visible part fills
       // the canvas, centred - the excess sticks out past the edges.
-      const scale = Math.max(box.width / dispW, box.height / dispH);
-      const width = dispW * scale;
-      const height = dispH * scale;
+      const scale = Math.max(box.width / base.sw, box.height / base.sh);
+      const width = base.sw * scale;
+      const height = base.sh * scale;
       pictureRect.x = (box.width - width) / 2;
       pictureRect.y = (box.height - height) / 2;
       pictureRect.width = width;
@@ -923,10 +900,8 @@ function updateGeometry(box) {
 }
 
 // Sizes the canvas to the space it has, places the picture inside it and
-// repaints. The picture is never distorted: it keeps its proportions, and
-// what turns is the way it is shown, so a photo lying down can fill a stage
-// standing up and a standing photo can fill a wide stage. The orientation is
-// decided first; only afterwards the fill mode crops whatever sticks out.
+// repaints. The picture is never distorted nor turned: it keeps its own shape
+// inside the canvas, and the fill mode crops the excess when the shapes differ.
 export function layoutCanvases() {
   // A GPU ESTA EM BAIXO: nao se mexe no canvas.
   //
@@ -943,7 +918,6 @@ export function layoutCanvases() {
   const box = fCanvas.getBoundingClientRect();
 
   ratio = sizeCanvas(fCanvas, box);
-  display.turn = shouldTurn(box.width, box.height);
   updateGeometry(box);
   medirCantoDoPalco(box);
 

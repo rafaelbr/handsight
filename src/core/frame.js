@@ -38,39 +38,10 @@ export const frame = {
   scale: 1,
 };
 
-// The display can turn the picture a quarter turn, so a photo standing up
-// fills a wide stage and a photo lying down fills a tall one. The frame keeps
-// its own pixels: only the way the picture is shown changes.
-export const display = {
-  // 0: the picture as it is. 1: a quarter turn counterclockwise.
-  turn: 0,
-};
-
-// The picture is turned a quarter turn when it fills the stage better that
-// way: a photo lying down on a standing stage — a phone held upright, a
-// tablet in portrait — leaves half the stage empty, and turned it takes that
-// space; the same goes for a standing photo on a wide screen, where leaving
-// it upright would crop most of its height in fill mode.
-//
-// The decision is geometric and only looks at the full frame against the
-// stage, BEFORE the fill crop: the orientation that makes the picture bigger
-// is chosen first, and only then is the excess cropped at the edges.
-export function shouldTurn(boxWidth, boxHeight) {
-  if (!boxWidth || !boxHeight) return 0;
-
-  // The turn is worth it only when the picture standing up takes more of the
-  // stage than the picture lying down.
-  const standing = Math.min(boxWidth / frame.width, boxHeight / frame.height);
-  const turned = Math.min(boxWidth / frame.height, boxHeight / frame.width);
-  return turned > standing ? 1 : 0;
-}
-
-// The size the picture takes on the screen: the frame's own size, or its two
-// sides swapped.
+// The size the picture takes on the screen: the frame's own size. The picture
+// is never turned; the canvas fits it as it is.
 export function displaySize() {
-  return display.turn
-    ? { width: frame.height, height: frame.width }
-    : { width: frame.width, height: frame.height };
+  return { width: frame.width, height: frame.height };
 }
 
 // A point of the frame becomes a point of the picture as it is shown.
@@ -79,35 +50,17 @@ export function displaySize() {
 // the enlarged block. u runs along the width of the screen and v along its
 // height, both from 0 to 1.
 export function framePointToDisplay(x, y, region) {
-  if (!display.turn) {
-    return {
-      u: (x - region.sx) / region.sw,
-      v: (y - region.sy) / region.sh,
-    };
-  }
-
-  // Turned a quarter turn counterclockwise, the picture's top goes to the
-  // screen's left and its left goes to the screen's bottom: the frame's
-  // vertical axis runs left to right along the screen's width, and the
-  // frame's horizontal axis runs right to left along the screen's height.
   return {
-    u: (y - region.sy) / region.sh,
-    v: 1 - (x - region.sx) / region.sw,
+    u: (x - region.sx) / region.sw,
+    v: (y - region.sy) / region.sh,
   };
 }
 
 // The other way round: a point of the screen becomes a point of the frame.
 export function displayPointToFrame(u, v, region) {
-  if (!display.turn) {
-    return {
-      x: region.sx + u * region.sw,
-      y: region.sy + v * region.sh,
-    };
-  }
-
   return {
-    x: region.sx + (1 - v) * region.sw,
-    y: region.sy + u * region.sh,
+    x: region.sx + u * region.sw,
+    y: region.sy + v * region.sh,
   };
 }
 

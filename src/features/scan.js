@@ -559,8 +559,12 @@ function scanTick() {
   if (dt > 200) dt = 200;
 
   const region = getCrop();
+  // O último pixel é um inteiro: no recorte de preenchimento a largura pode
+  // ser fraccionária, e comparar o x inteiro com region.sw - 1 nunca dava
+  // verdade - a varredura ficava presa na última coluna, sem acabar.
+  const lastX = Math.max(0, Math.floor(region.sw - 1));
   scanXf += (effectiveSpeed() * dt) / 1000;
-  if (scanXf > region.sw - 1) scanXf = region.sw - 1;
+  if (scanXf > lastX) scanXf = lastX;
 
   const nx = Math.floor(scanXf);
   if (nx !== scanX && scanSnapshot) {
@@ -569,7 +573,7 @@ function scanTick() {
     if (info) emitNote(info, region.sx + nx, scanY, scanSnapshot);
   }
 
-  if (scanX >= region.sw - 1) {
+  if (scanX >= lastX) {
     endLine();
     return;
   }
@@ -636,8 +640,12 @@ function columnTick() {
   if (dt > 200) dt = 200;
 
   const plan = columnPlan();
+  // O mesmo cuidado da varredura de linhas: a última linha é um inteiro. Com
+  // o recorte de preenchimento, plan.lastY pode ter fracção, e o y inteiro
+  // nunca chegava lá: a descida parava no fundo sem terminar nem repetir.
+  const lastY = Math.max(Math.floor(plan.firstY), Math.floor(plan.lastY));
   scanYf += (effectiveSpeed() * dt) / 1000;
-  if (scanYf > plan.lastY) scanYf = plan.lastY;
+  if (scanYf > lastY) scanYf = lastY;
 
   const ny = Math.floor(scanYf);
   if (ny !== scanYCol) {
@@ -670,7 +678,7 @@ function columnTick() {
     if (probes.length) emitColumnFrame(probes);
   }
 
-  if (scanYCol >= plan.lastY) {
+  if (scanYCol >= lastY) {
     finishScan();
     return;
   }

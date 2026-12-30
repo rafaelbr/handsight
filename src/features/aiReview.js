@@ -11,10 +11,10 @@
 //
 // The polygons arrive in a normalised 0..999 space, the same convention
 // Florence-2 uses. They are rasterised onto a canvas the size of the frame and
-// then drawn with the same turn/crop path as the DeepLab mask, so both masks
-// line up with the picture and with each other.
+// then drawn with the same crop path as the DeepLab mask, so both masks line
+// up with the picture and with each other.
 
-import { frame, display } from "../core/frame.js";
+import { frame } from "../core/frame.js";
 import {
   getLastImage,
   getCrop,
@@ -785,14 +785,13 @@ function drawAiMask() {
   if (!aiCtx || !aiCanvas || !lastResult) return;
 
   // The mask canvas takes the shape of the visible region AS IT IS SHOWN:
-  // the crop of the picture drawn on the stage, with its sides swapped when
-  // the display is turned (a phone in portrait), and already the part that
-  // covers the canvas in fill mode. Sizing it to the frame instead would
-  // stretch the mask against the photo.
+  // the crop of the picture drawn on the stage, already the part that covers
+  // the canvas in fill mode. Sizing it to the frame instead would stretch the
+  // mask against the photo.
   const region = getCrop();
   const shown = {
-    width: Math.max(1, Math.round(display.turn ? region.sh : region.sw)),
-    height: Math.max(1, Math.round(display.turn ? region.sw : region.sh)),
+    width: Math.max(1, Math.round(region.sw)),
+    height: Math.max(1, Math.round(region.sh)),
   };
   if (aiCanvas.width !== shown.width || aiCanvas.height !== shown.height) {
     aiCanvas.width = shown.width;
@@ -801,8 +800,8 @@ function drawAiMask() {
   aiCtx.clearRect(0, 0, aiCanvas.width, aiCanvas.height);
 
   // The polygons live in the photo's own space, so they are filled in a
-  // scratch canvas the size of the frame and then drawn through the same
-  // turn/crop path as the DeepLab mask.
+  // scratch canvas the size of the frame and then drawn through the same crop
+  // path as the DeepLab mask.
   const width = frame.width;
   const height = frame.height;
   const scratch = document.createElement("canvas");
@@ -941,7 +940,7 @@ export function initAiReview() {
   descriptionBox = document.getElementById("aiDescription");
 
   // The AI mask is redrawn whenever the picture moves, so it keeps lining up
-  // with the photo: a new image, a turned window or a picked block.
+  // with the photo: a new image, a resized window or a picked block.
   document.addEventListener("handsight:layout", () => drawAiMask());
   document.addEventListener("handsight:mask", () => drawAiMask());
 }

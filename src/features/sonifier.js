@@ -2,7 +2,6 @@
 
 import {
   frame,
-  display,
   framePointToDisplay,
   displayPointToFrame,
 } from "../core/frame.js";
@@ -703,8 +702,7 @@ function playClassNote(index, probe, side, segmentation) {
 // two channels of information — position and level — never share the same
 // cue.
 //
-// Where the sound comes from: the side of the screen the probe is on. With
-// the picture turned, that is the turned axis, not the picture's own.
+// Where the sound comes from: the side of the screen the probe is on.
 function panForPoint(x, y) {
   const region = getCrop();
   const point = framePointToDisplay(x, y, region);
@@ -1111,8 +1109,7 @@ function releaseNote(immediate = false) {
  * painel aberto, sem câmara e sem treino): aí não há bloco nenhum para
  * andar, e a seta que não faz nada é pior do que uma seta apagada.
  *
- * As setas seguem o ECRÃ, não a imagem: com a imagem virada, a direita é a
- * direita no ecrã.
+ * As setas seguem o ECRÃ: a direita é a direita no ecrã.
  *
  * `fino` é o Shift: um pixel de cada vez, em vez do passo normal.
  *
@@ -1138,8 +1135,8 @@ export function moveProbe(dx, dy, fino = false, direcao = "") {
   }
 
   const start = framePointToDisplay(probe.x, probe.y, region);
-  const uSpan = display.turn ? region.sh : region.sw;
-  const vSpan = region.sw;
+  const uSpan = region.sw;
+  const vSpan = region.sh;
   let u = start.u;
   let v = start.v;
   if (dx < 0) u -= step / uSpan;
