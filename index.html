@@ -15,8 +15,8 @@
 <!-- Os tipos de letra sao servidos pelo proprio servidor da app (ver
      src/style.css): o Google Fonts saía com o IP e o User-Agent de quem
      abre, e a promessa de que nada mais sai do navegador ficava falsa. -->
-  <script type="module" crossorigin src="./assets/index-DqiR0QtY.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-1rSFjddw.css">
+  <script type="module" crossorigin src="./assets/index-CfH0mnuy.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BxyaTCJp.css">
 </head>
 <body>
 
@@ -38,41 +38,6 @@
 
 <div class="app">
 
-    <!-- ===== Barra do topo: marca, idioma, tema ===== -->
-    <header class="topbar">
-        <h1>
-            <span class="wordmark">Hand<span class="wm-accent">Sight</span></span>
-        </h1>
-        <div class="masthead-tools">
-            <!-- O idioma: um botão na barra do topo que abre um CARD grande,
-                 do mesmo formato do "?" (uma folha com título, nota e lista).
-                 O botão continua na barra, ao lado do tema e da Ajuda, e mostra
-                 o código do idioma em uso (EN/PT/ES). -->
-            <div class="langbox">
-                <button id="langToggle" class="lang-toggle" type="button"
-                        aria-expanded="false" aria-controls="p-lang" aria-haspopup="dialog"
-                        aria-label="Interface language">
-                    <span class="code" id="langCode">EN</span>
-                </button>
-            </div>
-            <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
-                <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M21 12.8A8.6 8.6 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/>
-                </svg>
-                <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="8" r="4"/>
-                    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
-                </svg>
-            </button>
-            <!-- O "?" abre a LISTA de assuntos (p-help): a explicação de cada
-                 um fica no segundo nível, como nas Configurações. O tutorial
-                 de como colocar uma imagem é um dos itens dessa lista - daí
-                 não haver aqui um segundo botão. -->
-            <button id="stageHelp" class="stage-help" type="button" aria-label="Help"
-                    aria-controls="p-help" aria-haspopup="dialog">?</button>
-        </div>
-    </header>
-
     <!-- ===== Palco: a imagem ===== -->
     <main class="stage">
 
@@ -80,15 +45,12 @@
 
             <div class="pane-body">
                 <div class="plate canvas-stage">
-                    <!-- O botao Original saiu do card e virou uma etiqueta
-                         colada na imagem: ao lado dela no desktop, acima dela
-                         no celular. Nunca por cima - a posicao sai das mesmas
-                         variaveis que a foto usa. -->
-                    <button type="button" id="originalFloat" class="original-float" aria-pressed="false" data-speech="Original">
-                        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="12" cy="12" r="2.2"/></svg>
-                        <span class="lb">Original</span>
-                    </button>
                     <canvas id="filtered" role="img" tabindex="0" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight" aria-describedby="filtered-desc" aria-label="HandSight perception simulation"></canvas>
+                    <!-- A marca d'água: a marca HandSight do antigo cabeçalho,
+                         discreta no canto superior esquerdo da imagem. Fica
+                         por cima das máscaras e por baixo das dicas; não
+                         apanha toques nem é lida pelo leitor de tela. -->
+                    <span class="canvas-watermark wordmark" data-i18n-skip aria-hidden="true">Hand<span class="wm-accent">Sight</span></span>
                     <!-- A lanterna: um botao FLUTUANTE no canto superior direito
                          da imagem. Vive sobre o canvas e nao na coluna de
                          accoes: assim o layout e o mesmo com ou sem lanterna
@@ -129,103 +91,95 @@
 
     </main>
 
-    <!-- ===== A coluna da direita: os controles em cima, o menu embaixo =====
-         O cartao dos controles e o menu vivem na mesma coluna, um sobre o
-         outro: o controle remoto em cima, o menu logo abaixo, como um
-         controle de verdade apoiado ao lado da imagem. -->
-
-    <div class="rail">
-
-        <!-- Quadrantes liga o modo quadrante: a grade aparece e os toques
-             escolhem o bloco. As setas andam entre os blocos - e a seta
-             ESQUERDA tem uma segunda funcao: com a camera aberta, onde nao
-             ha blocos para andar, ela PARA e VOLTA a ligar o processamento ao
-             vivo (a camera abre a processar). O botão Original mostra a foto
-             sem processamento, só na aparência. -->
-        <!-- O controle remoto: as setas em cruz, o botao do meio (Quadrantes) e,
-             abaixo, as origens de imagem e o Voltar - tudo no MESMO card, como
-             era antes. Com um painel aberto, o card inteiro continua por cima
-             dele: setas, Imagem, Camera e Voltar ficam ao alcance. -->
-        <section class="ctl-card" aria-label="Image controls">
-
-            <div class="ctl-main">
-                <span class="dir-hub" id="dirHub" aria-hidden="true"><b id="dirHubValue">-</b><small>Block</small></span>
-                <!-- O controle: as quatro setas em +, e o botao de Quadrantes
-                     bem no meio, onde o + tem o centro. -->
-                <div class="dir-pad" role="group" aria-label="Directional controls">
-                    <button type="button" id="dirUp" class="tool-btn dir" aria-label="Move probe up" disabled>
-                        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 12l6-6 6 6"/></svg>
-                    </button>
-                    <button type="button" id="dirLeft" class="tool-btn dir" aria-label="Move probe left" data-speech="Live processing" disabled>
-                        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-                    </button>
-                    <button type="button" id="quadMode" class="tool-btn quad" aria-pressed="false" aria-label="Quadrants" data-speech="Quadrants">
-                        <svg class="ic ic-quad" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M9.5 3.5v17M14.5 3.5v17M3.5 9.5h17M3.5 14.5h17"/></svg>
-                        <span class="lb">Quadrants</span>
-                    </button>
-                    <button type="button" id="dirRight" class="tool-btn dir" aria-label="Move probe right" disabled>
-                        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                    </button>
-                    <button type="button" id="dirDown" class="tool-btn dir" aria-label="Move probe down" disabled>
-                        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 12l6 6 6-6"/></svg>
-                    </button>
-                </div>
+    <!-- ===== O controles: todos os controlos num só bloco =====
+         Em retrato (rail em baixo) o d-pad em cruz fica à esquerda e a grelha
+         de teclas à direita; em paisagem/desktop (rail à direita) o d-pad fica
+         em cima e a grelha por baixo, com 2 colunas. O número de linhas/colunas
+         vem de src/features/remote.js: o que não couber passa para a folha
+         "Mais" (#p-more), movendo o próprio botão - nunca duplicando-o. -->
+    <div class="rail" id="rail" role="group" aria-label="Image controls">
+        <div class="remote" id="remote">
+            <span class="dir-hub" id="dirHub" aria-hidden="true"><b id="dirHubValue">-</b><small>Block</small></span>
+            <!-- O d-pad: as quatro setas em +, e o botão de Quadrantes bem no
+                 meio, onde o + tem o centro. As setas só mudam de quadrante:
+                 andam entre os blocos no modo quadrantes e ficam desligadas
+                 fora dele; com a câmera aberta, a seta esquerda liga e desliga
+                 o processamento ao vivo. -->
+            <div class="dir-pad" role="group" aria-label="Directional controls">
+                <button type="button" id="dirUp" class="tool-btn dir" aria-label="Move selection up" disabled>
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 12l6-6 6 6"/></svg>
+                </button>
+                <button type="button" id="dirLeft" class="tool-btn dir" aria-label="Move selection left" data-speech="Live processing" disabled>
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                </button>
+                <button type="button" id="quadMode" class="tool-btn quad" aria-pressed="false" aria-label="Quadrants" title="Quadrants" data-speech="Quadrants">
+                    <svg class="ic ic-quad" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M9.5 3.5v17M14.5 3.5v17M3.5 9.5h17M3.5 14.5h17"/></svg>
+                    <span class="lb">Quadrants</span>
+                </button>
+                <button type="button" id="dirRight" class="tool-btn dir" aria-label="Move selection right" disabled>
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+                <button type="button" id="dirDown" class="tool-btn dir" aria-label="Move selection down" disabled>
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 12l6 6 6-6"/></svg>
+                </button>
             </div>
 
-            <div class="ctl-actions">
-                <button type="button" id="pickImage" class="ctl-btn" aria-label="Image" data-acao="Add image">
+            <!-- A grelha de duas linhas: os botões de função, o idioma e o
+                 tema vivem aqui; o remote.js distribui-os pelas colunas que
+                 couberem e leva os restantes para #moreList. Voz, Segmentação,
+                 Quantização e IA Externa não têm botão aqui: vivem só nas
+                 Configurações, cada uma com o seu interruptor geral no topo da
+                 secção. -->
+            <div class="dock ctl-grid" id="dock" role="group" aria-label="Functions">
+                <button type="button" id="pickImage" class="ctl-btn" aria-label="Image" title="Image" data-acao="Add image">
                     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.4"/><path d="M20.5 16.5 15 11l-8 8.5"/></svg>
                     <span class="lb">Image</span>
                 </button>
-                <!-- A camera: o mesmo botao e duas accoes. A primeira vez liga a
-                     camera JA A PROCESSAR (o video ao vivo no palco, com o
+                <!-- A câmera: o mesmo botão e duas ações. A primeira vez liga a
+                     câmera JÁ A PROCESSAR (o vídeo ao vivo no palco, com o
                      HandSight inteiro a correr sobre ele); a segunda vez tira
-                     a foto do quadro actual e fecha a camera. O Voltar tambem
-                     tira a foto e fecha. -->
-                <button type="button" id="cameraBtn" data-fem class="ctl-btn" aria-pressed="false" aria-label="Open camera" data-speech="Camera">
+                     a foto do quadro atual e fecha a câmera. -->
+                <button type="button" id="cameraBtn" data-fem class="ctl-btn" aria-pressed="false" aria-label="Open camera" title="Open camera" data-speech="Camera">
                     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></svg>
                     <span class="lb">Camera</span>
                 </button>
-                <button type="button" id="voltar" class="ctl-btn" aria-label="Back" disabled>
-                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
-                    <span class="lb">Back</span>
+                <button class="dock-btn" type="button" role="switch" aria-checked="false" data-toggle="read" data-fem aria-describedby="dockHelp" aria-label="Reading" title="Reading">
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><path d="M9 4.5v3M15 16.5v3"/></svg>
+                    <span class="lb">Reading</span>
+                </button>
+                <button class="dock-btn" type="button" role="switch" aria-checked="false" data-toggle="train" aria-describedby="dockHelp" aria-label="Training" title="Training">
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="4"/><rect x="13" y="12" width="8" height="8" rx="1"/><path d="M8 17h4"/></svg>
+                    <span class="lb">Training</span>
+                </button>
+                <button id="langToggle" class="lang-toggle" type="button" title="Interface language"
+                        aria-expanded="false" aria-controls="p-lang" aria-haspopup="dialog"
+                        aria-label="Interface language">
+                    <span class="code" id="langCode">EN</span>
+                    <span class="lb">Language</span>
+                </button>
+                <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+                    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.8A8.6 8.6 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/>
+                    </svg>
+                    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4"/>
+                        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+                    </svg>
+                    <span class="lb">Theme</span>
+                </button>
+                <button id="stageHelp" class="stage-help" type="button" aria-label="Help" title="Help"
+                        aria-controls="p-help" aria-haspopup="dialog">?<span class="lb">Help</span></button>
+                <button id="settingsBtn" class="dock-btn dock-settings" type="button" data-panel="p-settings" aria-controls="p-settings" aria-haspopup="dialog" aria-label="Settings" title="Settings">
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M9 6h.01M9 12h.01M9 18h.01"/></svg>
+                    <span class="lb">Settings</span>
+                </button>
+                <button id="moreBtn" class="ctl-btn" type="button" aria-controls="p-more" aria-haspopup="dialog" aria-expanded="false" aria-label="More" title="More">
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>
+                    <span class="lb">More</span>
                 </button>
             </div>
-
-        </section>
-
-        <!-- ===== Menu, estilo app ===== -->
-        <nav class="dock" aria-label="Functions">
-            <button class="dock-btn" type="button" role="switch" aria-checked="false" data-toggle="quant" data-fem aria-describedby="dockHelp">
-                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h4.5v-4.5h4.5V9H19"/></svg>
-                <span class="lb">Quantization</span>
-            </button>
-            <button class="dock-btn" type="button" role="switch" aria-checked="false" data-toggle="seg" data-fem aria-describedby="dockHelp">
-                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
-                <span class="lb">Segmentation</span>
-            </button>
-            <button class="dock-btn" type="button" role="switch" aria-checked="false" data-toggle="read" data-fem aria-describedby="dockHelp">
-                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><path d="M9 4.5v3M15 16.5v3"/></svg>
-                <span class="lb">Reading</span>
-            </button>
-            <button class="dock-btn" type="button" role="switch" aria-checked="false" data-toggle="voice" data-fem aria-describedby="dockHelp">
-                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h3l5 4V5L7 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
-                <span class="lb">Voice</span>
-            </button>
-            <!-- O modo de treino ocupa o lugar que a IA Externa tinha no
-                 menu: a IA Externa tem o seu proprio botao no painel dela,
-                 e o treino e um modo - precisa de um botao que o ligue. -->
-            <button class="dock-btn" type="button" role="switch" aria-checked="false" data-toggle="train" aria-describedby="dockHelp">
-                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="4"/><rect x="13" y="12" width="8" height="8" rx="1"/><path d="M8 17h4"/></svg>
-                <span class="lb">Training</span>
-            </button>
-            <button class="dock-btn dock-settings" type="button" data-panel="p-settings" aria-controls="p-settings">
-                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M9 6h.01M9 12h.01M9 18h.01"/></svg>
-                <span class="lb">Settings</span>
-            </button>
             <span class="sr-only" id="dockHelp">Turns the function on or off. The settings of each function are in the Settings panel.</span>
-        </nav>
-
+        </div>
     </div>
 
 </div>
@@ -245,9 +199,9 @@
 
 <!-- 00 Idioma: o card grande do idioma, do mesmo formato da Ajuda. O botão da
      barra do topo abre-o; as setas andam na lista, o OK confirma a escolha e o
-     Voltar fecha. Os nomes dos idiomas são os nomes dos próprios idiomas -
+     X ou o Esc fecha. Os nomes dos idiomas são os nomes dos próprios idiomas -
      nunca traduzidos, é assim que se reconhece a língua. -->
-<section class="sheet sheet-lang" id="p-lang" role="dialog" aria-modal="false" aria-labelledby="p-lang-t" hidden>
+<section class="sheet sheet-lang" id="p-lang" role="dialog" aria-modal="true" aria-labelledby="p-lang-t" hidden>
     <div class="sheet-head">
         <span class="sheet-title" id="p-lang-t">Language</span>
         <div class="sheet-tools">
@@ -258,14 +212,14 @@
         <!-- A nota e UMA frase so, sem <b> no meio: a passagem de traducao
              casa o texto do no inteiro com a chave, e uma etiqueta no meio
              partiria a frase em pedacos que nao traduzem. -->
-        <p class="sheet-note">Choose a language with the arrows or by touch. OK confirms the choice and closes the card; Back closes it without changing anything.</p>
+        <p class="sheet-note">Choose a language by touch: the choice is applied at once and this panel closes. The X or Escape closes it without changing anything.</p>
         <ul class="settings-list" id="langList" aria-label="Interface language"></ul>
     </div>
 </section>
 
 <!-- 00 Configurações: a lista de seções. Os painéis de cada função hoje
      moram aqui dentro, no segundo nível: a lista escolhe, o painel abre. -->
-<section class="sheet sheet-settings" id="p-settings" role="dialog" aria-modal="false" aria-labelledby="p-settings-t" hidden>
+<section class="sheet sheet-settings" id="p-settings" role="dialog" aria-modal="true" aria-labelledby="p-settings-t" hidden>
     <div class="sheet-head">
         <span class="sheet-title" id="p-settings-t">Settings</span>
         <div class="sheet-tools">
@@ -273,13 +227,57 @@
         </div>
     </div>
     <div class="sheet-body">
-        <p class="sheet-note">Choose a section with the arrows or by touch. OK opens the selected one; Back returns one level, and closes the settings from here.</p>
+        <p class="sheet-note">Choose a section by touch. The X on a section returns to this list; the X on this list, or Escape, closes Settings.</p>
         <ul class="settings-list" id="settingsList" aria-label="Settings sections"></ul>
     </div>
 </section>
 
+<!-- 00b Ecrã: a imagem e a câmera preenchem o palco inteiro, cortando o
+     que sobra nas bordas, em vez de deixar faixas em volta. O interruptor
+     vale para a imagem parada e para a câmera ao vivo. -->
+<section class="sheet" id="p-display" role="dialog" aria-modal="true" aria-labelledby="p-display-t" hidden>
+    <div class="sheet-head">
+        <div class="sheet-title">
+            <span id="p-display-t">Display</span>
+            <button class="help" type="button" aria-label="Help: display" aria-describedby="help-display">?</button>
+        </div>
+        <div class="sheet-tools">
+            <button class="sheet-close" type="button" data-close aria-label="Close">✕</button>
+        </div>
+    </div>
+    <div class="sheet-body">
+        <span class="help-pop" id="help-display"><b>Display.</b> Screen fill makes the picture and the live camera cover the whole canvas, cropping the excess at the edges instead of leaving bands around them. It is on by default. The grid, the probe and the automatic reading keep working on exactly the same parts of the picture. Off shows the whole picture fitted inside the canvas. The choice is saved for the next visit.</span>
+        <div class="switchRow">
+            <label class="switch" for="fillOn">
+                <input type="checkbox" id="fillOn" data-fem role="switch" aria-describedby="fill-desc">
+                <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+                <span class="switch-text">Screen fill</span>
+            </label>
+            <span class="sr-only" id="fill-desc">When on, the picture and the live camera cover the whole canvas: they are enlarged until both sides fill the stage, and the excess is cropped at the edges. When off, the whole picture is fitted inside the canvas with bands around it. It is on by default, applies to the still image and to the camera, and the choice is saved for the next visit.</span>
+        </div>
+        <p class="sheet-note">On by default. Applies to the picture and to the live camera. The choice stays saved for the next visit.</p>
+    </div>
+</section>
+
+<!-- 00 Mais: as funções que não couberam nos controles. O remote.js
+     move para cá os próprios botões (sem duplicar ids nem ouvintes), pela
+     ordem de prioridade; com todos os controlos à vista, o botão Mais
+     desaparece e esta folha fica sem uso. -->
+<section class="sheet sheet-more" id="p-more" role="dialog" aria-modal="true" aria-labelledby="p-more-t" hidden>
+    <div class="sheet-head">
+        <span class="sheet-title" id="p-more-t">More</span>
+        <div class="sheet-tools">
+            <button class="sheet-close" type="button" data-close aria-label="Close">✕</button>
+        </div>
+    </div>
+    <div class="sheet-body">
+        <p class="sheet-note">Functions that did not fit on the controls. The X or Escape closes this panel.</p>
+        <div class="more-list" id="moreList" role="group" aria-label="More controls"></div>
+    </div>
+</section>
+
 <!-- 01 Imagem -->
-<section class="sheet" id="p-source" role="dialog" aria-modal="false" aria-labelledby="p-source-t" hidden>
+<section class="sheet" id="p-source" role="dialog" aria-modal="true" aria-labelledby="p-source-t" hidden>
     <div class="sheet-head">
         <div class="sheet-title">
             <span id="p-source-t">Image</span>
@@ -292,7 +290,7 @@
     <div class="sheet-body">
             
             
-            <span class="help-pop" id="help-source"><b>Source image.</b> Choose the photo to analyse: drag a file here, click to browse, or paste a direct image URL. Dropping the file anywhere on the window works too, and so does <b>Ctrl + V</b> with an image copied to the clipboard — handy for screenshots, and neither opens the system file dialog. It keeps its own resolution and is fitted into the canvas without being stretched or cropped: a photo lying down is shown a quarter turn when that fills the stage better.</span>
+            <span class="help-pop" id="help-source"><b>Source image.</b> Choose the photo to analyse: drag a file here, click to browse, or paste a direct image URL. Dropping the file anywhere on the window works too, and so does <b>Ctrl + V</b> with an image copied to the clipboard — handy for screenshots, and neither opens the system file dialog. It keeps its own resolution and is fitted into the canvas without being stretched or cropped. In Settings, Display, Screen fill (on by default) makes the picture and the live camera cover the whole canvas, cropping the excess at the edges; turn it off to fit the whole picture.</span>
         <div id="dropzone" role="button" tabindex="0" aria-label="Drag your image here, or click to browse. You can also drop a file anywhere on the window or paste with Control V.">
             <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="3" y="4" width="18" height="16" rx="2.5"/>
@@ -317,17 +315,17 @@
 </section>
 
 <!-- 02 Quantização -->
-<section class="sheet" id="p-quant" role="dialog" aria-modal="false" aria-labelledby="p-quant-t" hidden>
+<section class="sheet" id="p-quant" role="dialog" aria-modal="true" aria-labelledby="p-quant-t" hidden>
     <div class="sheet-head">
         <div class="sheet-title">
             <span id="p-quant-t">Quantization</span>
+            <label class="master" for="filterOn">
+                <input type="checkbox" id="filterOn" role="switch" checked aria-label="Quantization filter">
+                <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            </label>
             <button class="help" type="button" aria-label="Help: quantization" aria-describedby="help-params">?</button>
         </div>
         <div class="sheet-tools">
-            <label class="master" for="filterOn">
-                <input type="checkbox" class="switch-funcao" id="filterOn" role="switch" checked aria-label="Quantization filter">
-                <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
-            </label>
             <button class="sheet-close" type="button" data-close aria-label="Close">✕</button>
         </div>
     </div>
@@ -395,7 +393,7 @@
 <div id="segSlot"></div>
 
 <!-- 04 Leitura automática -->
-<section class="sheet" id="p-read" role="dialog" aria-modal="false" aria-labelledby="p-read-t" hidden>
+<section class="sheet" id="p-read" role="dialog" aria-modal="true" aria-labelledby="p-read-t" hidden>
     <div class="sheet-head">
         <div class="sheet-title">
             <span id="p-read-t">Automatic reading</span>
@@ -411,8 +409,7 @@
     </div>
     <div class="sheet-body">
             <span class="help-pop" id="help-auto"><b>Automatic reading.</b> When on, the probe reads by itself: the selected block if there is one, the whole picture otherwise. In the line sweep it crosses the area line by line, playing the gray level under it; the Vertical step slider sets the distance between scan lines as a percentage of the block height, and the first line is always read at the top. In column mode — the default — a centred vertical strip is split into equally spaced columns, and every column has a probe that descends at the same time as the others: each one plays its own note, comes from its own side, and sounds as loud as the brightness of the point; only the central column says the class it recognizes. The Probes slider sets how many columns the strip has, and it is always an odd number, so one probe sits exactly on the centre; the Strip width slider sets how wide the strip is, in quadrants of the picture — one quadrant is one block of the grid, so with a block selected it fills that whole block, and without a selection it goes from the middle third of the grid to the whole area. It reads the area once; if Auto-advance blocks is on, it then moves to the next block, and if Loop is on the cycle starts again: with a block selected and Auto-advance on, the whole picture is one cycle, so the loop waits for the last block and then starts again from the first. In column mode, Class notes replaces the continuous brightness reading: each probe plays its own note only when the class under it changes, and the Note length slider sets how long that note lasts; it needs the segmentation mask on. Pressing Esc stops it. The panel below shows the estimated reading time. With the live camera open, the reading works in column mode: the probes descend the live frame, and only the strip of the probes is quantized, so the camera keeps its rate; in line mode the reading waits for the picture, because the line sweep needs the whole image.</span>
-            <span class="sr-only" id="autoScan-desc">When on, the probe reads by itself: the selected block if there is one, the whole picture otherwise. In the line sweep it crosses the area line by line, playing the gray level under it; the Vertical step slider sets the distance between scan lines as a percentage of the block height, and the first line is always read at the top. In column mode — the default — a centred vertical strip is split into equally spaced columns, and every column has a probe that descends at the same time as the others: each one plays its own note, comes from its own side, and sounds as loud as the brightness of the point; only the central column says the class it recognizes. The Probes slider sets how many columns the strip has, and it is always an odd number, so one probe sits exactly on the centre; the Strip width slider sets how wide the strip is, in quadrants of the picture — one quadrant is one block of the grid, so with a block selected it fills that whole block, and without a selection it goes from the middle third of the grid to the whole area. It reads the area once; if Auto-advance blocks is on, it then moves to the next block, and if Loop is on the cycle starts again: with a block selected and Auto-advance on, the whole picture is one cycle, so the loop waits for the last block and then starts again from the first. In column mode, Class notes replaces the continuous brightness reading: each probe plays its own note only when the class under it changes, and the Note length slider sets how long that note lasts; it needs the segmentation mask on. Pressing Esc stops it. The panel below shows the estimated reading time. With the live camera open, the reading works in column mode: the probes descend the live frame, and only the strip of the probes is quantized, so the camera keeps its rate; in line mode the reading waits for the picture, because the line sweep needs the whole image.</span>
-        <span class="sr-only" id="scan-live" aria-live="polite"></span>
+            <span class="sr-only" id="autoScan-desc">When on, the probe reads by itself: the selected block if there is one, the whole picture otherwise. In the line sweep it crosses the area line by line, playing the gray level under it; the Vertical step slider sets the distance between scan lines as a percentage of the block height, and the first line is always read at the top. In column mode - the default - a centred vertical strip is split into equally spaced columns, and every column has a probe that descends at the same time as the others: each one plays its own note, comes from its own side, and sounds as loud as the brightness of the point; only the central column says the class it recognizes. The Probes slider sets how many columns the strip has, and it is always an odd number, so one probe sits exactly on the centre; the Strip width slider sets how wide the strip is, in quadrants of the picture - one quadrant is one block of the grid, so with a block selected it fills that whole block, and without a selection it goes from the middle third of the grid to the whole area. It reads the area once; if Auto-advance blocks is on, it then moves to the next block, and if Loop is on the cycle starts again: with a block selected and Auto-advance on, the whole picture is one cycle, so the loop waits for the last block and then starts again from the first. In column mode, Class notes replaces the continuous brightness reading: each probe plays its own note only when the class under it changes, and the Note length slider sets how long that note lasts; it needs the segmentation mask on. Pressing Esc stops it. The panel below shows the estimated reading time. With the live camera open, the reading works in column mode: the probes descend the live frame, and only the strip of the probes is quantized, so the camera keeps its rate; in line mode the reading waits for the picture, because the line sweep needs the whole image.</span>
 
         <div class="switchRow">
             <label class="switch" for="scanColumn">
@@ -503,17 +500,17 @@
 <!-- 05 Modo de treino: as imagens de formas geometricas -->
 
 <!-- 06 Orientação por voz -->
-<section class="sheet" id="p-voice" role="dialog" aria-modal="false" aria-labelledby="p-voice-t" hidden>
+<section class="sheet" id="p-voice" role="dialog" aria-modal="true" aria-labelledby="p-voice-t" hidden>
     <div class="sheet-head">
         <div class="sheet-title">
             <span id="p-voice-t">Voice guidance</span>
+            <label class="master" for="voiceGuidance">
+                <input type="checkbox" id="voiceGuidance" data-fem role="switch" checked aria-label="Voice guidance" aria-describedby="voiceGuidance-desc">
+                <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            </label>
             <button class="help" type="button" aria-label="Help: voice guidance" aria-describedby="help-audio">?</button>
         </div>
         <div class="sheet-tools">
-            <label class="master" for="voiceGuidance">
-                <input type="checkbox" class="switch-funcao" id="voiceGuidance" data-fem role="switch" checked aria-label="Voice guidance" aria-describedby="voiceGuidance-desc">
-                <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
-            </label>
             <button class="sheet-close" type="button" data-close aria-label="Close">✕</button>
         </div>
     </div>
@@ -610,17 +607,22 @@
 </section>
 
 <!-- 07 Revisão IA -->
-<section class="sheet" id="p-review" role="dialog" aria-modal="false" aria-labelledby="p-review-t" hidden>
+<section class="sheet" id="p-review" role="dialog" aria-modal="true" aria-labelledby="p-review-t" hidden>
     <div class="sheet-head">
         <div class="sheet-title">
             <span id="p-review-t">External AI</span>
+            <!-- O interruptor geral da IA Externa fica junto ao título: liga e
+                 desliga a máscara da IA no palco (o mesmo #aiMaskOn que antes
+                 ficava ao lado do botão Analisar imagem). Desligado, o corpo
+                 do painel fica inativo, como nas secções da Voz, da
+                 Segmentação e da Quantização. -->
+            <label class="master" for="aiMaskOn">
+                <input type="checkbox" id="aiMaskOn" role="switch" checked aria-label="Show AI mask">
+                <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            </label>
             <button class="help" type="button" aria-label="Help: External AI" aria-describedby="help-review">?</button>
         </div>
         <div class="sheet-tools">
-            <!-- A IA Externa nao tem interruptor: o botao do proprio painel
-                 ("Analisar imagen") e que dispara a analise. O interruptor
-                 que aqui estava pertencia ao botao do menu, que hoje e o do
-                 treino - e o que ficava aqui nao fazia nada. -->
             <button class="sheet-close" type="button" data-close aria-label="Close">✕</button>
         </div>
     </div>
@@ -665,7 +667,7 @@
      nem focavel. Enquanto o welcome esta aberto, o welcome move-os para
      dentro de si - um <dialog> modal cria o seu proprio contexto de
      empilhamento, e nada do que esta fora dele passa para a frente. -->
-<section class="sheet sheet-help" id="p-help" role="dialog" aria-modal="false" aria-labelledby="p-help-t" hidden>
+<section class="sheet sheet-help" id="p-help" role="dialog" aria-modal="true" aria-labelledby="p-help-t" hidden>
     <div class="sheet-head">
         <span class="sheet-title" id="p-help-t">Help</span>
         <div class="sheet-tools">
@@ -676,12 +678,12 @@
         <!-- A nota e UMA frase so, sem <b> no meio: a passagem de traducao
              casa o texto do no inteiro com a chave, e uma etiqueta no meio
              partiria a frase em pedacos que nao traduzem. -->
-        <p class="sheet-note">Choose a subject with the arrows or by touch. OK opens the selected one; Back returns one level, and closes the help from here.</p>
+        <p class="sheet-note">Choose a subject by touch. The X on a subject returns to this list; the X on this list, or Escape, closes Help.</p>
         <ul class="settings-list" id="helpList" aria-label="Help subjects"></ul>
     </div>
 </section>
 
-<section class="sheet" id="p-help-topic" role="dialog" aria-modal="false" aria-labelledby="p-help-topic-t" hidden>
+<section class="sheet" id="p-help-topic" role="dialog" aria-modal="true" aria-labelledby="p-help-topic-t" hidden>
     <div class="sheet-head">
         <span class="sheet-title" id="p-help-topic-t">Help</span>
         <div class="sheet-tools">
@@ -693,7 +695,7 @@
     <div class="sheet-body" id="helpTopicBody"></div>
 </section>
 
-<section class="sheet" id="p-safety" role="dialog" aria-modal="false" aria-labelledby="p-safety-t" hidden>
+<section class="sheet" id="p-safety" role="dialog" aria-modal="true" aria-labelledby="p-safety-t" hidden>
     <div class="sheet-head">
         <span class="sheet-title" id="p-safety-t">Safety and privacy</span>
         <div class="sheet-tools">
@@ -723,7 +725,7 @@
     </div>
 </section>
 
-<section class="sheet" id="p-howto" role="dialog" aria-modal="false" aria-labelledby="p-howto-t" hidden>
+<section class="sheet" id="p-howto" role="dialog" aria-modal="true" aria-labelledby="p-howto-t" hidden>
     <div class="sheet-head">
         <span class="sheet-title" id="p-howto-t">How to add an image</span>
         <div class="sheet-tools">
@@ -791,7 +793,7 @@
                         <text x="52" y="45" class="howto-label">Camera</text>
                     </svg>
                 </span>
-                <span class="howto-txt"><b>Or use the camera.</b> Press Camera: the live camera opens and processes what it sees. Press Back to close it and keep the picture. The camera is optional — with no camera or permission, HandSight tells you and the photo options keep working.</span>
+                <span class="howto-txt"><b>Or use the camera.</b> Press Camera: the live camera opens and processes what it sees. Press Camera again to close it and keep the picture. The camera is optional — with no camera or permission, HandSight tells you and the photo options keep working.</span>
             </li>
 
             <li class="howto-step">
@@ -818,19 +820,18 @@
             </li>
         </ol>
 
-        <!-- Sem botao "Entendi": o tutorial sai pelo X (que fecha a folha) e
-             pelo Voltar (que volta para a lista) - o mesmo que todos os outros
-             paineis. Um botao a mais aqui seria so um caminho diferente para
-             a mesma saida. -->
+        <!-- Sem botao "Entendi": o X devolve à lista da Ajuda (e o Esc faz o
+             mesmo); o X da lista fecha a Ajuda. Um botao a mais aqui seria so
+             um caminho diferente para a mesma saida. -->
     </div>
 </section>
 
 <!-- A descricao do canvas, para o leitor de tela. Vive aqui, fora de
      qualquer folha escondida: o `aria-describedby` do canvas aponta para
      ela, e uma folha com `hidden` nao contaria. -->
-<span class="sr-only" id="filtered-desc">The simulated sensor output: the reference image reduced to the chosen brightness levels and smoothed by the median filter, updated whenever the settings or the image change. With Quantization off, this panel shows the untouched photograph instead. With Colourise on, every level carries the real colour of that part of the photograph; with Colourise off, the panel is gray levels only. With the Original button on, this panel shows the untouched photograph for comparison, while everything else — tone, sweep, mask and voice — keeps measuring the processed picture. Press and hold on the image to hear the brightness level under the pointer as a musical note: level 1, the darkest, plays C (do), then D (re), E (mi) and so on up the scale. Drag to glide between notes; release to stop. With this panel focused, the arrow keys move the probe and play the same notes. With Spatial audio on, the note also moves to the side that matches the position of the probe on this panel. The Automatic reading switch plays the same notes by itself, on the selected block or on the whole picture: in line mode the probe sweeps the area row by row, one kernel high per line with a short pause between lines, at the speed set in the settings; in column mode a centred strip is split into equally spaced columns and all the probes descend together.</span>
+<span class="sr-only" id="filtered-desc">The simulated sensor output: the reference image reduced to the chosen brightness levels and smoothed by the median filter, updated whenever the settings or the image change. With Quantization off, this panel shows the untouched photograph instead. With Colourise on, every level carries the real colour of that part of the photograph; with Colourise off, the panel is gray levels only. Press and hold on the image to hear the brightness level under the pointer as a musical note: level 1, the darkest, plays C (do), then D (re), E (mi) and so on up the scale. Drag to glide between notes; release to stop. With this panel focused, the arrow keys move between blocks while Quadrants is on. With Spatial audio on, the note also moves to the side that matches the position of the probe on this panel. The Automatic reading switch plays the same notes by itself, on the selected block or on the whole picture: in line mode the probe sweeps the area row by row, one kernel high per line with a short pause between lines, at the speed set in the settings; in column mode a centred strip is split into equally spaced columns and all the probes descend together.</span>
 
-<section class="sheet" id="p-train" role="dialog" aria-modal="false" aria-labelledby="p-train-t" hidden>
+<section class="sheet" id="p-train" role="dialog" aria-modal="true" aria-labelledby="p-train-t" hidden>
     <div class="sheet-head">
         <div class="sheet-title">
             <span id="p-train-t">Training</span>
@@ -960,15 +961,15 @@
                                 <span>Open the live camera and hear what it sees as you move; when you close it, the picture stays on the screen.</span>
                             </div>
                         </li>
-                        <!-- Onde esta o manual. O ? do canto superior direito -
-                             aqui e na app - abre a lista de assuntos, e cada
-                             assunto tem o resumo e o passo a passo. Fica na
-                             MESMA lista das funcoes (sem cartao a parte): e
-                             uma linha a mais, como as outras. -->
+                        <!-- Onde esta o manual. O ? do welcome (aqui) e o ?
+                             do controles (na app) abrem a lista de
+                             assuntos, e cada assunto tem o resumo e o passo a
+                             passo. Fica na MESMA lista das funcoes (sem cartao
+                             a parte): e uma linha a mais, como as outras. -->
                         <li class="welcome-feature">
                             <div>
                                 <b>Help when you need it</b>
-                                <span>The help button is at the top right: it opens a quick guide with a list of all the functions.</span>
+                                <span>The Help button opens a quick guide with a list of all the functions.</span>
                             </div>
                         </li>
                     </ul>
@@ -1074,6 +1075,9 @@
     </dialog>
 
 <div id="status" class="sr-only" role="status" aria-live="polite"></div>
+<!-- A voz da leitura automática quando a Orientação por voz está desligada:
+     vive fora da folha, para o leitor de tela a ouvir com o painel fechado. -->
+<span class="sr-only" id="scan-live" aria-live="polite"></span>
 
 
 </body>
