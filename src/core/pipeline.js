@@ -4,7 +4,6 @@
 // capped so the filters stay quick, and it is never turned or squeezed. The
 // canvas takes the shape of the screen, and the picture is fitted inside it.
 
-import defaultLandscapeUrl from "../assets/canadian-rockies-river.jpg";
 import { t } from "./i18n.js";
 import {
   frame,
@@ -214,6 +213,7 @@ export function isCameraLive() {
 export function setLiveVideo(video) {
   const estavaLigada = liveVideo !== null;
   liveVideo = video;
+  atualizaPalcoVazio();
 
   if (liveTimer) {
     cancelAnimationFrame(liveTimer);
@@ -301,6 +301,26 @@ export function getFilteredImageData() {
 
 export function getLastImage() {
   return lastImage;
+}
+
+// A instrucao do palco vazio: aparece quando nao ha fotografia nem camera, e
+// sai quando a primeira imagem chega. O texto vive no HTML (e o passe de
+// idioma tradu-lo); aqui so se mostra ou esconde. Enquanto esta visivel, o
+// canvas aponta-a no aria-describedby para o leitor de tela a ouvir ao chegar
+// ao palco; com imagem, o aria-describedby volta a ser so a descricao do
+// painel.
+function atualizaPalcoVazio() {
+  const empty = document.getElementById("stageEmpty");
+  const canvas = document.getElementById("filtered");
+  if (!empty) return;
+  const vazio = !hasImage() && !liveVideo;
+  empty.hidden = !vazio;
+  if (canvas) {
+    const ids = vazio ? "filtered-desc stageEmpty" : "filtered-desc";
+    if (canvas.getAttribute("aria-describedby") !== ids) {
+      canvas.setAttribute("aria-describedby", ids);
+    }
+  }
 }
 
 // Where the visible picture sits inside the canvas, in CSS pixels. There is
@@ -1327,6 +1347,7 @@ export function drawImageToCanvas(img) {
   } catch (error) {
     whiteGains = NEUTRAL_GAINS;
     baseImageData = null;
+    atualizaPalcoVazio();
     showStatus(t("status.corsImage"), 3000);
     return;
   }
@@ -1334,30 +1355,15 @@ export function drawImageToCanvas(img) {
   // A new picture starts without an enlarged block.
   crop = null;
   layoutCanvases();
+  atualizaPalcoVazio();
 
   document.dispatchEvent(new CustomEvent("handsight:image"));
   applyFilter();
 }
 
-// Load the bundled landscape once so the tool is useful before the first upload.
-function loadDefaultImage() {
-  const img = new Image();
-  img.alt = "Canadian Rockies with a river under a cloudy sky";
-  img.onload = () => {
-    // A camera aberta tem o palco: quem abriu a camera quer a camera, e a
-    // imagem do fundo nao entra por cima dela. (E, se entrasse, a frame
-    // mudava de tamanho com o ao vivo ligado - e a mascara passava a medir
-    // a fotografia em vez da camera.)
-    if (liveVideo) return;
-    drawImageToCanvas(img);
-  };
-  img.onerror = () => showStatus(t("status.defaultLoadFailed"), 4000);
-  img.src = defaultLandscapeUrl;
-}
-
 export function initPipeline() {
   // Com guarda, como os tres interruptores a seguir: um controle em falta no
-  // HTML nao pode matar o init inteiro - o palco ficava sem a imagem de
+  // HTML nao pode matar o init inteiro - o palco ficava sem a instrucao de
   // entrada e sem filtro, sem nenhum aviso.
   if (levelsInput)
     levelsInput.addEventListener("input", () => {
@@ -1385,7 +1391,7 @@ export function initPipeline() {
   }
 
   watchLayout();
-  loadDefaultImage();
+  atualizaPalcoVazio();
 }
 
 // =====================================================================

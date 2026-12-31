@@ -58,7 +58,7 @@ exato de cada um e uma sugestão. O que já estava bem continua como está.
 | B1 | **As setas não avançam dentro de uma secção das Configurações ou da Ajuda.** (Resolvido em 24/12/2026 ao remover a navegação de painéis pelo d-pad: agora usa-se toque, Tab/Enter e X/Esc.) | `src/features/settings.js`, `src/features/helpList.js` | — |
 | B2 | **Cinco interruptores não existem para o leitor de tela**: `#filterOn`, `#autoScan`, `#voiceGuidance`, `#trainOn` e `#segOn` estão com `display:none !important`. Ficam fora da árvore de acessibilidade — e o interruptor mestre da Voz é um deles: não se pode desligar a voz dentro do painel | `src/style.css:4404-4406` | Trocar o `display:none` por `clip-path`/opacidade, mantendo o desenho mas deixando o interruptor na árvore |
 | B3 | **A leitura automática e o treino não são anunciados com o painel fechado**: as regiões `#scan-live` e `#train-live` estão dentro das folhas, que estão fechadas | `index.html:412`, `index.html:850` | Encaminhar as duas mensagens para o `#status`, que é a região viva que está sempre presente |
-| B4 | **O estado do SegNeXt e o aviso offline só existem dentro da folha de Segmentação**: quem está noutro painel não ouve nada | `src/features/deeplab.js:212`, `:231` | Espelhar as duas mensagens no `#status` |
+| B4 | **O estado do SegNeXt e o aviso offline só existem dentro da folha de Segmentação**: quem está noutro painel não ouve nada. (Resolvido em 31/12/2026: o estado do modelo — a carregar, carregado, erro — aparece numa faixa visível no palco, é espelhado no `#status` e falado pela voz da app; o aviso offline já passava pelo `#status`.) | `src/features/segnext.js`, `src/features/segnext.worker.js` | — |
 
 ### Média
 
@@ -85,7 +85,7 @@ exato de cada um e uma sugestão. O que já estava bem continua como está.
 | C3 | O treino fala fora da fila e fora da velocidade da app (`speak` directo) | `src/features/training.js:317-336` |
 | C4 | A revisão com IA fala fora da fila, ignora o interruptor mestre e a velocidade | `src/features/aiReview.js:645`, `:654` |
 | C7 | `cutSpeech()` corta a leitura da cor ao mexer num interruptor | `src/features/sonifier.js` |
-| C9 | O que a app não diz e devia: o painel, a selecção, o progresso do SegNeXt e a leitura automática | (geral) |
+| C9 | O que a app não diz e devia: o painel, a selecção e a leitura automática (o progresso do SegNeXt passou a ser dito e mostrado no palco) | (geral) |
 
 ### Já resolvidos por esta fase
 
@@ -100,7 +100,7 @@ exato de cada um e uma sugestão. O que já estava bem continua como está.
 
 1. ~~Navegação por setas dentro das secções das Configurações e da Ajuda (B1)~~ — resolvido: os painéis usam toque, Tab/Enter e X/Esc, sem d-pad/OK.
 2. Tirar `.switch-funcao` do `display:none` (B2).
-3. Regiões vivas para a leitura, o treino e o SegNeXt (B3, B4).
+3. Regiões vivas para a leitura, o treino e o SegNeXt (B3, B4 — o B4 está resolvido: o estado do modelo vai para o palco, o `#status` e a voz).
 4. Eliminar a duplicação de vozes (C2, C3, C4).
 5. Resolver a sobreposição entre a fala da app e o `#status` (C1).
 6. Desabilitar ou renomear as setas sem função (B6 — feito).
@@ -143,8 +143,12 @@ inválidos; contraste do foco ≥ 5,3:1.
 O `#status` é só para leitor de tela. Falhas de câmera também aparecem numa
 faixa visível no palco, com **Fechar**, e dizem o que fazer: nenhuma câmera,
 permissão negada (como autorizar), ligação sem HTTPS/localhost ou câmera
-ocupada. Não há câmera simulada no caminho do usuário; a simulação é só de
-desenvolvimento, com `?cam=sim`.
+ocupada. A carga do modelo de segmentação tem a mesma faixa visível no palco
+(a carregar, carregado, erro), espelhada no `#status` e falada pela voz. Com o
+palco vazio, o palco mostra por escrito como juntar uma imagem (botão Imagem
+ou Câmera do menu, e a Ajuda para os detalhes) e o canvas aponta essa
+instrução no `aria-describedby`. Não há câmera simulada no caminho do
+usuário; a simulação é só de desenvolvimento, com `?cam=sim`.
 
 ## Verificação
 

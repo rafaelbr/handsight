@@ -2,6 +2,10 @@
 
 ## `src/assets/canadian-rockies-river.jpg`
 
+Used by the development test pages (`docs/teste-*.html`) and the local test
+suite; it is not bundled into the app - the stage starts empty and the first
+picture is the one the user chooses.
+
 - **Title:** Clouds over Mountains and River
 - **Creator:** John De Leon
 - **Original:** https://www.pexels.com/photo/clouds-over-mountains-and-river-12597374/

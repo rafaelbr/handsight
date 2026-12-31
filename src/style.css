@@ -1360,7 +1360,89 @@ canvas {
 
 }
 
+/* O palco vazio: a instrucao de entrada, no meio do cartao. Nao apanha
+   toques (o palco continua a receber o foco e o leitor de tela) e sai quando
+   chega a primeira imagem ou a camera. */
+.stage-empty {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: clamp(18px, 5vw, 48px);
+    text-align: center;
+    pointer-events: none;
+    color: var(--ink);
+}
 
+.stage-empty[hidden] { display: none; }
+
+.stage-empty-title {
+    margin: 0;
+    font-size: clamp(20px, 3.6vw, 30px);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+}
+
+.stage-empty-text {
+    margin: 0;
+    max-width: 36ch;
+    color: var(--ink-2);
+    font-size: clamp(14px, 1.9vw, 17px);
+    line-height: 1.5;
+}
+
+/* O aviso do modelo no palco: uma linha visivel para quem ve o ecra (o
+   leitor de tela ouve-a pelo #status, a voz da app pela fila de avisos). */
+.stage-notice {
+    position: absolute;
+    left: 50%;
+    bottom: clamp(10px, 2.4vw, 22px);
+    z-index: 5;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100% - 2 * clamp(10px, 2.4vw, 22px));
+    padding: 8px 12px;
+    color: #f2ede5;
+    background: rgba(18, 17, 15, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    font-family: var(--sans);
+    font-size: clamp(12px, 1.6vw, 14px);
+    line-height: 1.35;
+    text-align: left;
+    pointer-events: none;
+}
+
+.stage-notice[hidden] { display: none; }
+
+.stage-notice-spinner {
+    flex: 0 0 auto;
+    width: 12px;
+    height: 12px;
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    border-top-color: var(--accent-strong);
+    border-radius: 50%;
+    animation: seg-worker-spin 0.8s linear infinite;
+}
+
+.stage-notice[data-state="ready"] .stage-notice-spinner {
+    animation: none;
+    border-color: var(--accent-strong);
+}
+
+.stage-notice[data-state="error"] .stage-notice-spinner {
+    animation: none;
+    border-color: var(--accent-strong);
+    border-style: dotted;
+}
 
 .grid-overlay {
 
@@ -2347,6 +2429,8 @@ canvas {
     * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 
     .segWorkerSpinner { animation: none !important; border-color: var(--accent); }
+
+    .stage-notice-spinner { animation: none !important; }
 
 }
 

@@ -574,6 +574,12 @@ async function carregaModelo(url, run, forcarCpu, temQ8, urlLeve) {
   const guardado = MODELOS.get(url);
   if (guardado) return guardado;
 
+  // A carga comeca aqui, depois da fila e da cache: quem espera por esta carga
+  // ouve o aviso uma vez; quem chega depois encontra-a pronta e nao ouve nada.
+  // Vai com runId 0 (fora de qualquer rodada): o aviso e do modelo, nao de uma
+  // rodada que pode ser cancelada ou trocada a meio da carga.
+  post("model", { state: "loading" }, 0);
+
   configurarWasm();
 
   const caps = await capacidadesDoDispositivo(forcarCpu);
@@ -700,6 +706,8 @@ async function carregaModelo(url, run, forcarCpu, temQ8, urlLeve) {
     gpu: descricaoGpu,
   };
   MODELOS.set(registo.url, registo);
+  // O modelo esta pronto: o aviso do palco passa a "carregado" e a voz dize-lo.
+  post("model", { state: "loaded", url: registo.url, device: deviceUsado }, 0);
   // A GPU caiu na carga e o modelo leve da CPU ficou no lugar do backbone
   // pedido: a próxima rodada já o encontra, sem voltar a carregar.
   if (registoUrl !== url) MODELOS.set(url, registo);
@@ -734,6 +742,9 @@ async function recarregaNaCpu(registo, run, urlLeve) {
   // seguinte na CPU falha com "memory access out of bounds". Sem a entrada na
   // tabela, o garbage collector liberta-a.
   if (MODELOS.get(url)?.model === registo.model) MODELOS.delete(url);
+  // A carga do modelo leve na CPU comeca agora: o palco diz que o modelo esta
+  // a carregar ate ele estar pronto (aviso do modelo, runId 0).
+  post("model", { state: "loading" }, 0);
   const dtypeCpu = registo.dtype === "q8" ? "q8" : "fp32";
   if (urlCpu !== url) {
     await garantirPesosNaCache(urlCpu, dtypeCpu, run);
@@ -749,6 +760,7 @@ async function recarregaNaCpu(registo, run, urlLeve) {
   ]);
   const novo = { ...registo, url: urlCpu, model: modelo, processor: processador, device: "wasm" };
   MODELOS.set(urlCpu, novo);
+  post("model", { state: "loaded", url: urlCpu, device: "wasm" }, 0);
   return novo;
 }
 

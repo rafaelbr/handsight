@@ -108,8 +108,8 @@ export default {
     // la pantalla es quien más las necesita.
     "Turns the function on or off. The settings of each function are in the Settings panel.":
       "Activa o desactiva la función. Los ajustes de cada función están en el panel de Ajustes.",
-    "Choose the backbone that runs the 150 ADE20K classes. MSCAN-S is the default and the lightest that is still as precise as the SegFormer-B3; MSCAN-L is the most precise; MSCAN-T is the fastest and the smallest. Every option is 17, 53, 106 or 187 MB and comes with the app, and changing it analyses the photograph again.":
-      "Elige el backbone que ejecuta las 150 clases de ADE20K. MSCAN-S es el predeterminado, y el más ligero que sigue siendo tan preciso como SegFormer-B3; MSCAN-L es el más preciso; MSCAN-T es el más rápido y el más pequeño. Cada opción weighs 17, 53, 106 o 187 MB y viene con la app, y al cambiarla se analiza la foto otra vez.",
+    "Choose the backbone that runs the 150 ADE20K classes. MSCAN-S is the default and the lightest that is still as precise as the SegFormer-B3; MSCAN-L is the most precise; MSCAN-T is the fastest and the smallest. Every option is 17, 53, 106 or 187 MB and loads on the first analysis, staying cached for offline use; changing it analyses the photograph again.":
+      "Elige el backbone que ejecuta las 150 clases de ADE20K. MSCAN-S es el predeterminado, y el más ligero que sigue siendo tan preciso como SegFormer-B3; MSCAN-L es el más preciso; MSCAN-T es el más rápido y el más pequeño. Cada opción pesa 17, 53, 106 o 187 MB y se carga en el primer análisis, quedando guardada para el uso sin conexión; al cambiarla se analiza la foto otra vez.",
     "When on, the probe reads by itself: the selected block if there is one, the whole picture otherwise. In the line sweep it crosses the area line by line, playing the gray level under it; the Vertical step slider sets the distance between scan lines as a percentage of the block height, and the first line is always read at the top. In column mode — the default — a centred vertical strip is split into equally spaced columns, and every column has a probe that descends at the same time as the others: each one plays its own note, comes from its own side, and sounds as loud as the brightness of the point; only the central column says the class it recognizes. The Probes slider sets how many columns the strip has, and it is always an odd number, so one probe sits exactly on the centre; the Strip width slider sets how wide the strip is, in quadrants of the picture — one quadrant is one block of the grid, so with a block selected it fills that whole block, and without a selection it goes from the middle third of the grid to the whole area. It reads the area once; if Auto-advance blocks is on, it then moves to the next block, and if Loop is on the cycle starts again: with a block selected and Auto-advance on, the whole picture is one cycle, so the loop waits for the last block and then starts again from the first. In column mode, Class notes replaces the continuous brightness reading: each probe plays its own note only when the class under it changes, and the Note length slider sets how long that note lasts; it needs the segmentation mask on. Pressing Esc stops it. The panel below shows the estimated reading time. With the live camera open, the reading works in column mode: the probes descend the live frame, and only the strip of the probes is quantized, so the camera keeps its rate; in line mode the reading waits for the picture, because the line sweep needs the whole image.":
       "Cuando está activado, la sonda lee sola: el bloque seleccionado, si hay uno, y la imagen entera en caso contrario. En el barrido por filas recorre el área fila a fila, tocando el nivel de gris que hay debajo; el control Paso vertical fija la distancia entre las líneas de barrido como porcentaje de la altura del bloque, y la primera línea se lee siempre arriba. En modo por columnas — el predeterminado — una franja vertical centrada se divide en columnas igualmente espaciadas, y cada columna tiene una sonda que baja al mismo tiempo que las demás: cada una toca su nota, viene de su lado, y suena con el volumen del brillo de ese punto; solo la columna central dice la clase que reconoce. El control Sondas fija cuántas columnas tiene la franja, y siempre es un número impar, para que una sonda quede exactamente en el centro; el control Ancho de la franja fija lo ancha que es, en cuadrantes de la imagen — un cuadrante es un bloque de la rejilla, así que, con un bloque seleccionado, llena ese bloque entero, y sin selección va del tercio central de la rejilla hasta el área entera. Lee el área una vez; si Avance automático de bloques está activado, pasa después al bloque siguiente, y si Repetir está activado el ciclo vuelve a empezar: con un bloque seleccionado y el avance automático activado, la imagen entera es un ciclo, así que el ciclo espera al último bloque y vuelve a empezar por el primero. En modo por columnas, las Notas de clase sustituyen a la lectura continua del brillo: cada sonda toca su nota solo cuando cambia la clase que hay debajo, y el control Duración de la nota fija cuánto dura esa nota; necesita la máscara de segmentación activada. Pulsar Esc la detiene. El panel de abajo muestra el tiempo estimado de lectura. Con la cámara en vivo abierta, la lectura funciona en modo Columna: las sondas bajan por el fotograma en vivo, y solo la franja de las sondas se cuantiza, para que la cámara mantenga su cadencia; en modo por filas la lectura espera a la imagen, porque el barrido por filas necesita la imagen entera.",
     "The manual is here. Tap the ? in the top corner to open Help and read the tutorial.":
@@ -374,8 +374,8 @@ export default {
     "Overall confidence": "Confianza general",
     "is the average confidence of the classes on the mask, with each class counting according to the area it covers. The model runs in a background worker, and its weights are kept for the offline use.":
       "es la confianza media de las clases que aparecen en la máscara, con cada clase pesando según el área que cubre. El modelo se ejecuta en un trabajador en segundo plano, y sus pesos quedan guardados para el uso sin conexión.",
-    "When on, the detected classes are overlaid on panel B and spoken with audio guidance when the class changes. The model comes with the app, so there is nothing to download.":
-      "Activada, las clases detectadas se superponen sobre el panel B y se pronuncian con la guía de audio cuando cambia la clase. El modelo viene con la app, así que no hay nada que descargar.",
+    "When on, the detected classes are overlaid on panel B and spoken with audio guidance when the class changes. The model is loaded on the first analysis and its weights are kept for offline use.":
+      "Activada, las clases detectadas se superponen sobre el panel B y se pronuncian con la guía de audio cuando cambia la clase. El modelo se carga en el primer análisis y sus pesos quedan guardados para el uso sin conexión.",
     "Hide detected classes that occupy less than the selected percentage of the image.":
       "Oculta las clases detectadas que ocupan menos del porcentaje seleccionado de la imagen.",
     "Hide the whole class when its average confidence is below the selected threshold. A class the model is unsure about is removed as a whole, never in pieces.":
@@ -696,6 +696,10 @@ export default {
     // La ayuda de p-howto (el tutorial ilustrado de la foto)
     "What it does and why it helps: HandSight turns a picture into sound. The picture is the reference for everything else - the tones, the reading, the mask and the voice - so the first thing to do is to put one on the stage.":
       "Qué hace y para qué sirve: HandSight convierte una imagen en sonido. La imagen es la referencia para todo lo demás - los tonos, la lectura, la máscara y la voz - así que lo primero es poner una en el escenario.",
+
+    // La instrucción del escenario vacío.
+    "No picture yet": "Aún no hay imagen",
+    "Press Image in the menu or Camera to add a picture. Open Help for details.": "Pulsa Imagen en el menú o Cámara para añadir una imagen. Abre Ayuda para ver los detalles.",
   },
 
   msg: {
@@ -714,7 +718,6 @@ export default {
     // Status line
     "status.processing": "Procesando...",
     "status.corsImage": "Esa imagen no se puede leer (CORS)",
-    "status.defaultLoadFailed": "No se pudo cargar la imagen predeterminada",
     "status.notImage": "Ese archivo no es una imagen",
     "status.imageReadFailed": "No se pudo leer esa imagen",
     "status.fileReadFailed": "No se pudo leer ese archivo",
@@ -779,15 +782,17 @@ export default {
     "ai.noDescription": "La IA no dio una descripción",
     "ai.region": "Región",
     "segnext.loading": "Cargando SegNeXt…",
+    "segnext.modelLoading": "Cargando el modelo SegNeXt…",
     "segnext.downloading": "Descargando el modelo:",
     "segnext.done": "Máscara de SegNeXt lista",
+    "segnext.modelLoaded": "Modelo SegNeXt cargado.",
     "segnext.failed": "SegNeXt falló",
     "segnext.gpuLost":
       "La GPU de este dispositivo falló. El análisis sigue en la CPU, con el modelo ligero; la próxima visita vuelve a probar la GPU.",
     "segnext.modelMissing":
       "El modelo no está disponible. Conecte la red y recargue la página; después del primer análisis queda guardado.",
     "segnext.backbone.note":
-      "{name}: {mb} MB, unos {miou} mIoU en ADE20K. Todos los backbones vienen con la app; cambiarlo analiza la foto otra vez.",
+      "{name}: {mb} MB, unos {miou} mIoU en ADE20K. Todos los backbones se cargan en el primer análisis y después quedan guardados; cambiarlo analiza la foto otra vez.",
     // El card del idioma: la línea elegida y la confirmación.
     "lang.set": "Ahora el idioma es {name}.",
 "segnext.backbone.help": "Backbone del SegNeXt (actual: {name}). Cambiarlo recarga el modelo y analiza la foto de nuevo.",

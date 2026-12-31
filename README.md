@@ -162,7 +162,7 @@ HandSight is released under the **Apache License 2.0**. See [`LICENSE`](LICENSE)
 - **Code:** Apache-2.0.
 - **SegNeXt models:** Apache-2.0 (Guo et al., *SegNeXt: Rethinking Convolutional Attention Design for Semantic Segmentation*, NeurIPS 2022).
 - **Fonts:** self-hosted in `src/fonts/`; the brand font Squarish Sans CT SC is under the SIL Open Font License 1.1 (see [`src/fonts/OFL.txt`](src/fonts/OFL.txt)).
-- **Initial photograph:** *Clouds over Mountains and River* by John De Leon, Pexels License (see [`IMAGE-CREDITS.md`](IMAGE-CREDITS.md)).
+- **Test photograph** (`src/assets/canadian-rockies-river.jpg`, used by the development test pages, not bundled into the app): *Clouds over Mountains and River* by John De Leon, Pexels License (see [`IMAGE-CREDITS.md`](IMAGE-CREDITS.md)).
 
 ---
 

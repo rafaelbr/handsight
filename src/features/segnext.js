@@ -22,10 +22,11 @@
 // selectors are gone, replaced by the backbone selector.
 
 import { frame } from "../core/frame.js";
-import { getBaseImageData, repintarPalco, vigiarPalco } from "../core/pipeline.js";
+import { getBaseImageData, repintarPalco, vigiarPalco, showStatus } from "../core/pipeline.js";
 import { aoMorrerGPU } from "../core/gpuSonda.js";
 import { t } from "../core/i18n.js";
 import { setSegmentationSource } from "./deeplab.js";
+import { anunciaLeitura } from "./sonifier.js";
 import { acumular, contar } from "../core/perf.js";
 
 // The backbones the panel offers. Each one is a whole model: its own weights,
@@ -270,12 +271,34 @@ export function cancelSegnext() {
   imagemAtual = null;
   busy = false;
   setBusy(false);
+  limparErroModelo();
 }
 
 function ensureWorker() {
   if (worker) return worker;
   worker = new Worker(new URL("./segnext.worker.js", import.meta.url), {
     type: "module",
+  });
+  // O aviso do modelo e do WORKER, nao de uma rodada: chega aqui mesmo que a
+  // rodada que pediu a carga tenha sido cancelada ou trocada (o runId 0 do
+  // aviso nunca casa com o runId de uma rodada, por isso o listener da rodada
+  // ignora-o e este, que vive enquanto o worker viver, apanha-o sempre).
+  worker.addEventListener("message", (event) => {
+    const { type, data } = event.data || {};
+    if (type === "model") {
+      if (data?.state === "loading") comecouCargaModelo();
+      else if (data?.state === "loaded") terminouCargaModelo();
+      return;
+    }
+    // O progresso do download dos pesos aparece no aviso do palco enquanto a
+    // carga esta em curso; a voz so fala no inicio e no fim.
+    if (type === "status" && estadoModelo === "loading" && data?.stage === "downloading") {
+      detalheCarga = {
+        mb: Math.round((data.loaded / 1048576) * 10) / 10,
+        total: Math.round((data.total / 1048576) * 10) / 10,
+      };
+      renderAvisoModelo();
+    }
   });
   worker.addEventListener("error", (event) => {
     // A GPU do telefone morre sozinha - ecra bloqueado, app em segundo plano,
@@ -288,6 +311,7 @@ function ensureWorker() {
       spinner: false,
       state: "error",
     });
+    falhouModelo("segnext.failed");
     if (/gpu|GPUBuffer|external Instance|AbortError|device/i.test(texto)) {
       gpuFalhou = true;
       // A GPU deste aparelho ja crashou o processo grafico. Fica marcado:
@@ -345,6 +369,97 @@ function sendStatus(text, options = {}) {
   if (span) span.textContent = text;
 }
 
+// ---- O aviso do modelo no palco ----
+//
+// O aviso vive no palco, nao na folha de Segmentacao (que esta fechada na
+// maior parte do tempo). Um estado so, tres destinos: o texto visivel no
+// palco, o espelho no #status (a regiao viva do leitor de tela) e a voz da
+// app (anunciaLeitura, que respeita a Orientacao por voz). O worker avisa
+// quando uma carga comeca e quando acaba; uma carga que ja esta em cache nao
+// avisa nada, porque nada foi carregado.
+const AVISO_MODELO_MS = 6000;
+let estadoModelo = "idle"; // idle | loading | loaded | error
+let detalheCarga = null; // { mb, total } durante o download dos pesos
+let erroModelo = null; // chave de msg do erro (para trocar de idioma)
+let avisoModeloTimer = 0;
+
+function textoDoAvisoModelo() {
+  if (estadoModelo === "loading") {
+    if (detalheCarga && Number.isFinite(detalheCarga.mb)) {
+      return detalheCarga.total > 0
+        ? `${t("segnext.downloading")} ${detalheCarga.mb} / ${detalheCarga.total} MB`
+        : `${t("segnext.downloading")} ${detalheCarga.mb} MB`;
+    }
+    return t("segnext.modelLoading");
+  }
+  if (estadoModelo === "loaded") return t("segnext.modelLoaded");
+  if (estadoModelo === "error" && erroModelo) return t(erroModelo);
+  return "";
+}
+
+function renderAvisoModelo() {
+  const box = document.getElementById("stageNotice");
+  const span = document.getElementById("stageNoticeText");
+  if (!box || !span) return;
+  const texto = textoDoAvisoModelo();
+  if (!texto) {
+    box.hidden = true;
+    return;
+  }
+  box.hidden = false;
+  box.dataset.state = estadoModelo === "loaded" ? "ready" : estadoModelo;
+  if (span.textContent !== texto) span.textContent = texto;
+}
+
+function anunciarModelo(texto, duracao) {
+  if (!texto) return;
+  showStatus(texto, duracao);
+  anunciaLeitura(texto, { tipo: "aviso" });
+}
+
+function comecouCargaModelo() {
+  const jaEstava = estadoModelo === "loading";
+  estadoModelo = "loading";
+  detalheCarga = null;
+  erroModelo = null;
+  clearTimeout(avisoModeloTimer);
+  renderAvisoModelo();
+  if (jaEstava) return;
+  anunciarModelo(textoDoAvisoModelo(), 8000);
+}
+
+function terminouCargaModelo() {
+  estadoModelo = "loaded";
+  detalheCarga = null;
+  erroModelo = null;
+  clearTimeout(avisoModeloTimer);
+  renderAvisoModelo();
+  anunciarModelo(textoDoAvisoModelo(), 5000);
+  avisoModeloTimer = setTimeout(() => {
+    if (estadoModelo !== "loaded") return;
+    estadoModelo = "idle";
+    renderAvisoModelo();
+  }, AVISO_MODELO_MS);
+}
+
+function falhouModelo(chave) {
+  estadoModelo = "error";
+  detalheCarga = null;
+  erroModelo = chave || "segnext.failed";
+  clearTimeout(avisoModeloTimer);
+  renderAvisoModelo();
+  anunciarModelo(textoDoAvisoModelo(), 6000);
+}
+
+// Um erro antigo nao fica no palco quando uma rodada nova comeca: se o modelo
+// estiver em cache, o resultado chega sem passar por "carregando".
+function limparErroModelo() {
+  if (estadoModelo !== "error") return;
+  estadoModelo = "idle";
+  erroModelo = null;
+  renderAvisoModelo();
+}
+
 // No button: the analysis starts on its own when the engine is chosen. The
 // busy state goes on the panel itself.
 function setBusy(on) {
@@ -384,6 +499,7 @@ export function runSegnext(onDone, imagem = null) {
   busy = true;
   setBusy(true);
   sendStatus(t("segnext.loading"));
+  limparErroModelo();
   // A janela perigosa: enquanto o modelo carrega e corre, o browser pode
   // reiniciar a GPU e o canvas do palco fica vazio. A vigia confirma, de
   // tempos a tempos, que a fotografia continua la.
@@ -403,6 +519,7 @@ export function runSegnext(onDone, imagem = null) {
       spinner: false,
       state: "error",
     });
+    falhouModelo("segnext.failed");
     if (resposta) resposta(null);
     return;
   }
@@ -547,6 +664,9 @@ export function runSegnext(onDone, imagem = null) {
       sendStatus(
         semModelo ? t("segnext.modelMissing") : `${t("segnext.failed")} (${data.message})`,
         { spinner: false, state: "error" },
+      );
+      falhouModelo(
+        semModelo ? "segnext.modelMissing" : foiGpu ? "segnext.gpuLost" : "segnext.failed",
       );
 
       // Quem pediu esta rodada fica Ã  espera da que vem a seguir: a referÃªncia
@@ -767,6 +887,12 @@ export function initSegnext() {
       });
   }
   refreshSegnextLabels();
+
+  // O aviso do modelo no palco e escrito a partir das mensagens da lingua
+  // activa: quando o idioma muda, o aviso que estiver visivel muda com ele.
+  document.addEventListener("handsight:locale", () => {
+    if (estadoModelo !== "idle") renderAvisoModelo();
+  });
 
   // Trocar o backbone Ã© trocar o modelo: a anÃ¡lise roda de novo com o peso novo.
   // Quem decide a fila Ã© o runSegnext â€” se o motor estiver ocupado, o pedido

@@ -393,8 +393,8 @@ function saiDoTreino({ restaurarImagem = true } = {}) {
 
   // The photograph only goes back if it is still the one that was there: a new
   // picture loaded during the training owns the stage now. With no photograph
-  // to go back to (the default image failed to load), the training picture
-  // stays on the stage - it is a picture like any other.
+  // to go back to (the stage started empty, without a picture), the training
+  // picture stays on the stage - it is a picture like any other.
   const aindaENosso = getLastImage() === imagemDoTreino;
   if (restaurarImagem && aindaENosso && imagemGuardada) {
     // The flag is still up, so the picture goes back without the model
