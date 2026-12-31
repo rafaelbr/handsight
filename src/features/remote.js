@@ -1,10 +1,14 @@
 // O controle remoto universal: o d-pad e a grelha de teclas num só bloco.
 //
-// Em retrato (o rail fica em baixo): d-pad à esquerda (140 px) e grelha à
-// direita, com duas linhas de 68 px (140 px de altura, como o d-pad). O
-// botão tem ícone por cima e o nome por baixo; o número de colunas é o que
-// couber com um mínimo de 64 px por botão e as colunas esticam até à margem
-// direita, para o ar ser o mesmo em todo o lado:
+// Em retrato (o rail fica em baixo): a grelha fica à esquerda e o d-pad à
+// direita, com duas linhas de 68 px (140 px de altura, como o d-pad). As
+// colunas correm no sentido contrário no ecrã (direction: rtl): a coluna 1 é
+// a da direita, colada às setas, e a última é a da esquerda - a mesma
+// progressão da paisagem, onde a primeira linha é a de cima, junto ao d-pad.
+// A ordem do DOM não muda: o leitor de tela lê Imagem, Câmera, Leitura...
+// como em paisagem. O botão tem ícone por cima e o nome por baixo; o número
+// de colunas é o que couber com um mínimo de 44 px por botão e as colunas
+// esticam até à margem esquerda, para o ar ser o mesmo em todo o lado:
 //
 //   colunas = floor((larguraDisponível + 4) / (64 + 4))
 //
@@ -85,8 +89,8 @@ function remoteColumnGap() {
 }
 
 function computePortraitColumns() {
-  // Abaixo de 320 px a grelha fica com duas colunas: a Câmera passa para
-  // "Mais" e os lugares fixos (Imagem, Ajuda, Ajustes, Mais) cabem inteiros.
+  // Abaixo de 320 px a grelha fica com duas colunas: a Ajuda passa para
+  // "Mais" e os lugares fixos (Imagem, Câmera, Ajustes, Mais) cabem inteiros.
   if (window.innerWidth < 320) return 2;
 
   const styles = getComputedStyle(rail);
@@ -139,24 +143,38 @@ function computePortraitLayout() {
   const slotFor = new Array(slots).fill(null);
   const overflow = [];
 
+  // A coluna 1 é a que fica junto às setas (à direita no ecrã, por causa do
+  // direction: rtl no ctl-grid); as restantes afastam-se para a esquerda,
+  // como as linhas em paisagem se afastam para baixo. Assim Imagem/Câmera
+  // são sempre o primeiro par a contar do d-pad, nas duas orientações.
   const put = (col, row, id) => {
     slotFor[(col - 1) * 2 + row] = id;
   };
 
   put(1, 0, "image");
+  put(1, 1, "camera");
   put(cols, 0, "settings");
 
-  if (cols > 2) {
-    put(1, 1, "camera");
-    put(cols - 1, 1, "help");
+  let anchors = 3;
+  if (allFit) {
+    // Com 4 colunas tudo cabe: Ajustes e Ajuda fecham a última coluna,
+    // como em paisagem fecham a última linha.
+    put(cols, 1, "help");
+    anchors += 1;
   } else {
-    put(1, 1, "help");
-    overflow.push("camera");
+    put(cols, 1, "more");
+    anchors += 1;
+    if (cols >= 3) {
+      put(cols - 1, 1, "help");
+      anchors += 1;
+    } else {
+      // Com 2 colunas não sobra lugar para a Ajuda ao lado de Imagem e
+      // Câmera; vai para "Mais", como em paisagem com 2 linhas.
+      overflow.push("help");
+    }
   }
 
-  if (!allFit) put(cols, 1, "more");
-
-  const capacity = allFit ? QUEUE.length : Math.max(0, slots - 5);
+  const capacity = allFit ? QUEUE.length : Math.max(0, slots - anchors);
   const direct = QUEUE.slice(0, capacity);
   overflow.push(...QUEUE.slice(capacity));
 
@@ -251,8 +269,11 @@ function applyLayout(layout) {
   const active = document.activeElement;
 
   // A ordem no DOM segue a ordem dos lugares: coluna a coluna em retrato
-  // (grid-auto-flow: column) e linha a linha em paisagem (row). Mover um nó
-  // não perde os ouvintes já ligados.
+  // (grid-auto-flow: column) e linha a linha em paisagem (row). É a mesma
+  // ordem nas duas orientações (Imagem, Câmera, fila, Ajustes, Ajuda/Mais):
+  // o que muda é só onde cada coluna aparece no ecrã - no retrato o CSS
+  // espelha as colunas (direction: rtl) para a primeira ficar junto às
+  // setas. Mover um nó não perde os ouvintes já ligados.
   const gridOrder = slotFor.filter(Boolean);
   for (const id of gridOrder) {
     const el = nodes[id];

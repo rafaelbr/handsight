@@ -34,10 +34,10 @@ ficou como opção, para não haver melhora "invisível" nem limitação escondi
 ## Layout de 24 de dezembro de 2026: sem cabeçalho, controle remoto único e painéis modais
 
 - **Sem barra do topo**: o palco da imagem é a primeira linha do ecrã (em retrato) ou a coluna da esquerda (em paisagem). Idioma, tema e Ajuda passaram para o controle remoto.
-- **Um só controle remoto**: d-pad em cruz à esquerda (3 × 44 px, intervalos de 4 px) e grelha de duas linhas à direita, com o nome por baixo do ícone nos botões de função; o d-pad fica só com ícone. Todos os botões têm `aria-label` e `title`.
-- **Lugares fixos**: Imagem (topo) e Câmera (base) na coluna 1, junto ao d-pad; Ajustes (topo) e Mais (base) na última coluna; Ajuda na base da coluna anterior. Os restantes lugares seguem a fila: Leitura, Treino, Idioma e Tema. Voz, Segmentação, Quantização e IA Externa vivem só nas Configurações, cada uma com o seu interruptor geral no topo da secção.
-- **Colunas dinâmicas**: `floor((larguraDisponível + 4) / 68)`, limitada a 2–4 colunas (4 × 2 = 8 lugares). Em retrato o rail ocupa a largura toda até 496 px, centrado; em paisagem é a coluna da direita (168–196 px). Nunca há transbordo horizontal.
-- **Capacidade**: com 4 colunas em retrato ou 4 linhas em paisagem cabem os 8 controlos e o botão "Mais" desaparece. Abaixo disso, os lugares fixos e o "Mais" ocupam os seus lugares e a fila enche o resto (em 390 px: 3 colunas, Leitura em directo e Treino, Idioma e Tema em "Mais"; abaixo de 320 px: 2 colunas, a Câmera passa para "Mais").
+- **Um só controle remoto**: grelha de duas linhas e d-pad em cruz, com o nome por baixo do ícone nos botões de função; o d-pad fica só com ícone. Em retrato a grelha fica à esquerda e as setas à direita; em paisagem as setas ficam em cima e a grelha por baixo. Todos os botões têm `aria-label` e `title`.
+- **A mesma progressão nas duas orientações**: a coluna 1 é sempre a que fica junto às setas — Imagem (topo) e Câmera (base); Ajustes (topo) e Mais/Ajuda (base) fecham a última coluna, e Ajuda na base da coluna anterior quando não cabe tudo. Em retrato o CSS espelha as colunas (`direction: rtl` na grelha), sem mudar a ordem do DOM: o leitor de tela e o Tab continuam a ler Imagem, Câmera, Leitura, Treino... como em paisagem, e os botões de Imagem/Câmera ficam sempre colados nas setas. Os restantes lugares seguem a fila: Leitura, Treino, Idioma e Tema. Voz, Segmentação, Quantização e IA Externa vivem só nas Configurações, cada uma com o seu interruptor geral no topo da secção.
+- **Colunas dinâmicas**: `floor((larguraDisponível + 4) / 48)`, limitada a 2-4 colunas (4 × 2 = 8 lugares). Em retrato o rail ocupa a largura toda até 496 px, centrado; em paisagem é a coluna da direita (168-196 px). Nunca há transbordo horizontal.
+- **Capacidade**: com 4 colunas em retrato ou 4 linhas em paisagem cabem os 8 controlos e o botão "Mais" desaparece. Abaixo disso, os lugares fixos e o "Mais" ocupam os seus lugares e a fila enche o resto (em 390 px: 3 colunas, Leitura em directo e Treino, Idioma e Tema em "Mais"; abaixo de 320 px: 2 colunas, a Ajuda passa para "Mais" e Imagem, Câmera, Ajustes e Mais mantêm os seus lugares).
 - **"Mais"**: lista só as funções que não couberam, mais Idioma e Tema quando não cabem. Os próprios botões são movidos para `#moreList` (sem clones, sem ids duplicados, com os ouvintes e estados sincronizados). Quando tudo cabe, o botão "Mais" desaparece.
 - **Painéis modais**: todas as folhas da app são de ecrã inteiro, com `aria-modal="true"`. Ao abrir, o foco entra no painel; o Tab fica preso lá dentro; o resto da app fica inerte; o X ou o Esc fecham e devolvem o foco ao botão que abriu. Nas Configurações e na Ajuda, o X (e o Esc) num painel de segundo nível volta à lista; na lista, fecha o painel. O Idioma aplica e fecha ao toque.
 - **Sem navegação de painéis pelo controle**: o d-pad e o botão do meio (OK) deixaram de navegar listas ou painéis. As setas continuam a andar entre blocos/sonda, o centro liga e desliga os Quadrantes (largando o bloco escolhido) e o botão Câmera fecha a câmera e fica com a imagem.
@@ -122,8 +122,8 @@ inválidos; contraste do foco ≥ 5,3:1.
 
 - **Todos os controlos são só com ícone** no controle remoto e em "Mais". O
   rótulo visual está oculto; o `aria-label` e o `title` continuam lá.
-- **Abaixo de 320 px** a grelha fica com 2 colunas: a Câmera passa para "Mais"
-  para Imagem, Ajuda, Ajustes e Mais manterem os seus lugares.
+- **Abaixo de 320 px** a grelha fica com 2 colunas: a Ajuda passa para "Mais"
+  para Imagem, Câmera, Ajustes e Mais manterem os seus lugares.
 - **Nas telas em que tudo não cabe**, as funções excedentes passam para "Mais",
   sem nunca haver transbordo horizontal; a partir de 7 colunas o botão "Mais"
   desaparece.

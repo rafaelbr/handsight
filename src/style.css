@@ -6110,13 +6110,16 @@ input[type="range"]::-moz-range-thumb {
     .welcome-page--intro .welcome-feature { padding: 3px 0; }
 }
 /* =====================================================================
-   LAYOUT SEM CABEÇALHO — CONTROLE REMOTO ÚNICO E PAINÉIS MODAIS
+   LAYOUT SEM CABEÇALHO - CONTROLE REMOTO ÚNICO E PAINÉIS MODAIS
    =====================================================================
    A imagem ocupa o ecrã (sem barra do topo). Todos os controlos vivem num só
-   controle remoto: o d-pad à esquerda e a grelha de teclas de 44 px à
-   direita, com duas linhas preenchidas coluna a coluna pelo remote.js.
-   O que não couber passa para a folha "Mais" (#p-more). Os painéis são
-   folhas de ecrã inteiro, com aria-modal="true", sem desvios de rail. */
+   controle remoto: a grelha de teclas e o d-pad. Em retrato a grelha fica
+   à esquerda e as setas à direita, com duas linhas preenchidas coluna a
+   coluna pelo remote.js (as colunas aparecem no ecrã da direita para a
+   esquerda, a primeira - Imagem, Câmera - colada às setas); em paisagem o
+   d-pad fica em cima e a grelha por baixo. O que não couber passa para a
+   folha "Mais" (#p-more). Os painéis são folhas de ecrã inteiro, com
+   aria-modal="true", sem desvios de rail. */
 
 html,
 body {
@@ -6642,12 +6645,15 @@ body {
 /* =====================================================================
    RETRATO: O MESMO AR EM TORNO E ENTRE OS DOIS BLOCOS
    =====================================================================
-   O rail é a barra de baixo: d-pad (140 px) à esquerda, menu à direita.
-   A grelha estica até à margem direita (colunas 1fr com mínimo de 44 px)
+   O rail é a barra de baixo: menu à esquerda, d-pad (140 px) à direita.
+   A grelha estica até à margem esquerda (colunas 1fr com mínimo de 44 px)
    e tem 140 px de altura (2 x 68 + 4), o mesmo que o d-pad; assim o ar de
    cima e de baixo é --rail-pad nos dois blocos, e à esquerda, no meio e à
    direita também. O remote.js escolhe o número de colunas pelo mínimo de
-   64 px por botão; aqui as colunas crescem para preencher o espaço. */
+   44 px por botão; aqui as colunas crescem para preencher o espaço. As
+   colunas aparecem no ecrã da direita para a esquerda (direction: rtl, no
+   bloco lá em baixo): a coluna 1 - Imagem e Câmera - fica colada às
+   setas, como a primeira linha fica junto ao d-pad em paisagem. */
 @media (max-aspect-ratio: 1/1) {
     #rail .remote .ctl-grid {
         flex: 1 1 0;
@@ -6792,12 +6798,21 @@ body {
 }
 
 @media (max-aspect-ratio: 1/1) {
-    /* No retrato o menu fica à esquerda e as setas à direita. */
+    /* No retrato o menu fica à esquerda e as setas à direita. A coluna 1 do
+       menu é a que está junto às setas: direction: rtl põe a primeira coluna
+       à direita, sem mudar a ordem do DOM (o leitor de tela continua a ler
+       Imagem, Câmera, Leitura... como em paisagem). Os botões voltam a ltr
+       para o ícone e o nome não serem afetados. */
     .rail .remote {
         flex-direction: row-reverse;
     }
 
+    #rail .remote .ctl-grid {
+        direction: rtl;
+    }
+
     #rail .remote .ctl-grid > button {
+        direction: ltr;
         width: 100%;
         min-width: 44px;
     }
