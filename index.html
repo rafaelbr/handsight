@@ -15,8 +15,8 @@
 <!-- Os tipos de letra sao servidos pelo proprio servidor da app (ver
      src/style.css): o Google Fonts saía com o IP e o User-Agent de quem
      abre, e a promessa de que nada mais sai do navegador ficava falsa. -->
-  <script type="module" crossorigin src="./assets/index-CiivfuK8.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BxyaTCJp.css">
+  <script type="module" crossorigin src="./assets/index-Cu9ocSe5.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BHAyRq7z.css">
 </head>
 <body>
 
@@ -92,11 +92,15 @@
     </main>
 
     <!-- ===== O controles: todos os controlos num só bloco =====
-         Em retrato (rail em baixo) o d-pad em cruz fica à esquerda e a grelha
-         de teclas à direita; em paisagem/desktop (rail à direita) o d-pad fica
-         em cima e a grelha por baixo, com 2 colunas. O número de linhas/colunas
-         vem de src/features/remote.js: o que não couber passa para a folha
-         "Mais" (#p-more), movendo o próprio botão - nunca duplicando-o. -->
+         Em retrato (rail em baixo) a grelha de teclas fica à esquerda e o
+         d-pad em cruz à direita; as colunas da grelha correm no sentido
+         contrário no ecrã, de modo que a primeira (Imagem, Câmera) fica
+         colada às setas - a mesma progressão da paisagem, em que a primeira
+         linha fica junto ao d-pad. Em paisagem/desktop (rail à direita) o
+         d-pad fica em cima e a grelha por baixo, com 2 colunas. O número de
+         linhas/colunas vem de src/features/remote.js: o que não couber passa
+         para a folha "Mais" (#p-more), movendo o próprio botão - nunca
+         duplicando-o. -->
     <div class="rail" id="rail" role="group" aria-label="Image controls">
         <div class="remote" id="remote">
             <span class="dir-hub" id="dirHub" aria-hidden="true"><b id="dirHubValue">-</b><small>Block</small></span>
