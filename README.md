@@ -2,7 +2,7 @@
 
 **HandSight** is an open-source assistive web app that turns an image into sound for **blind and visually impaired users**. The brightness of each point becomes a musical note, the picture can read itself aloud line by line, and the app speaks colours and recognised objects in English, Portuguese or Spanish. Everything runs in the browser: no account, no backend, and nothing is uploaded unless you use the optional AI Review.
 
-**Try it in your browser (no install):** [rafaelbr.github.io/handsight-app](https://rafaelbr.github.io/handsight-app/)
+**Try it in your browser (no install):** [rafaelbr.github.io/handsight](https://rafaelbr.github.io/handsight/)
 
 It is also a PWA: install it on a phone or computer and it opens offline, with on-device image segmentation (SegNeXt, 150 ADE20K classes).
 
@@ -85,8 +85,8 @@ The live camera adds a torch with auto/on/off modes, and turns the current frame
 | Modern browser (WebGPU optional) | running the app; falls back to WASM/CPU | — |
 
 ```bash
-git clone https://github.com/rafaelbr/handsight-app.git
-cd handsight-app
+git clone https://github.com/rafaelbr/handsight.git
+cd handsight
 npm ci
 npm run dev        # http://localhost:5173
 ```
@@ -105,7 +105,7 @@ npm run pwa        # build + preview
 
 The app has one segmentation engine: **SegNeXt** (MSCAN + LightHamHead) with the 150 classes of ADE20K, running entirely in the browser.
 
-The ONNX weights are not stored in the repository (they total 363 MB, and GitHub rejects files over 100 MB). Download them from the release [**models-v1**](https://github.com/rafaelbr/handsight-app/releases/tag/models-v1) and place each `model.onnx` at the path below.
+The ONNX weights are not stored in the repository (they total 363 MB, and GitHub rejects files over 100 MB). Download them from the release [**models-v1**](https://github.com/rafaelbr/handsight/releases/tag/models-v1) and place each `model.onnx` at the path below.
 
 | Backbone | Size | mIoU (ADE20K) | Role | Place at |
 |---|---|---|---|---|
@@ -120,7 +120,7 @@ Without the weights, the rest of the app works; only segmentation is unavailable
 
 ## Install as an app (PWA)
 
-Open the [demo](https://rafaelbr.github.io/handsight-app/) over HTTPS in Chrome and choose **Install app** (or **Add to Home screen**). Once installed, the app opens without the browser and works offline: the service worker caches the app shell and automatically stores the MSCAN-S and MSCAN-T weights. The photo you open stays in the page and is never cached.
+Open the [demo](https://rafaelbr.github.io/handsight/) over HTTPS in Chrome and choose **Install app** (or **Add to Home screen**). Once installed, the app opens without the browser and works offline: the service worker caches the app shell and automatically stores the MSCAN-S and MSCAN-T weights. The photo you open stays in the page and is never cached.
 
 A service worker only runs in a secure context (`https://` or `localhost`).
 
@@ -169,7 +169,7 @@ HandSight is released under the **Apache License 2.0**. See [`LICENSE`](LICENSE)
 ## Structure
 
 ```text
-handsight-app/
+handsight/
 ├── index.html · vite.config.js · package.json
 ├── public/
 │   ├── manifest.webmanifest   # installable PWA
