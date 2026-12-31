@@ -15,8 +15,8 @@
 <!-- Os tipos de letra sao servidos pelo proprio servidor da app (ver
      src/style.css): o Google Fonts saía com o IP e o User-Agent de quem
      abre, e a promessa de que nada mais sai do navegador ficava falsa. -->
-  <script type="module" crossorigin src="./assets/index-Cu9ocSe5.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BHAyRq7z.css">
+  <script type="module" crossorigin src="./assets/index-XKQKZQPv.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-qZOVGB7B.css">
 </head>
 <body>
 
@@ -46,6 +46,14 @@
             <div class="pane-body">
                 <div class="plate canvas-stage">
                     <canvas id="filtered" role="img" tabindex="0" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight" aria-describedby="filtered-desc" aria-label="HandSight perception simulation"></canvas>
+                    <!-- A instrução do palco vazio: sem fotografia nem câmara, o
+                         palco diz o que fazer. Cada texto é um nó só (o passe
+                         de idioma traduz o valor inteiro); o pipeline
+                         esconde-a quando há imagem ou vídeo. -->
+                    <div class="stage-empty" id="stageEmpty">
+                        <p class="stage-empty-title">No picture yet</p>
+                        <p class="stage-empty-text">Press Image in the menu or Camera to add a picture. Open Help for details.</p>
+                    </div>
                     <!-- A marca d'água: a marca HandSight do antigo cabeçalho,
                          discreta no canto superior esquerdo da imagem. Fica
                          por cima das máscaras e por baixo das dicas; não
@@ -84,6 +92,14 @@
                     <span class="grid-hint" id="scanHint" aria-hidden="true" hidden></span>
                     <span class="color-swatch" id="colorSwatch" aria-hidden="true" hidden></span>
                     <span class="color-name" id="colorName" aria-hidden="true" hidden></span>
+                    <!-- O aviso do modelo no palco: visível para quem vê o ecrã;
+                         o leitor de tela ouve-o pelo #status e a voz da app pela
+                         fila de avisos. aria-hidden para o leitor não o ler duas
+                         vezes (o #status já o diz). -->
+                    <div class="stage-notice" id="stageNotice" aria-hidden="true" hidden>
+                        <span class="stage-notice-spinner" aria-hidden="true"></span>
+                        <span id="stageNoticeText"></span>
+                    </div>
                 </div>
             </div>
 

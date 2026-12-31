@@ -1,6 +1,6 @@
 // O service worker da HandSight: TUDO o que a app precisa para arrancar fica
-// guardado no install - o HTML, os assets do build (o JS, o CSS, as fontes, a
-// fotografia de fundo, os workers e o WASM), os ícones e o manifest.
+// guardado no install - o HTML, os assets do build (o JS, o CSS, as fontes,
+// os workers e o WASM), os ícones e o manifest.
 // A app inteira abre sem rede, incluindo a segmentação.
 //
 // Os pesos dos modelos da segmentação (360 MB no total, 53 MB só do backbone
@@ -37,7 +37,7 @@
 //
 // A cache dos MODELOS tem versao propria e NAO e apagada aqui: os 70 MB dos
 // pesos sao preciosos e nao mudam a cada build.
-const CACHE = "handsight-shell-v44";
+const CACHE = "handsight-shell-v45";
 
 // Os pesos dos modelos. Cache separada da do casco: os pesos mudam de longe
 // em longe e valem 70 MB - não é para irem para dentro com o casco e
