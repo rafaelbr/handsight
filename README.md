@@ -46,7 +46,7 @@ The user explores a scene by touching or scanning the image, while the system co
 2. The frame is reduced to a few brightness levels (default: 6 levels) and smoothed with a median filter (kernel 10); white balance removes colour casts, and colour can be kept or turned to grayscale.
 3. Touching a point samples its brightness and plays it as a musical note.
 4. **Automatic reading** sweeps the image row by row or column by column (7 probes, 200 px/s by default), with optional auto-advance through grid blocks.
-5. **Segmentation** runs SegNeXt (MSCAN) in a Web Worker with ONNX Runtime Web (WebGPU when available, WASM/CPU as fallback) and returns 150 ADE20K classes, confidence per class and a mask.
+5. **Segmentation** runs SegNeXt (MSCAN) in a Web Worker with ONNX Runtime Web: it loads on the CPU (WASM) first and then tries WebGPU in the background, keeping the CPU as fallback, and returns 150 ADE20K classes, confidence per class and a mask.
 6. **Voice guidance** speaks colours, levels, classes and control states through the browser's Web Speech API; no external speech service is called.
 
 The live camera adds a torch with auto/on/off modes, and turns the current frame into a photo when the camera closes.
@@ -82,7 +82,7 @@ The live camera adds a torch with auto/on/off modes, and turns the current frame
 |---|---|---|
 | Node.js 20.19+ (tested with Node 24) | dev server and build | `node --version` |
 | npm 10+ | installing dependencies | `npm --version` |
-| Modern browser (WebGPU optional) | running the app; falls back to WASM/CPU | — |
+| Modern browser (WebGPU optional) | running the app; loads on WASM/CPU first and upgrades to WebGPU when available | — |
 
 ```bash
 git clone https://github.com/rafaelbr/handsight.git
@@ -109,12 +109,12 @@ The ONNX weights are not stored in the repository (they total 363 MB, and GitHub
 
 | Backbone | Size | mIoU (ADE20K) | Role | Place at |
 |---|---|---|---|---|
-| MSCAN-T | 17 MB | 41.1 | fastest; fallback without GPU | `public/models/segnext-mscan-t-ade20k/onnx/model.onnx` |
-| MSCAN-S | 53 MB | 44.3 | default when a GPU is available | `public/models/segnext-mscan-s-ade20k/onnx/model.onnx` |
+| MSCAN-T | 17 MB | 41.1 | fastest; CPU startup model and fallback without GPU | `public/models/segnext-mscan-t-ade20k/onnx/model.onnx` |
+| MSCAN-S | 53 MB | 44.3 | default with a GPU (loaded after the CPU startup model) | `public/models/segnext-mscan-s-ade20k/onnx/model.onnx` |
 | MSCAN-B | 106 MB | 48.5 | most precise of the light models | `public/models/segnext-mscan-b-ade20k/onnx/model.onnx` |
 | MSCAN-L | 187 MB | 51.0 | most precise | `public/models/segnext-mscan-l-ade20k/onnx/model.onnx` |
 
-Without the weights, the rest of the app works; only segmentation is unavailable. The live demo already includes **MSCAN-T** and **MSCAN-S**. As soon as the app opens, it downloads the weights (if they are not already cached) and loads the model into memory, before any picture is added; the stage and the voice announce when loading starts and when the model is ready.
+Without the weights, the rest of the app works; only segmentation is unavailable. The live demo already includes **MSCAN-T** and **MSCAN-S**. As soon as the app opens, it downloads the weights (if they are not already cached) and loads the model into memory **on the CPU first**, before any picture is added; the stage and the voice announce when loading starts and when the model is ready. Only after the CPU model is ready does the app try WebGPU in the background: if the GPU accepts the model, later runs use it; otherwise the CPU model keeps working.
 
 ---
 
