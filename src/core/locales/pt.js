@@ -744,12 +744,12 @@ export default {
     "ai.noImage": "Não há imagem para analisar",
     "ai.noDescription": "A IA não deu uma descrição",
     "ai.region": "Região",
-    "segnext.loading": "Carregando SegNeXt…",
+    "segnext.loading": "Carregando o modelo de segmentação…",
     "segnext.modelLoading": "Carregando o modelo de segmentação…",
     "segnext.downloading": "Baixando o modelo de segmentação:",
-    "segnext.done": "Máscara do SegNeXt pronta",
+    "segnext.done": "Máscara de segmentação pronta",
     "segnext.modelLoaded": "Modelo de segmentação carregado.",
-    "segnext.failed": "O SegNeXt falhou",
+    "segnext.failed": "O modelo de segmentação falhou",
     "segnext.gpuLost":
       "A GPU deste aparelho falhou. A análise continua na CPU, com o modelo leve; a próxima visita volta a tentar a GPU.",
     "segnext.modelMissing":
@@ -758,7 +758,7 @@ export default {
       "{name}: {mb} MB, cerca de {miou} mIoU no ADE20K. Todos os backbones carregam mal a app abre e depois ficam guardados; trocar analisa a foto de novo.",
     // O card do idioma: a linha escolhida e a confirmação.
     "lang.set": "O idioma agora é {name}.",
-"segnext.backbone.help": "Backbone do SegNeXt (atual: {name}). Trocar recarrega o modelo e analisa a foto outra vez.",
+"segnext.backbone.help": "Backbone do modelo de segmentação (atual: {name}). Trocar recarrega o modelo e analisa a foto outra vez.",
 
     // O modo de treino: as imagens de formas e os níveis.
     "train.on": "Modo de treino ligado.",
