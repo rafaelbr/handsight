@@ -204,17 +204,17 @@ export default {
 
     // Segmentation engine (SegNeXt) and the AI review
     "segnext.loading": "Loading SegNeXt…",
-    "segnext.modelLoading": "Loading the SegNeXt model…",
-    "segnext.downloading": "Downloading the model:",
+    "segnext.modelLoading": "Loading the segmentation model…",
+    "segnext.downloading": "Downloading the segmentation model:",
     "segnext.done": "SegNeXt mask ready",
-    "segnext.modelLoaded": "SegNeXt model loaded.",
+    "segnext.modelLoaded": "Segmentation model loaded.",
     "segnext.failed": "SegNeXt failed",
     "segnext.gpuLost":
       "This device's GPU failed. The analysis continues on the CPU, with the lighter model; the next visit tries the GPU again.",
     "segnext.modelMissing":
-      "The model is not available. Connect to the network and reload the page; after the first analysis it stays cached.",
+      "The model is not available. Connect to the network and reload the page; once loaded it stays cached.",
     "segnext.backbone.note":
-      "{name}: {mb} MB, about {miou} mIoU on ADE20K. Every backbone loads on the first analysis and then stays cached; changing it analyses the photograph again.",
+      "{name}: {mb} MB, about {miou} mIoU on ADE20K. Every backbone loads as soon as the app opens and then stays cached; changing it analyses the photograph again.",
     // The language card: the row picked and the confirmation.
     "lang.set": "The language is now {name}.",
 "segnext.backbone.help": "The SegNeXt backbone (now: {name}). Changing it reloads the model and analyses the photograph again.",

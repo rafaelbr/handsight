@@ -143,8 +143,9 @@ inválidos; contraste do foco ≥ 5,3:1.
 O `#status` é só para leitor de tela. Falhas de câmera também aparecem numa
 faixa visível no palco, com **Fechar**, e dizem o que fazer: nenhuma câmera,
 permissão negada (como autorizar), ligação sem HTTPS/localhost ou câmera
-ocupada. A carga do modelo de segmentação tem a mesma faixa visível no palco
-(a carregar, carregado, erro), espelhada no `#status` e falada pela voz. Com o
+ocupada. A carga do modelo de segmentação começa mal o site abre, sem esperar
+por uma imagem, e tem a mesma faixa visível no palco (a carregar, carregado,
+erro), espelhada no `#status` e falada pela voz. Com o
 palco vazio, o palco mostra por escrito como juntar uma imagem (botão Imagem
 ou Câmera do menu, e a Ajuda para os detalhes) e o canvas aponta essa
 instrução no `aria-describedby`. Não há câmera simulada no caminho do

@@ -22,7 +22,7 @@ import {
 } from "./features/deeplab.js";
 import { initHelp } from "./features/help.js";
 import { initHelpList } from "./features/helpList.js";
-import { initSegnext, getBackboneSegnext } from "./features/segnext.js";
+import { initSegnext, getBackboneSegnext, precarregaSegnext } from "./features/segnext.js";
 // O sensor da GPU: avisa quando o processo grafico do browser morre, sem
 // precisar de o adivinhar pelo comportamento do motor.
 import { instalarSondaGPU } from "./core/gpuSonda.js";
@@ -207,6 +207,12 @@ arranca("motor", () => initSegnext());
 // Os modelos para offline: o painel de segmentação já existe (o
 // initDeepLab, mais acima, é que o constrói), por isso a nota já está no DOM.
 arranca("offline", () => initOfflineModelos());
+// O modelo da segmentação desce e carrega para a memória mal o site abre,
+// sem esperar por uma imagem ou pela câmara: o palco e a voz avisam quando a
+// carga começa e quando o modelo está pronto.
+arranca("motor-pre-carga", () => {
+  void precarregaSegnext();
+});
 // The AI review builds its own panel and its own mask layer, and reads the
 // canvas the DeepLab module created, so it comes after it.
 arranca("revisao", () => initAiReview());

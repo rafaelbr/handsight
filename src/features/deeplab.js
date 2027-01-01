@@ -223,7 +223,7 @@ export async function initDeepLab() {
         <button class="sheet-close" type="button" data-close aria-label="Close">✕</button>
       </div>
     </div>
-    <span class="sr-only" id="segOn-desc">When on, the detected classes are overlaid on panel B and spoken with audio guidance when the class changes. The model is loaded on the first analysis and its weights are kept for offline use.</span>
+    <span class="sr-only" id="segOn-desc">When on, the detected classes are overlaid on panel B and spoken with audio guidance when the class changes. The model is loaded as soon as the app opens and its weights are kept for offline use.</span>
     <div class="sheet-body">
       <span class="help-pop" id="help-seg"><b>Enable mask</b> overlays the detected classes on <b>B</b> and lets the class be spoken as the probe moves. <b>Backbone</b> chooses which SegNeXt runs: they all know the same 150 ADE20K classes and differ in size and precision. <b>Describe the image</b> speaks the classes the model found when a new segmentation arrives — a spoken picture of the whole image, from the largest class to the smallest; it respects the Min area and Confidence filters and stays quiet on the live camera and during training. <b>Opacity</b> sets how strongly the mask covers <b>B</b>. <b>Min area</b> hides classes smaller than the chosen share of the image. <b>Confidence</b> hides the whole class when the model is not sure enough about it. <b>Overall confidence</b> is the average confidence of the classes on the mask, with each class counting according to the area it covers. The model runs in a background worker, and its weights are kept for the offline use.</span>
       <div id="segWorkerStatus" class="segWorkerStatus" role="status" aria-live="polite" hidden>
@@ -240,7 +240,7 @@ export async function initDeepLab() {
             <option value="segnext-mscan-l">SegNeXt MSCAN-L · ~187 MB · ~51,0 mIoU</option>
           </select>
         </div>
-        <span class="sr-only" id="segnextBackboneHelp">Choose the backbone that runs the 150 ADE20K classes. MSCAN-S is the default and the lightest that is still as precise as the SegFormer-B3; MSCAN-L is the most precise; MSCAN-T is the fastest and the smallest. Every option is 17, 53, 106 or 187 MB and loads on the first analysis, staying cached for offline use; changing it analyses the photograph again.</span>
+        <span class="sr-only" id="segnextBackboneHelp">Choose the backbone that runs the 150 ADE20K classes. MSCAN-S is the default and the lightest that is still as precise as the SegFormer-B3; MSCAN-L is the most precise; MSCAN-T is the fastest and the smallest. Every option is 17, 53, 106 or 187 MB and loads as soon as the app opens, staying cached for offline use; changing it analyses the photograph again.</span>
       </div>
       <div class="switchRow">
         <label class="switch" for="segDescribe">

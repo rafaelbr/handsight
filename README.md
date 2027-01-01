@@ -114,7 +114,7 @@ The ONNX weights are not stored in the repository (they total 363 MB, and GitHub
 | MSCAN-B | 106 MB | 48.5 | most precise of the light models | `public/models/segnext-mscan-b-ade20k/onnx/model.onnx` |
 | MSCAN-L | 187 MB | 51.0 | most precise | `public/models/segnext-mscan-l-ade20k/onnx/model.onnx` |
 
-Without the weights, the rest of the app works; only segmentation is unavailable. The live demo already includes **MSCAN-T** and **MSCAN-S**.
+Without the weights, the rest of the app works; only segmentation is unavailable. The live demo already includes **MSCAN-T** and **MSCAN-S**. As soon as the app opens, it downloads the weights (if they are not already cached) and loads the model into memory, before any picture is added; the stage and the voice announce when loading starts and when the model is ready.
 
 ---
 

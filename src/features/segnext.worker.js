@@ -764,6 +764,23 @@ async function recarregaNaCpu(registo, run, urlLeve) {
   return novo;
 }
 
+// A carga do modelo mal a app abre, sem esperar por uma analise: e a mesma
+// carga de uma rodada (ensureModel), fora de qualquer rodada (runId 0).
+//
+// O worker avisa que comecou e que acabou (model) e o download aparece no
+// aviso do palco (status). Se falhar, o erro vai com runId 0 e reiniciar: a
+// pagina mostra-o e deita fora o worker, que fica envenenado pela primeira
+// criacao de sessao falhada - a proxima analise recomeca com um worker novo.
+async function preCarrega(pedido) {
+  const { url, urlLeve, forcarCpu, temQ8 } = pedido;
+  if (!url) return;
+  try {
+    await ensureModel(url, 0, Boolean(forcarCpu), Boolean(temQ8), urlLeve);
+  } catch (error) {
+    post("error", { message: textoDoErro(error), reiniciar: true }, 0);
+  }
+}
+
 // Um worker que morre com uma promessa por apanhar deixa a app Ã  espera para
 // sempre: a mÃ¡scara nunca mais aparece, e ninguÃ©m fica a saber porquÃª. Foi o
 // que o telefone fez - o AbortError do GPUBuffer.mapAsync chegou no meio da
@@ -776,6 +793,12 @@ self.addEventListener("message", (event) => {
   if (type === "gpu-morreu") {
     gpuMorta = true;
     gpuMorreuDoExterno();
+    return;
+  }
+  // A carga de arranque: os pesos descem e o modelo fica em memoria antes de
+  // qualquer fotografia ou camara.
+  if (type === "preload") {
+    preCarrega(event.data || {});
     return;
   }
   if (type !== "segment") return;

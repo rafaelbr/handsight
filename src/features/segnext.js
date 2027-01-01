@@ -109,6 +109,10 @@ function modeloUrl(backbone) {
 }
 
 let worker = null;
+// A escolha do backbone de arranque (o adaptador de GPU pode trocar o S pelo
+// T). A carga dos pesos espera por esta promessa para nao descarregar o
+// modelo errado.
+let escolhaDoBackbone = Promise.resolve();
 let busy = false;
 // A GPU morreu nesta sessao: a proxima rodada corre na CPU, que nao morre.
 let gpuFalhou = false;
@@ -285,11 +289,59 @@ function ensureWorker() {
   // ignora-o e este, que vive enquanto o worker viver, apanha-o sempre).
   worker.addEventListener("message", (event) => {
     const { type, data } = event.data || {};
+
+    // A GPU morreu: e um facto do APARELHO, nao de uma rodada. O listener da
+    // rodada tambem o apanha quando ha uma; este garante o caso da carga de
+    // arranque, em que ainda nao existe rodada nenhuma.
+    if (type === "gpu-morreu") {
+      gpuFalhou = true;
+      gpuCaiuNesteAparelho = true;
+      marcaGpuMorta();
+      if (passaParaModeloLeve()) {
+        sendStatus(t("segnext.gpuLost"), { spinner: true, state: "loading" });
+      }
+      return;
+    }
+
     if (type === "model") {
       if (data?.state === "loading") comecouCargaModelo();
       else if (data?.state === "loaded") terminouCargaModelo();
       return;
     }
+
+    // A carga de arranque falhou (fora de qualquer rodada: runId 0). Se uma
+    // analise ja esta em curso, e o erro dela (com o runId da rodada) que
+    // interessa: o listener da rodada sabe recuperar, e matar o worker aqui
+    // deixava a rodada sem resposta. Sem rodada, o worker fica envenenado
+    // pela primeira criacao de sessao falhada: e deitado fora para a proxima
+    // analise comecar com um worker novo.
+    if (type === "error" && data?.runId === 0) {
+      if (busy) return;
+      const texto = String(data.message || "");
+      const foiGpu = /gpu|GPUBuffer|external Instance|AbortError|device/i.test(texto);
+      const semModelo =
+        /Local file missing|not found locally|local_files_only|Failed to fetch|NetworkError|Load failed|Unexpected token|is not valid JSON|protobuf parsing failed/i.test(
+          texto,
+        );
+      if (data.reiniciar === true && worker) {
+        worker.terminate();
+        worker = null;
+      }
+      if (foiGpu) {
+        gpuFalhou = true;
+        marcaGpuMorta();
+        passaParaModeloLeve();
+      }
+      sendStatus(
+        semModelo ? t("segnext.modelMissing") : `${t("segnext.failed")} (${data.message})`,
+        { spinner: false, state: "error" },
+      );
+      falhouModelo(
+        semModelo ? "segnext.modelMissing" : foiGpu ? "segnext.gpuLost" : "segnext.failed",
+      );
+      return;
+    }
+
     // O progresso do download dos pesos aparece no aviso do palco enquanto a
     // carga esta em curso; a voz so fala no inicio e no fim.
     if (type === "status" && estadoModelo === "loading" && data?.stage === "downloading") {
@@ -874,7 +926,7 @@ export function initSegnext() {
   // a escolha definitiva acontece logo depois de a pagina abrir, antes de
   // qualquer analise.
   if (temGpu && backboneAtual === BACKBONE_PADRAO) {
-    gpu
+    escolhaDoBackbone = gpu
       .requestAdapter()
       .then((adaptador) => {
         if (!adaptador && backboneAtual === BACKBONE_PADRAO) {
@@ -901,5 +953,33 @@ export function initSegnext() {
     setBackboneSegnext(event.target.value);
     refreshSegnextLabels();
     runSegnext();
+  });
+}
+
+// A carga dos pesos mal a app abre, sem esperar por uma imagem: o worker
+// descarrega os pesos (se ainda nao estiverem na cache) e carrega o modelo
+// para a memoria; o palco e a voz avisam quando comeca e quando esta pronto.
+// Espera pela escolha do backbone (o adaptador de GPU pode trocar o S pelo T
+// logo no arranque) para nao descarregar o modelo errado. Se uma analise ja
+// correu antes disto, o worker ja tem o modelo e o pedido nao carrega nada.
+export function precarregaSegnext() {
+  return escolhaDoBackbone.then(() => {
+    let w;
+    try {
+      w = ensureWorker();
+    } catch {
+      return;
+    }
+    try {
+      w.postMessage({
+        type: "preload",
+        url: modeloUrl(backboneAtual),
+        urlLeve: modeloUrl(BACKBONE_SEM_GPU),
+        forcarCpu: gpuFalhou,
+        temQ8: Boolean(BACKBONES_SEGNEXT.find((b) => b.value === backboneAtual)?.q8),
+      });
+    } catch {
+      // Sem worker nao ha carga de arranque; a primeira analise trata disso.
+    }
   });
 }
