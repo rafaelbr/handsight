@@ -123,6 +123,13 @@ function modeloUrl(backbone) {
 }
 
 let worker = null;
+// A janela da pagina tem o foco e esta visivel? Com o seletor de ficheiros
+// aberto (ou a aba escondida) o worker poe a subida da GPU em pausa: o
+// utilizador esta a escolher a imagem que vem a seguir.
+let focoDaPagina = true;
+function paginaAtiva() {
+  return focoDaPagina && document.visibilityState !== "hidden";
+}
 // O arranque nao pergunta a GPU antes de carregar o modelo: a carga dos pesos
 // comeca ja na CPU. A promessa fica resolvida para a pre-carga seguir na mesma
 // volta; o adaptador so e pedido pelo worker depois de a CPU estar pronta.
@@ -297,6 +304,14 @@ function ensureWorker() {
   worker = new Worker(new URL("./segnext.worker.js", import.meta.url), {
     type: "module",
   });
+  // O estado do foco ao nascer: o worker espera a janela de ociosidade a
+  // contar deste aviso (e sem foco nao a considera). Se a mensagem falhar, o
+  // proximo evento de foco ou atividade repete o estado.
+  try {
+    worker.postMessage({ type: "atividade", foco: paginaAtiva() });
+  } catch {
+    // O worker acabou de nascer: o aviso perde-se sem consequencia.
+  }
   // O aviso do modelo e do WORKER, nao de uma rodada: chega aqui mesmo que a
   // rodada que pediu a carga tenha sido cancelada ou trocada (o runId 0 do
   // aviso nunca casa com o runId de uma rodada, por isso o listener da rodada
@@ -989,6 +1004,41 @@ function instalaBatimentoDeAtividade() {
     document.addEventListener(tipo, pulso, { passive: true, capture: true });
   }
   document.addEventListener("handsight:probe", pulso, { passive: true });
+  // A VOZ tambem e atividade: a descricao da imagem comeca logo depois do
+  // resultado e dura segundos, sem um unico evento de ponteiro. Enquanto a
+  // sintese fala (ou tem uma frase na fila), o batimento continua - a GPU de
+  // fundo nao sobe por cima da leitura.
+  const voz = () => {
+    try {
+      const sintese = window.speechSynthesis;
+      if (sintese && (sintese.speaking || sintese.pending)) pulso();
+    } catch {
+      // Sem sintese de voz: nao ha leitura para avisar.
+    }
+  };
+  setInterval(voz, 400);
+
+  // FOCO E VISIBILIDADE: enquanto o seletor de ficheiros nativo esta aberto a
+  // janela perde o foco - e esse o momento em que a proxima imagem esta a ser
+  // escolhida. A GPU nao pode comecar a subir agora; quando a janela volta a
+  // ter foco, a contagem da ociosidade recomeca.
+  const avisarFoco = () => {
+    try {
+      worker?.postMessage({ type: "atividade", foco: paginaAtiva() });
+    } catch {
+      // O worker pode estar a renascer: o aviso perde-se, o estado segue no
+      // proximo evento.
+    }
+  };
+  window.addEventListener("blur", () => {
+    focoDaPagina = false;
+    avisarFoco();
+  });
+  window.addEventListener("focus", () => {
+    focoDaPagina = true;
+    avisarFoco();
+  });
+  document.addEventListener("visibilitychange", avisarFoco);
 }
 
 // A carga dos pesos mal a app abre, sem esperar por uma imagem: o worker

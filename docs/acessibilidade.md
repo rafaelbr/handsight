@@ -146,8 +146,10 @@ permissão negada (como autorizar), ligação sem HTTPS/localhost ou câmera
 ocupada. A carga do modelo de segmentação começa mal o site abre, sem esperar
 por uma imagem, e tem a mesma faixa visível no palco (a carregar, carregado,
 erro), espelhada no `#status` e falada pela voz. O modelo carrega primeiro na
-CPU (o leve MSCAN-T no arranque) e só depois a app tenta a GPU em segundo
-plano; sem GPU, a CPU continua a servir. Com o
+CPU (o leve MSCAN-T no arranque), responde à primeira análise e só depois a
+app tenta a GPU em segundo plano, em janelas de ociosidade (sem análise nem
+interação, incluindo a voz a ler a descrição, e com a janela em foco e visível
+— o seletor de ficheiros pausa a subida); sem GPU, a CPU continua a servir. Com o
 palco vazio, o palco mostra por escrito como juntar uma imagem (botão Imagem
 ou Câmera do menu, e a Ajuda para os detalhes) e o canvas aponta essa
 instrução no `aria-describedby`. Não há câmera simulada no caminho do

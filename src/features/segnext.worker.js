@@ -279,13 +279,31 @@ let filaGpu = Promise.resolve();
 // rodada na CPU, fazia a pagina parar e a rodada passar de ~1 s para ~5 s. A
 // GPU espera por isso uma janela de ociosidade antes de cada fase pesada:
 // nenhuma rodada a correr, algum tempo sem pedidos e sem o utilizador a
-// mexer (a pagina avisa com a mensagem "atividade").
+// mexer (a pagina avisa com a mensagem "atividade": ponteiro, teclas, sondas
+// da leitura, voz a falar e foco/visibilidade da janela).
 let pedidosAtivos = 0;
 let ultimaAtividade = 0;
-const ESPERA_OCIOSA_MS = 1500;
+const ESPERA_OCIOSA_MS = 2500;
+// A pagina esta em foco e visivel? Com o seletor de ficheiros aberto (ou a
+// aba escondida) o utilizador esta a meio de escolher a imagem que vem a
+// seguir: a GPU nao pode comecar a subir nesse intervalo, ou a compilacao cai
+// em cima do upload. A pagina avisa em blur/focus e visibilitychange.
+let paginaEmFoco = true;
+// A GPU de fundo so comeca a subir depois de a PRIMEIRA analise ter
+// respondido. Antes disso a janela de ociosidade e a do arranque - o
+// utilizador ainda nem tocou na app - e a sessao WebGPU e a compilacao dos
+// shaders caem em cima da primeira imagem que ele escolhe: a pagina congela, a
+// imagem parece nunca ser quantizada e a mascara fica parada a espera. A
+// primeira analise responde sempre na CPU (depressa); a subida para a GPU vem
+// depois, na janela de ociosidade.
+let primeiraAnaliseRespondida = false;
 
 function estaOcioso() {
-  return pedidosAtivos === 0 && Date.now() - ultimaAtividade >= ESPERA_OCIOSA_MS;
+  return (
+    paginaEmFoco &&
+    pedidosAtivos === 0 &&
+    Date.now() - ultimaAtividade >= ESPERA_OCIOSA_MS
+  );
 }
 
 // Espera ate haver uma janela de ociosidade. Volta false se a GPU ja nao
@@ -293,8 +311,9 @@ function estaOcioso() {
 async function esperaOciosidade() {
   while (!gpuMorta && !gpuSemAdaptador) {
     if (estaOcioso()) return true;
-    const falta =
-      pedidosAtivos > 0
+    const falta = !paginaEmFoco
+      ? 500
+      : pedidosAtivos > 0
         ? 200
         : Math.max(80, ESPERA_OCIOSA_MS - (Date.now() - ultimaAtividade));
     await new Promise((resolve) => setTimeout(resolve, Math.min(falta, 500)));
@@ -749,6 +768,7 @@ async function carregaModelo(url, run, forcarCpu, temQ8, urlLeve, cpuLeve = fals
 // nao aceitar, a CPU que ja esta carregada continua a servir.
 function agendarGpuEmFundo(url) {
   if (!url || gpuMorta || gpuSemAdaptador) return;
+  if (!primeiraAnaliseRespondida) return;
   if (gpuTentativas.has(url)) return;
   const actual = MODELOS.get(url);
   if (actual && actual.device === "webgpu") return;
@@ -988,6 +1008,7 @@ self.addEventListener("message", (event) => {
   // setas, a ler a imagem. A GPU de fundo espera por uma janela sem nada
   // disto, e os pedidos de segmentacao sozinhos nao chegam para a saber.
   if (type === "atividade") {
+    if (typeof event.data.foco === "boolean") paginaEmFoco = event.data.foco;
     ultimaAtividade = Date.now();
     return;
   }
@@ -1047,7 +1068,11 @@ async function segmenta(pedido) {
   // correr a inferencia em cima da compilacao dos shaders - que era o que
   // travava a pagina. O limite existe para o caso patologico de um
   // aquecimento pendurado (o relogio dele e de 20 s): passado este teto a
-  // rodada corre na CPU de qualquer forma - lenta, mas responde.
+  // rodada corre na CPU de qualquer forma - lenta, mas responde. Enquanto
+  // espera, o painel diz o que falta: um spinner mudo parecia a app encravada.
+  if (gpuAquecendo) {
+    post("status", { stage: "waiting", detail: "Preparando a aceleração gráfica…" }, run);
+  }
   const esperaAquecimento = Date.now();
   while (gpuAquecendo && Date.now() - esperaAquecimento < 12000) {
     await new Promise((resolve) => setTimeout(resolve, 80));
@@ -1196,6 +1221,11 @@ async function segmenta(pedido) {
       classes: classNames.length,
       tempos,
     }, run);
+    // A primeira analise ja respondeu, sempre na CPU. So agora a GPU de fundo
+    // pode comecar a subir - e espera pela janela de ociosidade, que agora
+    // inclui a leitura em voz alta da descricao.
+    primeiraAnaliseRespondida = true;
+    if (!forcarCpu) agendarGpuEmFundo(url || "/models/segnext-mscan-b-ade20k");
   } catch (error) {
     post("error", { message: textoDoErro(error) }, run);
   } finally {
