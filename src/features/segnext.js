@@ -960,6 +960,35 @@ export function initSegnext() {
     refreshSegnextLabels();
     runSegnext();
   });
+
+  // O BATIMENTO DE ATIVIDADE. A GPU de fundo so sobe numa janela de ociosidade,
+  // e o worker, sozinho, so ve os pedidos de segmentacao - mas o utilizador
+  // toca, varre com as setas e lÃª a imagem sem pedir nada ao modelo. Sem este
+  // aviso, a sessao WebGPU e o aquecimento podiam comecar no meio de uma
+  // exploracao e travar a pagina sob as maos de quem a usa.
+  instalaBatimentoDeAtividade();
+}
+
+// Manda ao worker, com limitacao de ritmo, o sinal de que ha maos a mexer. Os
+// eventos sao os da maos (ponteiro, teclas, roda) e o "handsight:probe", que o
+// sonifier dispara a cada sonda - incluindo as da leitura automatica, que nao
+// passa por nenhum evento de ponteiro.
+function instalaBatimentoDeAtividade() {
+  let ultimoPulso = 0;
+  const pulso = () => {
+    const agora = Date.now();
+    if (agora - ultimoPulso < 300) return;
+    ultimoPulso = agora;
+    try {
+      worker?.postMessage({ type: "atividade" });
+    } catch {
+      // O worker pode estar a renascer: o pulso e so um aviso, perde-se.
+    }
+  };
+  for (const tipo of ["pointerdown", "pointermove", "keydown", "wheel"]) {
+    document.addEventListener(tipo, pulso, { passive: true, capture: true });
+  }
+  document.addEventListener("handsight:probe", pulso, { passive: true });
 }
 
 // A carga dos pesos mal a app abre, sem esperar por uma imagem: o worker

@@ -265,10 +265,42 @@ let gpuSemAdaptador = false;
 // ou "falhou". Serve para nao repetir a tentativa e para saber se um modelo
 // leve na CPU ainda pode responder por um backbone maior enquanto a GPU chega.
 const gpuTentativas = new Map();
+let gpuAquecendo = false;
 // As tentativas de GPU correm uma de cada vez, pela ordem em que foram
 // pedidas: duas sessoes WebGPU a nascer ao mesmo tempo (troca rapida de
 // backbone) disputavam a mesma placa e a memoria.
 let filaGpu = Promise.resolve();
+// A subida para a GPU corre em segundo plano, mas nunca por cima de uma
+// analise: no mesmo worker, criar a sessao WebGPU e a aquecimento (compilar os
+// shaders) segura o processo grafico do browser durante segundos - e o
+// processo grafico e PARTILHADO, trava-se a pagina inteira, não só este
+// worker (medido: o mesmo acontece com a sessão numa worker separada, e matar
+// a worker a meio não cancela a compilação já submetida). Sobreposto a uma
+// rodada na CPU, fazia a pagina parar e a rodada passar de ~1 s para ~5 s. A
+// GPU espera por isso uma janela de ociosidade antes de cada fase pesada:
+// nenhuma rodada a correr, algum tempo sem pedidos e sem o utilizador a
+// mexer (a pagina avisa com a mensagem "atividade").
+let pedidosAtivos = 0;
+let ultimaAtividade = 0;
+const ESPERA_OCIOSA_MS = 1500;
+
+function estaOcioso() {
+  return pedidosAtivos === 0 && Date.now() - ultimaAtividade >= ESPERA_OCIOSA_MS;
+}
+
+// Espera ate haver uma janela de ociosidade. Volta false se a GPU ja nao
+// interessa (morreu ou nao ha adaptador).
+async function esperaOciosidade() {
+  while (!gpuMorta && !gpuSemAdaptador) {
+    if (estaOcioso()) return true;
+    const falta =
+      pedidosAtivos > 0
+        ? 200
+        : Math.max(80, ESPERA_OCIOSA_MS - (Date.now() - ultimaAtividade));
+    await new Promise((resolve) => setTimeout(resolve, Math.min(falta, 500)));
+  }
+  return false;
+}
 
 // Every message carries the runId of the run that produced it: if the user
 // switched engines in the middle, the app drops this answer without killing
@@ -740,6 +772,10 @@ async function tentaGpuEmFundo(url) {
     gpuTentativas.set(url, "falhou");
     return;
   }
+  if (!(await esperaOciosidade())) {
+    gpuTentativas.set(url, "falhou");
+    return;
+  }
   const caps = await capacidadesDoDispositivo(false);
   const adapter = caps.adaptador;
   if (!adapter) {
@@ -772,6 +808,12 @@ async function tentaGpuEmFundo(url) {
     // A GPU usa sempre fp32. Os pesos sao garantidos na cache sem avisos de
     // progresso: a leitura ja esta a funcionar na CPU.
     await garantirPesosNaCache(url, "fp32", 0, true);
+    // O download dos pesos pode ter demorado e o utilizador voltou a analisar
+    // entretanto: a sessao WebGPU so nasce quando houver nova janela livre.
+    if (!(await esperaOciosidade())) {
+      gpuTentativas.set(url, "falhou");
+      return;
+    }
     const modeloP = AutoModelForSemanticSegmentation.from_pretrained(url, {
       dtype: "fp32",
       device: "webgpu",
@@ -810,7 +852,13 @@ async function tentaGpuEmFundo(url) {
 
   // A primeira inferencia na GPU compila os shaders e pode levar alguns
   // segundos: faz-se ja, em segundo plano, para a primeira rodada que usar a
-  // GPU ser rapida. Ate la, as rodadas continuam na CPU.
+  // GPU ser rapida. Ate la, as rodadas continuam na CPU. Espera-se outra vez
+  // pela janela livre: o aquecimento nao pode apanhar uma analise a meio.
+  if (!(await esperaOciosidade())) {
+    gpuTentativas.set(url, "falhou");
+    return;
+  }
+  gpuAquecendo = true;
   try {
     const dummy = new Uint8ClampedArray(64 * 64 * 4).fill(128);
     const ent = await gpuRegisto.processor(new RawImage(dummy, 64, 64, 4));
@@ -823,6 +871,8 @@ async function tentaGpuEmFundo(url) {
     if (gpuMorreu(error)) gpuMorta = true;
     gpuTentativas.set(url, "falhou");
     return;
+  } finally {
+    gpuAquecendo = false;
   }
   if (gpuMorta) {
     gpuTentativas.set(url, "falhou");
@@ -934,6 +984,13 @@ self.addEventListener("message", (event) => {
     gpuMorreuDoExterno();
     return;
   }
+  // A pagina avisa que o utilizador esta a mexer - a tocar, a varrer com as
+  // setas, a ler a imagem. A GPU de fundo espera por uma janela sem nada
+  // disto, e os pedidos de segmentacao sozinhos nao chegam para a saber.
+  if (type === "atividade") {
+    ultimaAtividade = Date.now();
+    return;
+  }
   // A carga de arranque: os pesos descem e o modelo fica em memoria antes de
   // qualquer fotografia ou camara.
   if (type === "preload") {
@@ -986,6 +1043,17 @@ async function segmenta(pedido) {
   // respostas, e a app descartava a que estava Ã  espera.
   const run = runId;
   runAtual = run;
+  // O aquecimento nao se interrompe a meio; a rodada espera por ele para nao
+  // correr a inferencia em cima da compilacao dos shaders - que era o que
+  // travava a pagina. O limite existe para o caso patologico de um
+  // aquecimento pendurado (o relogio dele e de 20 s): passado este teto a
+  // rodada corre na CPU de qualquer forma - lenta, mas responde.
+  const esperaAquecimento = Date.now();
+  while (gpuAquecendo && Date.now() - esperaAquecimento < 12000) {
+    await new Promise((resolve) => setTimeout(resolve, 80));
+  }
+  pedidosAtivos += 1;
+  ultimaAtividade = Date.now();
 
   // Os tempos de cada fase, um a um. O `ms` que jÃ¡ vinha na resposta media
   // sÃ³ o que vem DEPOIS do modelo - a leitura dos logits e o mapa de classes.
@@ -1130,6 +1198,9 @@ async function segmenta(pedido) {
     }, run);
   } catch (error) {
     post("error", { message: textoDoErro(error) }, run);
+  } finally {
+    pedidosAtivos = Math.max(0, pedidosAtivos - 1);
+    ultimaAtividade = Date.now();
   }
 }
 
