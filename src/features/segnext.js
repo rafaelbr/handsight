@@ -71,14 +71,6 @@ const BACKBONE_PADRAO = "segnext-mscan-s";
 // volta a comeÃ§ar no padrÃ£o do dispositivo.
 const BACKBONE_SEM_GPU = "segnext-mscan-t";
 let backboneAtual = BACKBONE_PADRAO;
-// O utilizador escolheu o backbone a mao no painel? O omissao (S) pode usar o
-// modelo leve (T) na CPU como arranque enquanto a GPU e tentada; um backbone
-// escolhido a mao carrega primeiro na CPU com os seus proprios pesos.
-let backboneEscolhido = false;
-
-function usaModeloLeveNaCpu() {
-  return !backboneEscolhido && backboneAtual === BACKBONE_PADRAO;
-}
 
 /**
  * O backbone com que a sessÃ£o comeÃ§a, dado o dispositivo. Sem GPU (ou com a GPU
@@ -90,12 +82,6 @@ export function backboneInicial(temGpu) {
 
 export function getBackboneSegnext() {
   return backboneAtual;
-}
-
-// O backbone cujos pesos a carga de arranque leva primeiro a cache: o CPU
-// primeiro usa o leve (T) no backbone de omissao; a GPU so vem depois.
-export function getBackboneCargaInicial() {
-  return usaModeloLeveNaCpu() ? BACKBONE_SEM_GPU : backboneAtual;
 }
 
 export function setBackboneSegnext(valor) {
@@ -123,16 +109,9 @@ function modeloUrl(backbone) {
 }
 
 let worker = null;
-// A janela da pagina tem o foco e esta visivel? Com o seletor de ficheiros
-// aberto (ou a aba escondida) o worker poe a subida da GPU em pausa: o
-// utilizador esta a escolher a imagem que vem a seguir.
-let focoDaPagina = true;
-function paginaAtiva() {
-  return focoDaPagina && document.visibilityState !== "hidden";
-}
-// O arranque nao pergunta a GPU antes de carregar o modelo: a carga dos pesos
-// comeca ja na CPU. A promessa fica resolvida para a pre-carga seguir na mesma
-// volta; o adaptador so e pedido pelo worker depois de a CPU estar pronta.
+// A escolha do backbone de arranque (o adaptador de GPU pode trocar o S pelo
+// T). A carga dos pesos espera por esta promessa para nao descarregar o
+// modelo errado.
 let escolhaDoBackbone = Promise.resolve();
 let busy = false;
 // A GPU morreu nesta sessao: a proxima rodada corre na CPU, que nao morre.
@@ -304,14 +283,6 @@ function ensureWorker() {
   worker = new Worker(new URL("./segnext.worker.js", import.meta.url), {
     type: "module",
   });
-  // O estado do foco ao nascer: o worker espera a janela de ociosidade a
-  // contar deste aviso (e sem foco nao a considera). Se a mensagem falhar, o
-  // proximo evento de foco ou atividade repete o estado.
-  try {
-    worker.postMessage({ type: "atividade", foco: paginaAtiva() });
-  } catch {
-    // O worker acabou de nascer: o aviso perde-se sem consequencia.
-  }
   // O aviso do modelo e do WORKER, nao de uma rodada: chega aqui mesmo que a
   // rodada que pediu a carga tenha sido cancelada ou trocada (o runId 0 do
   // aviso nunca casa com o runId de uma rodada, por isso o listener da rodada
@@ -335,16 +306,6 @@ function ensureWorker() {
     if (type === "model") {
       if (data?.state === "loading") comecouCargaModelo();
       else if (data?.state === "loaded") terminouCargaModelo();
-      return;
-    }
-
-    // A CPU ja carregou e o worker foi tentar a GPU: nao ha adaptador WebGPU
-    // neste aparelho. Nao e uma GPU que morreu - nao se marca o aparelho nem se
-    // fala de falha. O omissao passa a ser o modelo leve, como antes.
-    if (type === "gpu-indisponivel") {
-      if (!backboneEscolhido && backboneAtual === BACKBONE_PADRAO) {
-        passaParaModeloLeve();
-      }
       return;
     }
 
@@ -865,10 +826,6 @@ export function runSegnext(onDone, imagem = null) {
       runId: thisRun,
       // A GPU ja morreu uma vez nesta sessao: nao se insiste nela.
       forcarCpu: gpuFalhou,
-      // O arranque do backbone de omissao usa o modelo leve na CPU e so
-      // depois tenta a GPU; um backbone escolhido a mao carrega primeiro na
-      // CPU com os seus proprios pesos.
-      cpuLeve: usaModeloLeveNaCpu(),
       // O bundle deste backbone traz a versao quantizada? E o worker que
       // decide se a usa: na CPU sim, na GPU nao (o QDQ nao e acelerado).
       temQ8: Boolean(BACKBONES_SEGNEXT.find((b) => b.value === backboneAtual)?.q8),
@@ -943,21 +900,44 @@ export function initSegnext() {
   // o painel de segmentaÃ§Ã£o, o offline e tudo o que viesse depois ficavam
   // por inicializar.
   const gpu = typeof navigator !== "undefined" ? navigator.gpu : undefined;
-  const temApiGpu = Boolean(gpu && typeof gpu.requestAdapter === "function");
+  let temGpu = Boolean(gpu && typeof gpu.requestAdapter === "function");
 
   // A GPU DESTE APARELHO ja crashou o processo grafico numa visita anterior.
-  // A marca nao impede a tentativa: o worker carrega primeiro o modelo na CPU
-  // e so depois tenta a GPU, para a segmentacao comecar depressa.
+  // A marca nao a impede: a GPU e SEMPRE tentada, no telefone e no
+  // computador. E o que o utilizador pediu, e e o certo - uma app que desiste
+  // da GPU para sempre e uma app que nunca mais aproveita o que a maquina tem.
+  //
+  // O backbone com que a sessao comeca: com GPU, o melhor (MSCAN-S). A
+  // queda para o leve e feita no momento em que a GPU morre, e nao antes -
+  // comecar logo no leve roubaria ao telefone a tentativa de usar a GPU.
+  //
+  // A marca fica para a app saber que aqui a GPU cai: e o que explica a
+  // troca para o MSCAN-T na CPU quando isso acontece.
   gpuCaiuNesteAparelho = gpuMorreuAqui();
 
-  // O backbone com que a sessao comeca: com a API WebGPU presente, o melhor
-  // (MSCAN-S); sem ela, o leve (MSCAN-T). O adaptador de verdade so e pedido
-  // pelo worker DEPOIS de a CPU estar pronta: se nao houver GPU, a pagina
-  // recebe `gpu-indisponivel` e passa ao leve.
   if (backboneAtual === BACKBONE_PADRAO) {
-    setBackboneSegnext(backboneInicial(temApiGpu));
+    setBackboneSegnext(backboneInicial(temGpu));
   }
-
+  // A GPU so conta se houver um adaptador de verdade. "gpu" no navigator e o
+  // que a API oferece, nao o que a maquina da: um navegador com WebGPU e sem
+  // placa (ou com a placa ocupada) promise e nao entrega. E o worker, que
+  // pediu o adaptador, sabe: sem ele, o modelo vai para a CPU - e na CPU o
+  // backbone leve e o que da para usar. A promessa e assincrona, e por isso
+  // a escolha definitiva acontece logo depois de a pagina abrir, antes de
+  // qualquer analise.
+  if (temGpu && backboneAtual === BACKBONE_PADRAO) {
+    escolhaDoBackbone = gpu
+      .requestAdapter()
+      .then((adaptador) => {
+        if (!adaptador && backboneAtual === BACKBONE_PADRAO) {
+          setBackboneSegnext(BACKBONE_SEM_GPU);
+          refreshSegnextLabels();
+        }
+      })
+      .catch(() => {
+        // Sem adaptador nem aviso: o worker trata do caso do mesmo.
+      });
+  }
   refreshSegnextLabels();
 
   // O aviso do modelo no palco e escrito a partir das mensagens da lingua
@@ -970,83 +950,18 @@ export function initSegnext() {
   // Quem decide a fila Ã© o runSegnext â€” se o motor estiver ocupado, o pedido
   // espera em vez de se perder.
   document.getElementById("segnextBackbone")?.addEventListener("change", (event) => {
-    backboneEscolhido = true;
     setBackboneSegnext(event.target.value);
     refreshSegnextLabels();
     runSegnext();
   });
-
-  // O BATIMENTO DE ATIVIDADE. A GPU de fundo so sobe numa janela de ociosidade,
-  // e o worker, sozinho, so ve os pedidos de segmentacao - mas o utilizador
-  // toca, varre com as setas e lÃª a imagem sem pedir nada ao modelo. Sem este
-  // aviso, a sessao WebGPU e o aquecimento podiam comecar no meio de uma
-  // exploracao e travar a pagina sob as maos de quem a usa.
-  instalaBatimentoDeAtividade();
-}
-
-// Manda ao worker, com limitacao de ritmo, o sinal de que ha maos a mexer. Os
-// eventos sao os da maos (ponteiro, teclas, roda) e o "handsight:probe", que o
-// sonifier dispara a cada sonda - incluindo as da leitura automatica, que nao
-// passa por nenhum evento de ponteiro.
-function instalaBatimentoDeAtividade() {
-  let ultimoPulso = 0;
-  const pulso = () => {
-    const agora = Date.now();
-    if (agora - ultimoPulso < 300) return;
-    ultimoPulso = agora;
-    try {
-      worker?.postMessage({ type: "atividade" });
-    } catch {
-      // O worker pode estar a renascer: o pulso e so um aviso, perde-se.
-    }
-  };
-  for (const tipo of ["pointerdown", "pointermove", "keydown", "wheel"]) {
-    document.addEventListener(tipo, pulso, { passive: true, capture: true });
-  }
-  document.addEventListener("handsight:probe", pulso, { passive: true });
-  // A VOZ tambem e atividade: a descricao da imagem comeca logo depois do
-  // resultado e dura segundos, sem um unico evento de ponteiro. Enquanto a
-  // sintese fala (ou tem uma frase na fila), o batimento continua - a GPU de
-  // fundo nao sobe por cima da leitura.
-  const voz = () => {
-    try {
-      const sintese = window.speechSynthesis;
-      if (sintese && (sintese.speaking || sintese.pending)) pulso();
-    } catch {
-      // Sem sintese de voz: nao ha leitura para avisar.
-    }
-  };
-  setInterval(voz, 400);
-
-  // FOCO E VISIBILIDADE: enquanto o seletor de ficheiros nativo esta aberto a
-  // janela perde o foco - e esse o momento em que a proxima imagem esta a ser
-  // escolhida. A GPU nao pode comecar a subir agora; quando a janela volta a
-  // ter foco, a contagem da ociosidade recomeca.
-  const avisarFoco = () => {
-    try {
-      worker?.postMessage({ type: "atividade", foco: paginaAtiva() });
-    } catch {
-      // O worker pode estar a renascer: o aviso perde-se, o estado segue no
-      // proximo evento.
-    }
-  };
-  window.addEventListener("blur", () => {
-    focoDaPagina = false;
-    avisarFoco();
-  });
-  window.addEventListener("focus", () => {
-    focoDaPagina = true;
-    avisarFoco();
-  });
-  document.addEventListener("visibilitychange", avisarFoco);
 }
 
 // A carga dos pesos mal a app abre, sem esperar por uma imagem: o worker
 // descarrega os pesos (se ainda nao estiverem na cache) e carrega o modelo
-// PRIMEIRO na CPU; o palco e a voz avisam quando comeca e quando esta pronto.
-// So depois de a CPU estar pronta o worker tenta a GPU, em segundo plano. Se
-// uma analise ja correu antes disto, o worker ja tem o modelo e o pedido nao
-// carrega nada.
+// para a memoria; o palco e a voz avisam quando comeca e quando esta pronto.
+// Espera pela escolha do backbone (o adaptador de GPU pode trocar o S pelo T
+// logo no arranque) para nao descarregar o modelo errado. Se uma analise ja
+// correu antes disto, o worker ja tem o modelo e o pedido nao carrega nada.
 export function precarregaSegnext() {
   return escolhaDoBackbone.then(() => {
     let w;
@@ -1062,7 +977,6 @@ export function precarregaSegnext() {
         urlLeve: modeloUrl(BACKBONE_SEM_GPU),
         forcarCpu: gpuFalhou,
         temQ8: Boolean(BACKBONES_SEGNEXT.find((b) => b.value === backboneAtual)?.q8),
-        cpuLeve: usaModeloLeveNaCpu(),
       });
     } catch {
       // Sem worker nao ha carga de arranque; a primeira analise trata disso.

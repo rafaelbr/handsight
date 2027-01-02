@@ -22,7 +22,7 @@ import {
 } from "./features/deeplab.js";
 import { initHelp } from "./features/help.js";
 import { initHelpList } from "./features/helpList.js";
-import { initSegnext, getBackboneCargaInicial, precarregaSegnext } from "./features/segnext.js";
+import { initSegnext, getBackboneSegnext, precarregaSegnext } from "./features/segnext.js";
 // O sensor da GPU: avisa quando o processo grafico do browser morre, sem
 // precisar de o adivinhar pelo comportamento do motor.
 import { instalarSondaGPU } from "./core/gpuSonda.js";
@@ -132,11 +132,11 @@ async function esperaPeloModelo() {
 
   const inicio = performance.now();
   for (;;) {
-    // O backbone da carga inicial é o da CPU (o leve no arranque): é esse que
-    // interessa esperar antes de abrir; a GPU e o backbone maior vêm depois.
+    // O backbone é relido a cada volta: sem adaptador de GPU a escolha muda
+    // para o leve logo depois do arranque, e é esse que interessa esperar.
     let pronto = false;
     try {
-      pronto = await modeloEmCache(getBackboneCargaInicial());
+      pronto = await modeloEmCache(getBackboneSegnext());
     } catch {
       pronto = false;
     }

@@ -35,6 +35,10 @@ const DESCRIBE_STORAGE_KEY = "handsight-seg-describe";
 // requests while the worker remains the source of truth for the models.
 const loadedModelKeys = new Set();
 let segmentationRequestId = 0;
+// Cada imagem nova espera que a quantização seja pintada e apresentada antes
+// de acordar o motor. O número sobe quando outra imagem, a câmara ou o treino
+// tomam o palco: a espera antiga deixa de contar.
+let esperaDaImagem = 0;
 let lastSegmentation = null;
 
 // Canvases de trabalho da mascara, criados UMA vez e reutilizados em cada
@@ -136,6 +140,7 @@ export function beginSimulatedSegmentation() {
   // não pode chegar e pintar a máscara real por cima da simulada. O pedido
   // fica sem resposta - como acontece quando uma imagem nova entra.
   segmentationRequestId += 1;
+  esperaDaImagem += 1;
   cancelSegnext();
 }
 
@@ -478,6 +483,7 @@ function applyEngine(engine, options = {}) {
   segOn.addEventListener("change", async () => {
     if (!segOn.checked) {
       segmentationRequestId += 1;
+      esperaDaImagem += 1;
       setSegPhase("off");
       renderMask();
       hideClassLabel();
@@ -1214,6 +1220,9 @@ function hideClassLabel() {
  */
 export function limparMascara() {
   segmentationRequestId += 1;
+  // A câmara a abrir também limpa a máscara: a espera de segmentação da
+  // fotografia que estava no palco deixa de contar.
+  esperaDaImagem += 1;
   lastSegmentation = null;
   mascaraDx = 0;
   mascaraDy = 0;
@@ -1454,6 +1463,46 @@ function showClassLabelAt(x, y) {
   classLabel.hidden = false;
 }
 
+// A imagem tem de aparecer quantizada ANTES de o motor de segmentação
+// acordar. A primeira inferência na GPU compila os shaders no processo
+// gráfico do browser e segura o ecrã inteiro durante segundos; começada no
+// mesmo instante em que a fotografia entra, essa travagem apanha a
+// quantização ainda por apresentar e o palco fica com a imagem crua, parado,
+// à espera da máscara. Esperar pela pintura e por um quadro apresentado põe
+// a imagem final no ecrã primeiro; a segmentação corre depois, na GPU como
+// sempre (com a queda para a CPU se ela faltar).
+
+function esperaQuadroApresentado() {
+  return new Promise((resolve) => {
+    const pousa = () => setTimeout(resolve, 48);
+    if (typeof requestAnimationFrame !== "function" || document.hidden) {
+      pousa();
+      return;
+    }
+    requestAnimationFrame(() => {
+      if (document.hidden) pousa();
+      else requestAnimationFrame(pousa);
+    });
+  });
+}
+
+function esperaPinturaDaImagem() {
+  return new Promise((resolve) => {
+    let terminado = false;
+    const fim = () => {
+      if (terminado) return;
+      terminado = true;
+      clearTimeout(relogio);
+      document.removeEventListener("handsight:painted", fim);
+      esperaQuadroApresentado().then(resolve);
+    };
+    // Rede de segurança: um filtro que não chegue ao fim não pode deixar a
+    // segmentação pendurada para sempre.
+    const relogio = setTimeout(fim, 10000);
+    document.addEventListener("handsight:painted", fim);
+  });
+}
+
 // Re-segment when a new image is loaded.
 document.addEventListener("handsight:image", async () => {
   // A training picture: the mask comes with it, already built. The model must
@@ -1463,16 +1512,28 @@ document.addEventListener("handsight:image", async () => {
   // A máscara da imagem anterior sai primeiro: nada de ficar no palco a
   // anunciar classes que já não são as da imagem nova.
   limparMascara();
+  // `limparMascara` acabou de subir o número: este é o da imagem que entrou.
+  const estaImagem = esperaDaImagem;
 
-  if (document.getElementById("segOn")?.checked) {
-    setSegPhase("loading");
-    try {
-      await runActiveSegmentation();
-    } catch (error) {
-      reportSegmentationError(error);
-    }
-  } else {
+  if (!document.getElementById("segOn")?.checked) {
     setSegPhase("off");
+    return;
+  }
+
+  await esperaPinturaDaImagem();
+  // Outra imagem, a câmara ou o treino tomaram o palco entretanto.
+  if (estaImagem !== esperaDaImagem) return;
+  if (simulacaoAtiva) return;
+  if (!document.getElementById("segOn")?.checked) {
+    setSegPhase("off");
+    return;
+  }
+
+  setSegPhase("loading");
+  try {
+    await runActiveSegmentation();
+  } catch (error) {
+    reportSegmentationError(error);
   }
 });
 
